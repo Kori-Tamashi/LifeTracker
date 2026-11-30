@@ -75,6 +75,12 @@
       "output_sha256": "f606a1ec83f1cb33c9172082e47a07ccd6ed4786954a3aad8e2c56066a43e0bc"
     },
     {
+      "source": "uml-journal-claims.puml",
+      "source_sha256": "361777985c594bcec2fe60ab3a33ddccdf574ccbe46730495d7a43b937c7e49f",
+      "output": "rendered/uml-journal-claims.svg",
+      "output_sha256": "2ab53fbfe3832c665096beb58a270196523c0dae5fb24b7a6afeaece881434ad"
+    },
+    {
       "source": "uml-quest-state.puml",
       "source_sha256": "3ba3519d57298898276b3f77ed3dba9d00becd5cdb0208154661269ce6d2ee51",
       "output": "rendered/uml-quest-state.svg",

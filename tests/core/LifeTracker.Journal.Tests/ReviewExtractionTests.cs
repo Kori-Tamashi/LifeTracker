@@ -16,6 +16,7 @@ public sealed class ReviewExtractionTests
         public Action? AfterFind;
         public int Reads;
         public int Commits;
+        public string? LastFingerprint;
         public Task<ExtractionReviewReceipt?> FindReceiptAsync(Guid profile, Guid extraction, string key, string fingerprint, CancellationToken ct)
         {
             ct.ThrowIfCancellationRequested();
@@ -46,6 +47,7 @@ public sealed class ReviewExtractionTests
                 if (Current.Revision != commit.ExpectedRevision) { throw new InvalidOperationException("Revision conflict."); }
                 Current = commit.Updated;
                 History.Add(Current);
+                LastFingerprint = commit.Fingerprint;
                 receipts.Add((commit.ProfileId, Current.Id, commit.IdempotencyKey), (commit.Fingerprint, commit.Receipt));
                 Commits++;
                 return Task.FromResult(commit.Receipt);
@@ -55,6 +57,20 @@ public sealed class ReviewExtractionTests
 
     private static ReviewExtractionCommand Command(ExtractionRevision proposal, ExtractionDecision decision = ExtractionDecision.Confirm) =>
         new(proposal.ProfileId, Guid.NewGuid(), "synthetic-review-key", proposal.Id, 1, decision);
+
+    [Fact]
+    public async Task LegacyEditKeepsFrozenVersionOneFingerprint()
+    {
+        static Guid Id(int value) => Guid.Parse($"00000000-0000-0000-0000-{value:D12}");
+        var candidate = new ExtractionCandidate(Id(4), ExtractionKind.Event, "walk", ClaimSubject.Owner,
+            ClaimPolarity.Affirmed, new(Id(1), Id(2), Id(3), 1, "walk", 0, 4));
+        var proposal = ExtractionRevision.Propose(Id(1), Id(5), Id(2), Id(6), "synthetic", [candidate], ExtractionTests.Now);
+        var store = new Store(proposal);
+        await new ReviewExtractionHandler(store, new Clock()).ExecuteAsync(
+            Command(proposal, ExtractionDecision.Edit) with { EditedCandidates = [candidate] },
+            TestContext.Current.CancellationToken);
+        Assert.Equal("732C64EF1EED5FF66D31746211FF7FB04A10C988D62DAA7EF07B25D941F3F223", store.LastFingerprint);
+    }
 
     [Fact]
     public async Task ConfirmAppendsRevisionAndRetryReturnsOriginalReceiptWithoutAnotherWrite()

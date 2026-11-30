@@ -65,3 +65,7 @@
 ## Степень детализации
 
 State, Journal и Operations описаны для R1/R2. Финансы, питание и квесты — контекстная модель целевого продукта: точные налоговые формулы, правила пропусков и нормы питания ещё не превращены в поля или классы реализации. Физическая модель теперь определена в [storage](storage/README.md), ER-представления — в diagrams. Детальные финансовые правила — baseline finance-design.
+
+## Реализованное уточнение Journal: модальность
+
+ExtractionCandidate отделяет Kind, Subject, Polarity и Modality. Намерение или вопрос может быть принятой памятью с исходным типом, но не основанием совершённого действия. Legacy без модальности остаётся Unspecified. OwnerActionPolicy проверяет структурную допустимость на current accepted/non-stale revision, не доказывает истинность и не начисляет опыт. [ADR-011](decisions/ADR-011-claim-modality.md), [диаграмма классов](diagrams/uml-journal-claims.puml).

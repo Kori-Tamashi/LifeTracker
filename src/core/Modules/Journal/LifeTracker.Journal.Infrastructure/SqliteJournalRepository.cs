@@ -23,7 +23,7 @@ public sealed partial class SqliteJournalRepository(SqliteStore store) : IJourna
     private sealed record ConversationBody(int Format, string Title, DateTimeOffset OpenedAt);
     private sealed record MessageBody(int Format, Guid ConversationId, Guid SourceEventId, JournalSpeaker Speaker, string Text, DateTimeOffset RecordedAt);
     private sealed record CandidateBody(Guid Id, ExtractionKind Kind, string Content, ClaimSubject Subject, ClaimPolarity Polarity,
-        Guid MessageId, int MessageRevision, int Start, int Length, string Quote);
+        Guid MessageId, int MessageRevision, int Start, int Length, string Quote, ClaimModality Modality = ClaimModality.Unspecified);
     private sealed record ExtractionBody(int Format, Guid ConversationId, Guid SourceEventId, string ModelManifestId,
         DateTimeOffset RecordedAt, ExtractionAcceptance Acceptance, ExtractionReviewKind ReviewKind, bool IsStale, CandidateBody[] Candidates, int InputMessageRevision = 1);
     private sealed record Raw(Guid Id, int Revision, string Status, string Body);
@@ -347,14 +347,23 @@ public sealed partial class SqliteJournalRepository(SqliteStore store) : IJourna
     private async Task<ExtractionRevision> ExtractionAsync(Guid profile, Raw row, SqliteTransaction? tx, CancellationToken ct)
     {
         var b = Decode<ExtractionBody>(row.Body);
-        if (b.Format is not (1 or 2) || (b.Format == 1 && b.InputMessageRevision != 1) || b.Candidates is null) { throw new InvalidDataException("Unsupported extraction envelope."); }
-        if (b.Format == 2)
+        if (b.Format is not (1 or 2 or 3) || (b.Format == 1 && b.InputMessageRevision != 1) || b.Candidates is null) { throw new InvalidDataException("Unsupported extraction envelope."); }
+        if (b.Format >= 2)
         {
             using var json = JsonDocument.Parse(row.Body);
             if (!json.RootElement.TryGetProperty(nameof(ExtractionBody.InputMessageRevision), out _))
             {
-                throw new InvalidDataException("Extraction input revision is required in format 2.");
+                throw new InvalidDataException("Extraction input revision is required.");
             }
+            if (b.Format == 3 && json.RootElement.GetProperty(nameof(ExtractionBody.Candidates))
+                .EnumerateArray().Any(c => !c.TryGetProperty(nameof(CandidateBody.Modality), out _)))
+            {
+                throw new InvalidDataException("Claim modality is required in format 3.");
+            }
+        }
+        if (b.Format < 3 && b.Candidates.Any(c => c.Modality != ClaimModality.Unspecified))
+        {
+            throw new InvalidDataException("Legacy extraction cannot declare claim modality.");
         }
         var candidates = new List<ExtractionCandidate>();
         foreach (var c in b.Candidates)
@@ -363,7 +372,7 @@ public sealed partial class SqliteJournalRepository(SqliteStore store) : IJourna
             if (message.Speaker != JournalSpeaker.Owner || message.ConversationId != b.ConversationId) { throw new InvalidDataException("Stored evidence source mismatch."); }
             var evidence = new EvidenceSpan(profile, b.ConversationId, c.MessageId, c.MessageRevision, message.Text, c.Start, c.Length);
             if (evidence.Quote != c.Quote) { throw new InvalidDataException("Stored evidence quote mismatch."); }
-            candidates.Add(new(c.Id, c.Kind, c.Content, c.Subject, c.Polarity, evidence));
+            candidates.Add(new(c.Id, c.Kind, c.Content, c.Subject, c.Polarity, evidence, c.Modality));
         }
         var result = ExtractionRevision.Rehydrate(profile, row.Id, b.ConversationId, b.SourceEventId, b.ModelManifestId,
             row.Revision, b.RecordedAt, b.Acceptance, b.ReviewKind, b.IsStale, candidates, b.InputMessageRevision);
@@ -393,9 +402,9 @@ public sealed partial class SqliteJournalRepository(SqliteStore store) : IJourna
         foreach (var (name, value) in args) { command.Parameters.AddWithValue(name, value); }
         return command;
     }
-    private static ExtractionBody Snapshot(ExtractionRevision r) => new(2, r.ConversationId, r.SourceEventId, r.ModelManifestId,
+    private static ExtractionBody Snapshot(ExtractionRevision r) => new(3, r.ConversationId, r.SourceEventId, r.ModelManifestId,
         r.RecordedAt, r.Acceptance, r.ReviewKind, r.IsStale, r.Candidates.Select(c => new CandidateBody(c.Id, c.Kind, c.Content,
-            c.Subject, c.Polarity, c.Evidence.MessageId, c.Evidence.MessageRevision, c.Evidence.Start, c.Evidence.Length, c.Evidence.Quote)).ToArray(), r.InputMessageRevision);
+            c.Subject, c.Polarity, c.Evidence.MessageId, c.Evidence.MessageRevision, c.Evidence.Start, c.Evidence.Length, c.Evidence.Quote, c.Modality)).ToArray(), r.InputMessageRevision);
     private static string Status(ExtractionRevision r) => r.IsStale ? "stale" : r.Acceptance.ToString().ToLowerInvariant();
     private static string ReviewScope(Guid id) => "journal.review:" + Id(id);
     private static string Id(Guid id) => id != Guid.Empty ? id.ToString("D") : throw new ArgumentException("Empty identifier.");

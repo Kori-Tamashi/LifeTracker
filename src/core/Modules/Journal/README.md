@@ -54,3 +54,9 @@ POST `/messages` и GET `/messages/{id}` включены только как с
 GET messages — SQL-bounded owner feed с immutable snapshot cursor; общая sequence фиксируется атомарно с Journal revision. Legacy prepare материализует отсутствующие message refs без DDL. Имя state_commits историческое, зависимости на State-модуль нет. [ADR-010](../../../../docs/architecture/decisions/ADR-010-journal-feed-and-delivery.md) фиксирует совместимость и ограничения.
 
 macOS вкладка дневника использует общую PendingDelivery с оценками и существующий backup lease. Новая diary command имеет versioned envelope; старые assessment envelopes сохраняются. Текст/command ID/body восстанавливаются после потери ответа/restart. Нет нового файла личных данных, второго outbox или скрытого inference. [Пользовательский путь](../../../../docs/ux/journal-text.md).
+
+## Модальность и собственные действия
+
+[ADR-011](../../../../docs/architecture/decisions/ADR-011-claim-modality.md): Candidate.Modality хранит reported occurrence отдельно от intention/hypothetical/question/fiction; legacy — Unspecified. Автоподтверждение не превращает намерение в действие. OwnerActionPolicy на current extraction возвращает объяснимую структурную допустимость: accepted/non-stale/Event/Owner/Affirmed/ReportedOccurrence. Это не доказательство semantic truth, не правило награды и не запущенный inference.
+
+Extraction writer format=3 требует явную Modality; format1/2 читаются без повышения неизвестного до occurrence. Review fingerprint учитывает новую семантику, сохраняя v1 replay для старых Unspecified edits. Нормализованный proposal replay и source correction сохраняют историю.

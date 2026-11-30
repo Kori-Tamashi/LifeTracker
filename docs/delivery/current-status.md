@@ -1,6 +1,6 @@
 # Текущее исполнение
 
-Контрольная дата: 1 декабря 2026 года (Москва). Проверенная база develop: `deee4c7`, PR #27; кандидат beta.2 проходит отдельную подготовку. Это оперативный источник статусов и ближайшей очереди. [План](development-plan.md) определяет правила и WBS, [progress](progress.md) хранит историю, [baseline](baseline/implementation-plan.md) — исходный scope. Процент готовности всего продукта и дата R1 не рассчитаны.
+Контрольная дата: 1 декабря 2026 года (Москва). Проверенная база develop: `bcb6a50`, PR #28 (после продуктового #27); кандидат beta.2 проходит отдельную подготовку. Это оперативный источник статусов и ближайшей очереди. [План](development-plan.md) определяет правила и WBS, [progress](progress.md) хранит историю, [baseline](baseline/implementation-plan.md) — исходный scope. Процент готовности всего продукта и дата R1 не рассчитаны.
 
 ## Состояние результатов
 
@@ -16,7 +16,7 @@
 | D-009.1.1: offline backup | [PR #16](https://github.com/Kori-Tamashi/LifeTracker/pull/16), roundtrip/replay/locks/corruption smoke Linux/macOS | Технический CLI-срез проверен; только develop | [Операторская инструкция](../architecture/storage/offline-backup.md); UI и partial schedule/retention реализованы в следующих срезах; GUI/общий disk/recovery открыты |
 | D-008: Telegram/уведомления | Не реализовано | Не принято и не выпущено | После ограниченного цикла стабилизации |
 | D-001/010: Screen Time | Документальный spike; gate unqualified | R1 исходного объёма заблокирован этим gate | Владелец предоставляет provisioning prerequisites либо решает scope; собственного трекера нет |
-| D-011…024 | D-012 review/store/correction, текстовый API и desktop лента слиты; synthetic local AI probe в PR #28 | Полный R2 и следующие этапы не приняты/не выпущены | Q-AI-TEXT не пройден; голос, диалог, память/retention, finance/quests открыты |
+| D-011…024 | D-012 review/store/correction, текстовый API и desktop лента слиты; synthetic local AI probe слит (#28); модальность/owner-action policy в следующем PR | Полный R2 и следующие этапы не приняты/не выпущены | Q-AI-TEXT не пройден; голос, диалог, память/retention, finance/quests открыты |
 
 Последний слитый продуктовый PR #27: 211 .NET tests локально и Product/Project CI success на точном head `70401a3`, включая повторный macOS run после отмены без выполнения шагов. Текстовый GUI сохранён после quit/restart на изолированном synthetic профиле. Это evidence проверенных сценариев, не процент готовности. Полная R1 [приёмка](../quality/release-acceptance.md), включая performance, coverage/mutation и target Mac measurements, остаётся открытой.
 
@@ -86,3 +86,7 @@ PR #27 расширен пользовательским текстовым ср
 Локально 211 .NET tests (включая два deterministic race regressions), Swift unit suite и 51 tooling tests прошли; отдельно прошли все 7 live Swift/Core cases, formatter/lint, build и проверка 9 ответов по 7 OpenAPI schemas, backup/restore smoke. На отдельной QA-копии с синтетическим профилем через GUI подтверждены вкладки, пустая форма, сохранение многострочного текста/emoji, очистка формы, просмотр после переключения и полного quit/restart. Это не полная R2 GUI/OS acceptance. PR #27 требует нового CI на расширенном head; старый queued macOS не используется как pass. Установленная beta.1, main/tag и реальные профили не изменялись.
 
 CI на предыдущем head выявил review replay race на Linux: commit между lookup receipt и чтением новой revision давал ложный revision conflict. Добавлена повторная проверка receipt только при отказе Domain transition и deterministic real-store regression для идентичного/конфликтующего payload; пересчитываются все проверки нового head, прежняя ошибка не обходится rerun.
+
+## Модальность извлечений — 1 декабря
+
+Исследовательский PR #28 слит после зелёного CI exact head 1f5c71c; это допуск стенда в кодовую базу, не прохождение Q-AI-TEXT. Новый бизнес-срез вводит Candidate.Modality и OwnerActionPolicy: accepted намерение не становится действием, старые неизвестные поля не угадываются. Format3 сохраняет модальность; format1/2 и старые review fingerprints поддерживаются без повышения типа. Локально 231 .NET tests (0 skipped), 61 tooling tests, build/formatter и локальный render 17 UML/C4 diagrams прошли. Remote CI следующего PR проверяется отдельно; HTTP/UI/inference и rewards не включены.
