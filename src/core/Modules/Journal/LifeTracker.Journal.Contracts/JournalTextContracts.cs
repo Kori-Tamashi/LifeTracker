@@ -30,3 +30,11 @@ public interface IListJournalMessages
     Task<JournalTextPage> ExecuteAsync(Guid profileId, int limit = 50, string? cursor = null, CancellationToken ct = default);
 }
 public sealed class InvalidJournalCursorException : Exception;
+
+public sealed record JournalTextVersion(int Revision, string Text, DateTimeOffset SavedAt);
+public sealed record JournalTextHistoryPage(Guid MessageId, IReadOnlyList<JournalTextVersion> Items, int? NextBeforeRevision);
+public interface IGetJournalTextHistory
+{
+    Task<JournalTextHistoryPage> ExecuteAsync(Guid profileId, Guid messageId, int limit = 25,
+        int? beforeRevision = null, CancellationToken ct = default);
+}

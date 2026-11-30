@@ -9,6 +9,10 @@ public final class JournalWorkspace {
     public private(set) var loading = false
     public private(set) var available: Bool?
     public private(set) var correctionAvailable = false
+    public private(set) var historyAvailable = false
+    public var historyTarget: JournalMessage?
+    public let history: JournalHistoryWorkspace
+    public var busy: Bool { loading || history.loading }
     public private(set) var editing: JournalEditTarget?
     public private(set) var error: String?
     public let delivery: PendingDelivery
@@ -20,6 +24,7 @@ public final class JournalWorkspace {
     public init(service: any JournalServicing, delivery: PendingDelivery) {
         self.service = service
         self.delivery = delivery
+        history = JournalHistoryWorkspace(service: service, delivery: delivery)
         draft = delivery.pending?.diaryText ?? ""
         draftCommandId = delivery.pending?.isDiary == true ? delivery.pending?.id : nil
         submittedText = delivery.pending?.diaryText
@@ -85,8 +90,10 @@ public final class JournalWorkspace {
         defer { finishLoading() }
         do {
             if reset {
-                available = try await service.journalTextAvailable()
-                correctionAvailable = try await service.journalCorrectionAvailable()
+                let support = try await service.journalSupport()
+                available = support.text
+                correctionAvailable = support.correction
+                historyAvailable = support.history
             }
             guard available == true else { return }
             let page = try await service.journalMessages(cursor: reset ? nil : nextCursor)

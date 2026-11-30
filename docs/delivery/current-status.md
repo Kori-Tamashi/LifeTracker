@@ -1,6 +1,6 @@
 # Текущее исполнение
 
-Контрольная дата: 1 декабря 2026 года (Москва). Проверенная база develop: `30167d9`, PR #29; кандидат beta.2 проходит отдельную подготовку. Это оперативный источник статусов и ближайшей очереди. [План](development-plan.md) определяет правила и WBS, [progress](progress.md) хранит историю, [baseline](baseline/implementation-plan.md) — исходный scope. Процент готовности всего продукта и дата R1 не рассчитаны.
+Контрольная дата: 1 декабря 2026 года (Москва). Проверенная база develop: `513ac54`, PR #30; кандидат beta.2 проходит отдельную подготовку. Это оперативный источник статусов и ближайшей очереди. [План](development-plan.md) определяет правила и WBS, [progress](progress.md) хранит историю, [baseline](baseline/implementation-plan.md) — исходный scope. Процент готовности всего продукта и дата R1 не рассчитаны.
 
 ## Состояние результатов
 
@@ -16,7 +16,7 @@
 | D-009.1.1: offline backup | [PR #16](https://github.com/Kori-Tamashi/LifeTracker/pull/16), roundtrip/replay/locks/corruption smoke Linux/macOS | Технический CLI-срез проверен; только develop | [Операторская инструкция](../architecture/storage/offline-backup.md); UI и partial schedule/retention реализованы в следующих срезах; GUI/общий disk/recovery открыты |
 | D-008: Telegram/уведомления | Не реализовано | Не принято и не выпущено | После ограниченного цикла стабилизации |
 | D-001/010: Screen Time | Документальный spike; gate unqualified | R1 исходного объёма заблокирован этим gate | Владелец предоставляет provisioning prerequisites либо решает scope; собственного трекера нет |
-| D-011…024 | D-012 review/store/correction, текстовый API и desktop лента слиты; synthetic local AI probe слит (#28); модальность/owner-action policy слиты (#29); пользовательское исправление в следующем PR | Полный R2 и следующие этапы не приняты/не выпущены | Q-AI-TEXT не пройден; голос, диалог, память/retention, finance/quests открыты |
+| D-011…024 | D-012 review/store/correction, текстовый API и desktop лента слиты; synthetic local AI probe слит (#28); модальность/owner-action policy слиты (#29); пользовательское исправление слито (#30); история версий в следующем PR | Полный R2 и следующие этапы не приняты/не выпущены | Q-AI-TEXT не пройден; голос, диалог, память/retention, finance/quests открыты |
 
 Последний слитый продуктовый PR #27: 211 .NET tests локально и Product/Project CI success на точном head `70401a3`, включая повторный macOS run после отмены без выполнения шагов. Текстовый GUI сохранён после quit/restart на изолированном synthetic профиле. Это evidence проверенных сценариев, не процент готовности. Полная R1 [приёмка](../quality/release-acceptance.md), включая performance, coverage/mutation и target Mac measurements, остаётся открытой.
 
@@ -94,3 +94,7 @@ CI на предыдущем head выявил review replay race на Linux: co
 ## D-012.5: desktop source correction
 
 PR #29 прошёл exact-head CI и слит. Новый срез подключает PATCH owner-текста и desktop форму исправления к прежней атомарной correction/stale транзакции. Текст при конфликте остаётся в редакторе; expected revision не повышается автоматически. Outbox format3 сохраняет correction target и не читается старым клиентом как создание. Локально 238 .NET tests/0 skipped, 7 real Swift/Core cases, 11 actual HTTP responses по 7 schemas; OpenAPI 54 routes, 9 enabled/45 unavailable. GUI/remote CI проверяются отдельно, HTTP/UI history и review ещё впереди.
+
+## D-012.6: просмотр предыдущих текстов
+
+Следующий срез добавляет bounded GET messages/{id}/history и readonly окно версий. Локально 250 .NET tests/0 skipped, 7 real Swift/Core cases и 12 HTTP responses по 8 schemas. Late-result/close/switch/retry/backup coordination проверены unit-моделью. GUI и remote CI отдельны. Общий journal/ИИ не включены, release scope не сокращён; после этого среза следующая бизнес-очередь — semantic extraction qualification с явной модальностью и новый holdout.

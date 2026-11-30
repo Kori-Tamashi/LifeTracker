@@ -36,7 +36,7 @@ final class DesktopSession {
         let now = Date()
         guard !maintenanceBusy, backupSchedule.isDue(at: now), let catalog = automaticBackupRoot,
             let root = activeRoot, let workspace, !workspace.saving, !workspace.historyLoading,
-            journal?.loading != true, !workspace.backupPaused, runtime.phase == .ready, runtime.ownsHost
+            journal?.busy != true, !workspace.backupPaused, runtime.phase == .ready, runtime.ownsHost
         else { return }
         maintenanceBusy = true
         defer { maintenanceBusy = false }

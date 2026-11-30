@@ -201,3 +201,11 @@ PATCH messages/{id} подключает ранее реализованную c
 Desktop открывает актуальную запись, защищает несохранённый draft, запрещает no-op, сохраняет target/revision/text в outbox format3 и показывает конфликт без force overwrite. Lost-response restart/cross-tab retry не превращает PATCH в POST. 238 .NET tests passed/0 skipped; Swift unit suite (53 discovered, live prerequisites skipped там), отдельно все 7 live Swift/Core passed с реальным исправлением. Build без warnings/errors, OpenAPI/route/runtime validators и Swift format прошли. GUI-приёмка и полная R2 остаются открытыми.
 
 PR #29 слит после зелёного exact-head CI cdf6f4e, включая macOS. Следующий correction PR проверяется отдельно; main/tag/installed app не менялись.
+
+## D-012.6: доступная история исходного текста
+
+GET messages/{id}/history и readonly desktop окно показывают старые тексты, revision и время записи. SQL limit+1, exclusive revision boundary, owner/profile scope и immutable continuation сохраняют историю после corrections/restart. Swift fence защищает смену/закрытие окна от позднего ответа; in-flight чтения входят в backup busy, capability summary читается одним запросом.
+
+250 .NET tests passed/0 skipped, build zero warnings/errors; Swift suite 57 discovered (7 live prerequisites skipped в unit run), отдельно 7/7 live Swift/Core passed с реальным history read. 12 captured HTTP responses соответствуют 8 OpenAPI schemas. 55 маршрутов: 10 enabled/45 unavailable. ADR-012 фиксирует, почему numeric boundary не является authorization token и чем история отличается от HMAC snapshot feed. GUI/remote CI проверяются отдельно, full R2 и semantic AI qualification не закрыты.
+
+PR #30 слит в develop после зелёного exact-head CI 376a53a, включая macOS; merge 513ac54. Отдельный history-срез ожидает собственный remote CI. Main/tag и установленное приложение не менялись.

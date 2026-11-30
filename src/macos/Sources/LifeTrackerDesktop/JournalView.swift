@@ -102,6 +102,10 @@ struct JournalView: View {
                                     Button("Исправить") { Task { await workspace.beginEditing(record) } }
                                         .disabled(!workspace.canStartEditing || !connectionAvailable)
                                 }
+                                if workspace.historyAvailable {
+                                    Button("История версий") { workspace.historyTarget = record }
+                                        .disabled(workspace.delivery.backupPaused || !connectionAvailable)
+                                }
                             }
                             .padding(20).background(.quaternary.opacity(0.4), in: RoundedRectangle(cornerRadius: 16))
                         }
@@ -117,6 +121,11 @@ struct JournalView: View {
             }
         }
         .task { await workspace.load() }
+        .sheet(item: $workspace.historyTarget, onDismiss: { workspace.history.close() }) { record in
+            JournalHistoryView(
+                workspace: workspace.history, record: record,
+                connectionAvailable: connectionAvailable, backupPaused: workspace.delivery.backupPaused)
+        }
         .onChange(of: refreshToken) { _, _ in Task { await workspace.load() } }
         .onChange(of: workspace.delivery.savedCount) { _, _ in Task { await workspace.reconcileDelivery() } }
     }

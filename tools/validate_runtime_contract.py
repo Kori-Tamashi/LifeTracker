@@ -23,7 +23,7 @@ def main():
     api = yaml.safe_load((ROOT / 'docs/architecture/contracts/openapi.yaml').read_text())
     definitions = convert(api['components']['schemas'])
     evidence = json.loads(Path(sys.argv[1]).read_text())
-    required = {'CurrentState', 'Capabilities', 'Receipt', 'AssessmentRecordPage', 'JournalTextRecord', 'JournalTextPage', 'Error'}
+    required = {'CurrentState', 'Capabilities', 'Receipt', 'AssessmentRecordPage', 'JournalTextRecord', 'JournalTextPage', 'JournalTextHistoryPage', 'Error'}
     checker = FormatChecker()
     if "date-time" not in checker.checkers:
         raise SystemExit("Install tools/requirements-design.txt: date-time format validation is required")
