@@ -14,6 +14,7 @@ public sealed class ExtractionRevision
     public Guid ConversationId { get; }
     public Guid SourceEventId { get; }
     public string ModelManifestId { get; }
+    public int InputMessageRevision { get; }
     public int Revision { get; }
     public DateTimeOffset RecordedAt { get; }
     public ExtractionAcceptance Acceptance { get; }
@@ -24,7 +25,7 @@ public sealed class ExtractionRevision
 
     private ExtractionRevision(Guid profileId, Guid id, Guid conversationId, Guid sourceEventId, string modelManifestId,
         int revision, DateTimeOffset at, ExtractionAcceptance acceptance, ExtractionReviewKind reviewKind,
-        bool stale, IEnumerable<ExtractionCandidate> candidates)
+        bool stale, IEnumerable<ExtractionCandidate> candidates, int inputMessageRevision = 1)
     {
         ProfileId = Identifiers.RequireNonEmpty(profileId, nameof(profileId));
         Id = Identifiers.RequireNonEmpty(id, nameof(id));
@@ -38,6 +39,19 @@ public sealed class ExtractionRevision
         {
             throw new ArgumentException("Candidates require distinct IDs and evidence within the conversation/profile.", nameof(candidates));
         }
+        if (revision < 1 || !Enum.IsDefined(acceptance) || !Enum.IsDefined(reviewKind)
+            || (revision == 1 && (stale || (reviewKind != ExtractionReviewKind.Proposed && reviewKind != ExtractionReviewKind.AutoConfirmed)))
+            || (revision > 1 && (reviewKind == ExtractionReviewKind.Proposed || reviewKind == ExtractionReviewKind.AutoConfirmed))
+            || (reviewKind == ExtractionReviewKind.Proposed && acceptance != ExtractionAcceptance.Pending)
+            || ((reviewKind == ExtractionReviewKind.AutoConfirmed || reviewKind == ExtractionReviewKind.Confirmed || reviewKind == ExtractionReviewKind.Edited)
+                && acceptance != ExtractionAcceptance.Accepted)
+            || (reviewKind == ExtractionReviewKind.Rejected && acceptance != ExtractionAcceptance.Rejected)
+            || (stale != (reviewKind == ExtractionReviewKind.SourceRevised)))
+        {
+            throw new ArgumentException("Invalid persisted extraction lifecycle.");
+        }
+        if (inputMessageRevision < 1) { throw new ArgumentOutOfRangeException(nameof(inputMessageRevision)); }
+        InputMessageRevision = inputMessageRevision;
         ModelManifestId = modelManifestId;
         Revision = revision;
         RecordedAt = at.ToUniversalTime();
@@ -48,10 +62,15 @@ public sealed class ExtractionRevision
     }
 
     public static ExtractionRevision Propose(Guid profileId, Guid id, Guid conversationId, Guid sourceEventId,
-        string modelManifestId, IEnumerable<ExtractionCandidate> candidates, DateTimeOffset at, bool autoConfirm = false) =>
+        string modelManifestId, IEnumerable<ExtractionCandidate> candidates, DateTimeOffset at, bool autoConfirm = false, int inputMessageRevision = 1) =>
         new(profileId, id, conversationId, sourceEventId, modelManifestId, 1, at,
             autoConfirm ? ExtractionAcceptance.Accepted : ExtractionAcceptance.Pending,
-            autoConfirm ? ExtractionReviewKind.AutoConfirmed : ExtractionReviewKind.Proposed, false, candidates);
+            autoConfirm ? ExtractionReviewKind.AutoConfirmed : ExtractionReviewKind.Proposed, false, candidates, inputMessageRevision);
+
+    public static ExtractionRevision Rehydrate(Guid profileId, Guid id, Guid conversationId, Guid sourceEventId,
+        string modelManifestId, int revision, DateTimeOffset at, ExtractionAcceptance acceptance,
+        ExtractionReviewKind reviewKind, bool stale, IEnumerable<ExtractionCandidate> candidates, int inputMessageRevision = 1) =>
+        new(profileId, id, conversationId, sourceEventId, modelManifestId, revision, at, acceptance, reviewKind, stale, candidates, inputMessageRevision);
 
     public ExtractionRevision Decide(int expectedRevision, ExtractionDecision decision, DateTimeOffset at,
         IReadOnlyList<ExtractionCandidate>? editedCandidates = null)
@@ -73,18 +92,19 @@ public sealed class ExtractionRevision
         };
         return new(ProfileId, Id, ConversationId, SourceEventId, ModelManifestId, checked(Revision + 1), at,
             decision == ExtractionDecision.Reject ? ExtractionAcceptance.Rejected : ExtractionAcceptance.Accepted,
-            kind, false, editedCandidates ?? Candidates);
+            kind, false, editedCandidates ?? Candidates, InputMessageRevision);
     }
 
-    public ExtractionRevision SourceRevised(Guid messageId, int newMessageRevision, DateTimeOffset at)
+    public ExtractionRevision SourceRevised(Guid messageId, int newMessageRevision, DateTimeOffset at, Guid? sourceEventId = null)
     {
         Identifiers.RequireNonEmpty(messageId, nameof(messageId));
         if (newMessageRevision < 1) { throw new ArgumentOutOfRangeException(nameof(newMessageRevision)); }
-        if (IsStale || !Candidates.Any(c => c.Evidence.MessageId == messageId && newMessageRevision > c.Evidence.MessageRevision))
+        if (IsStale || !(Candidates.Any(c => c.Evidence.MessageId == messageId && newMessageRevision > c.Evidence.MessageRevision)
+            || (sourceEventId == SourceEventId && newMessageRevision > InputMessageRevision)))
         {
             return this;
         }
         return new(ProfileId, Id, ConversationId, SourceEventId, ModelManifestId, checked(Revision + 1), at,
-            Acceptance, ExtractionReviewKind.SourceRevised, true, Candidates);
+            Acceptance, ExtractionReviewKind.SourceRevised, true, Candidates, InputMessageRevision);
     }
 }

@@ -3,6 +3,7 @@
   <Folder Name="/Modules/Journal/">
     <Project Path="Modules/Journal/LifeTracker.Journal.Domain/LifeTracker.Journal.Domain.csproj" />
     <Project Path="Modules/Journal/LifeTracker.Journal.Application/LifeTracker.Journal.Application.csproj" />
+    <Project Path="Modules/Journal/LifeTracker.Journal.Infrastructure/LifeTracker.Journal.Infrastructure.csproj" />
   </Folder>
   <Folder Name="/Modules/Operations/">
     <Project Path="Modules/Operations/LifeTracker.Operations.Application/LifeTracker.Operations.Application.csproj" />

@@ -1,6 +1,6 @@
 # Journal — извлечения и подтверждение
 
-Первый бизнес-срез D-012.1, правила BR-04. Реализованы Domain и Application сценарий review; это не подключённый пользовательский дневник/локальный ИИ.
+Бизнес-срезы D-012.1/012.2a/012.2b, правила BR-04. Реализованы Domain/Application review и SQLite repository; это не подключённый пользовательский дневник/локальный ИИ.
 
 ## Поведение
 
@@ -16,15 +16,29 @@
 
 ReviewExtractionHandler проверяет профиль/команду/decision, снимок edited candidates и semantic fingerprint, возвращает сохранённый receipt при повторе. Repository port должен атомарно проверить expected revision, append историю и сохранить receipt. Scope ключа — профиль + extraction + review operation. Повтор с тем же ключом и иной семантикой — конфликт; повтор с новым command ID, но той же семантикой возвращает первый receipt. Порядок edited candidates не меняет семантику набора. Другой профиль не получает запись.
 
-Infrastructure не вызывается напрямую, ORM/HTTP/AI SDK в Domain/Application отсутствуют. Единственный repository-порт описывает review, а не универсальный CRUD. Общий Clock — Application.Abstractions.
+Infrastructure не вызывается напрямую, ORM/HTTP/AI SDK в Domain/Application отсутствуют. Repository-порты описывают review и конкретные Journal сценарии, а не универсальный CRUD. Общий Clock — Application.Abstractions.
 
-Тесты используют синтетический repository double и проверяют бизнес-сценарии, receipt replay, конфликт и cancellation. Они **не доказывают** SQLite atomicity/concurrency: real repository contracts — следующий отдельный срез. Архитектурные assembly guards включают Journal.
+Тесты используют и synthetic double, и настоящий SqliteJournalRepository: restart/receipt/history, конкурентный retry, rollback после revision insert, source ownership/quote checks, память и backup/restore. Архитектурные guards включают Journal Infrastructure. Данные реальных пользователей не используются.
 
 ## Следующие бизнес-срезы
 
-1. Хранение разговоров/сообщений/предложений/review history и общий real-store contract. Текст источника берётся из авторизованного owner-message store, а не из вывода модели; caller обязан проверять роль/текущую source revision перед созданием evidence. SourceRevised связывается с изменением сообщения транзакционно.
+1. Пользовательский приём текста, retention и bounded queries. Хранение и транзакционное исправление owner-message уже реализованы; извлекатель обязан указывать текущую InputMessageRevision, даже если входное сообщение не процитировано.
 2. Подключение локального extraction gateway только после Q-AI-TEXT: schema/semantic corpus (отрицание, чужой опыт, неопределённость), latency/footprint/license. Пока модель unqualified; выдуманный parser или cloud fallback не добавлены.
 3. Текстовый/голосовой пользовательский путь и отображение review. Нормативный HTTP DecideExtraction ещё 503; новая возможность не объявляется enabled.
 4. Insights: независимые Episode IDs, пороги повторений/дней, противоречия, disagreement и RAG. Eligibility policy этого среза не заменяет retrieval/index или психологический анализ.
 
 Этот пакет не меняет schema, миграции, running app, release tags или существующие профили. Конкретные transport DTO/Contracts появятся при добавлении внешней границы; Application commands сейчас внутренние.
+
+## SQLite persistence D-012.2a
+
+SqliteJournalRepository хранит immutable conversations/messages, extraction proposals и review history в общей БД. SourceRole и цитаты сверяются с owner-message, его текущей версией, профилем и разговором. ReadMemory возвращает только current accepted/non-stale извлечения и повторно проверяет текущий источник. Это eligibility query, не FTS/RAG ranking или context-budget реализация.
+
+Физический формат и ограничения: [ADR-008](../../../../docs/architecture/decisions/ADR-008-journal-envelopes.md). Runtime migration/новых таблиц нет; используются уже существующие entities/revisions/source_events. Решение/receipt/history атомарны. Неизвестный format и невозможное состояние hydration отвергаются. Proposal replay после review не перезаписывает current revision.
+
+Repository подключён к тестам, но не к Host/API. Снимки сообщений immutable, исправление добавляет новую revision и транзакционно помечает зависимые extraction stale. Retention, pagination, закрытие conversation, person merge и фактический extractor — следующие отдельные сценарии. Перед созданием proposal trusted caller задаёт IDs/роль исходных сообщений; данные из output модели не становятся новым owner-message автоматически.
+
+## Исправление источника D-012.2b
+
+CorrectJournalMessageHandler и scenario port исполняют owner-text correction с profile/message/expected revision и semantic idempotency key. Квитанция содержит новую версию и ID впервые инвалидированных извлечений. ReadMessageHistory возвращает исходные snapshots; старые цитаты разрешаются по прежним revisions. Accepted/pending/rejected зависимости сохраняют acceptance, но становятся stale и не входят в память. Повторное исправление не создаёт лишних revisions уже stale извлечений. Новое предложение по исправленному входу требует явной InputMessageRevision; старый запоздалый output отклоняется. Повтор уже сохранённого первоначального proposal не возвращает его в активную память.
+
+Автоматический повторный inference ещё не поставлен в durable job pipeline: stale marker не выдаётся за пересчитанную интерпретацию. HTTP/UI пока не подключены. [Сравнение подходов к выводу и план измерений](../../../../docs/research/reasoning-approaches.md) отделяет provenance от semantic truth и не объявляет benchmark выполненным.
