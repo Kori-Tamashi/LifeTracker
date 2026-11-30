@@ -53,7 +53,19 @@ public sealed class ReviewExtractionHandler(IExtractionReviewRepository reposito
         {
             throw new InvalidOperationException("Repository returned an extraction outside the requested scope.");
         }
-        var updated = current.Decide(command.ExpectedRevision, command.Decision, clock.UtcNow, edited);
+        ExtractionRevision updated;
+        try
+        {
+            updated = current.Decide(command.ExpectedRevision, command.Decision, clock.UtcNow, edited);
+        }
+        catch (InvalidOperationException)
+        {
+            // Another identical request may have committed between the receipt lookup and entity read.
+            // The immutable snapshot may already be accepted/stale; replay must still return the first receipt.
+            var replay = await repository.FindReceiptAsync(command.ProfileId, command.ExtractionId, command.IdempotencyKey, fingerprint, ct);
+            if (replay is not null) { return replay; }
+            throw;
+        }
         var receipt = new ExtractionReviewReceipt(command.CommandId, updated.Id, updated.Revision, updated.Acceptance);
         return await repository.CommitAsync(new(command.ProfileId, command.IdempotencyKey, fingerprint,
             command.ExpectedRevision, updated, receipt), ct);
