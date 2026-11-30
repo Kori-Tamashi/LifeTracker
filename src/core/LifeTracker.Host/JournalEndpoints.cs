@@ -78,5 +78,27 @@ internal static class JournalEndpoints
                 LocalApiHost.ScopedKey(context.Request, "journal.correct"), identity, body.ExpectedRevision, body.Text), context.RequestAborted);
             await ApiTransport.WriteAsync(context, new ApiReceipt(receipt.CommandId, "completed", receipt.MessageId, receipt.Revision));
         });
+        app.MapGet("/api/v1/messages/{id}/history", async (HttpContext context, string id, IGetJournalTextHistory query) =>
+        {
+            if (!Guid.TryParseExact(id, "D", out var identity) || identity == Guid.Empty) { throw new BadHttpRequestException("Invalid message ID."); }
+            var values = context.Request.Query;
+            if (values.Keys.Except(new[] { "limit", "before_revision" }, StringComparer.Ordinal).Any() || values.Any(v => v.Value.Count != 1))
+            {
+                throw new BadHttpRequestException("Invalid history query.");
+            }
+            var limit = 25;
+            int? before = null;
+            if ((values.TryGetValue("limit", out var l) && !int.TryParse(l, NumberStyles.Integer, CultureInfo.InvariantCulture, out limit))
+                || limit is < 1 or > 100) { throw new BadHttpRequestException("Invalid history limit."); }
+            if (values.TryGetValue("before_revision", out var b))
+            {
+                if (!int.TryParse(b, NumberStyles.Integer, CultureInfo.InvariantCulture, out var revision) || revision < 1)
+                {
+                    throw new BadHttpRequestException("Invalid history boundary.");
+                }
+                before = revision;
+            }
+            await ApiTransport.WriteAsync(context, await query.ExecuteAsync(profileId, identity, limit, before, context.RequestAborted));
+        });
     }
 }

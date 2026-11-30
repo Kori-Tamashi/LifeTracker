@@ -649,6 +649,59 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+  /messages/{id}/history:
+    get:
+      operationId: GetJournalTextHistory
+      tags: [messages]
+      description: Immutable owner-text versions newest first by revision. Exclusive before_revision boundary continues older versions without including later corrections; this numeric boundary is not an authorization token.
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema: {type: string, format: uuid}
+      - name: limit
+        in: query
+        schema: {type: integer, minimum: 1, maximum: 100, default: 25}
+      - name: before_revision
+        in: query
+        schema: {type: integer, minimum: 1}
+      responses:
+        '200':
+          description: Owner source history page
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/JournalTextHistoryPage'
+        '400':
+          description: Invalid identity or query
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Owner authentication required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Valid credential lacks scope
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Owner message not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '503':
+          description: Storage unavailable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
   /media:
     post:
       operationId: UploadMedia
@@ -3994,6 +4047,24 @@ components:
       description: Local-paired device credential scoped to Health import only; LAN
         endpoint uses TLS and pairing public-key pin, disabled unless qualified.
   schemas:
+    JournalTextHistoryPage:
+      type: object
+      additionalProperties: false
+      required: [message_id, items, next_before_revision]
+      properties:
+        message_id: {type: string, format: uuid}
+        next_before_revision: {type: integer, minimum: 1, nullable: true}
+        items:
+          type: array
+          maxItems: 100
+          items:
+            type: object
+            additionalProperties: false
+            required: [revision, text, saved_at]
+            properties:
+              revision: {type: integer, minimum: 1}
+              text: {type: string, minLength: 1, maxLength: 20000}
+              saved_at: {type: string, format: date-time}
     Error:
       type: object
       additionalProperties: false

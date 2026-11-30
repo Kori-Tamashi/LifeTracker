@@ -62,6 +62,7 @@ public sealed class LocalApiHost : IAsyncDisposable
             builder.Services.AddSingleton<IAcceptJournalText>(new AcceptJournalTextHandler(journal, clock));
             builder.Services.AddSingleton<IGetJournalMessage>(new GetJournalMessageQuery(journal));
             builder.Services.AddSingleton<ICorrectJournalText>(new CorrectJournalMessageHandler(journal, clock));
+            builder.Services.AddSingleton<IGetJournalTextHistory>(new JournalTextHistoryQuery(journal));
             builder.Services.AddSingleton<IUtcClock>(clock);
             builder.Services.AddSingleton<IRecordAssessments>(new RecordAssessmentsHandler(repository, clock));
             builder.Services.AddSingleton<IReviseAssessment>(new ReviseAssessmentHandler(repository, clock));
@@ -160,9 +161,9 @@ public sealed class LocalApiHost : IAsyncDisposable
             app.MapGet("/api/v1/capabilities", (HttpContext context) => ApiTransport.WriteAsync(context, new
             {
                 items = new object[] { new { name = "state", status = "enabled" }, new { name = "activity.apple", status = "unqualified" },
-                    new { name = "journal", status = "disabled" }, new { name = "journal.text", status = "enabled" }, new { name = "journal.feed", status = "enabled" }, new { name = "journal.correct", status = "enabled" }, new { name = "ai.dialogue", status = "unqualified" }, new { name = "finance", status = "disabled" }, new { name = "quests", status = "disabled" } }
+                    new { name = "journal", status = "disabled" }, new { name = "journal.text", status = "enabled" }, new { name = "journal.feed", status = "enabled" }, new { name = "journal.correct", status = "enabled" }, new { name = "journal.history", status = "enabled" }, new { name = "ai.dialogue", status = "unqualified" }, new { name = "finance", status = "disabled" }, new { name = "quests", status = "disabled" } }
             }));
-            var enabled = new HashSet<string>(StringComparer.Ordinal) { "GET /state/current", "GET /assessments", "POST /assessments", "PATCH /assessments/{id}", "GET /capabilities", "POST /messages", "GET /messages", "GET /messages/{id}", "PATCH /messages/{id}" };
+            var enabled = new HashSet<string>(StringComparer.Ordinal) { "GET /state/current", "GET /assessments", "POST /assessments", "PATCH /assessments/{id}", "GET /capabilities", "POST /messages", "GET /messages", "GET /messages/{id}", "PATCH /messages/{id}", "GET /messages/{id}/history" };
             using var stream = typeof(LocalApiHost).Assembly.GetManifestResourceStream("LifeTracker.Host.Routes.json")!;
             var routes = JsonSerializer.Deserialize<Route[]>(stream, new JsonSerializerOptions { PropertyNameCaseInsensitive = true })!;
             foreach (var route in routes.Where(r => !enabled.Contains(r.Method + " " + r.Path)))

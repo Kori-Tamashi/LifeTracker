@@ -24,6 +24,7 @@ Runtime-root должен быть абсолютным и находиться 
 | POST /messages | Синхронное сохранение owner-текста, 200 completed; без inference/job |
 | GET /messages | Ограниченная owner-лента, snapshot cursor 24h, limit 1–100 |
 | GET /messages/{id} | Актуальный исходный текст, версия и conversation_id |
+| GET /messages/{id}/history | Owner-текст по версиям, saved_at и exclusive before_revision, limit 1–100 |
 | PATCH /messages/{id} | Исправление owner-текста с expected_revision; новая revision и stale зависимостей одной транзакцией |
 | GET /capabilities | Явно включённые/отключённые/неподтверждённые возможности |
 
@@ -56,4 +57,6 @@ POST `/api/v1/messages` принимает `{"text":"Синтетическая 
 
 Capability `journal.text` включён; общий `journal` выключен и `ai.dialogue` unqualified. Desktop D-012.4 показывает текстовую форму и ленту источников; journal.feed включён отдельно. HTTP review/list-conversations, автоматическая extraction, retention/RAG и voice — дальнейшие отдельные сценарии. Новый .NET host не установлен автоматически поверх пользовательского приложения.
 
-PATCH `/api/v1/messages/{id}` принимает `expected_revision` и `text` (до 20000 Unicode scalar values). Неизменённый текст — 422, stale revision — 409 REVISION_CONFLICT, другой payload того же key — 409 IDEMPOTENCY_CONFLICT. Повтор после restart возвращает исходную квитанцию; recorded_at исходного сообщения не меняется. Исправлять можно только owner-message активного профиля; неизвестный/чужой/assistant ID — 404. Автоматический повторный inference не запускается. Capability journal.correct включён отдельно. История остаётся в store; отдельный HTTP/UI просмотр всех старых текстов пока не реализован.
+PATCH `/api/v1/messages/{id}` принимает `expected_revision` и `text` (до 20000 Unicode scalar values). Неизменённый текст — 422, stale revision — 409 REVISION_CONFLICT, другой payload того же key — 409 IDEMPOTENCY_CONFLICT. Повтор после restart возвращает исходную квитанцию; recorded_at исходного сообщения не меняется. Исправлять можно только owner-message активного профиля; неизвестный/чужой/assistant ID — 404. Автоматический повторный inference не запускается. Capability journal.correct включён отдельно. История читается через GET messages/{id}/history и readonly окно desktop.
+
+История текста: GET `/api/v1/messages/{id}/history?limit=25&before_revision=4` возвращает версии <4 по убыванию с текстом и временем записи каждой версии. next_before_revision=null завершает обход. Обновление с начала показывает новые corrections; продолжение не включает версии, созданные позднее первой страницы. Только owner-message активного профиля; boundary не является authorization token. Новые query parameters/дубликаты отклоняются. Capability journal.history включён отдельно; [ADR-012](../../../docs/architecture/decisions/ADR-012-journal-text-history.md).
