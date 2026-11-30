@@ -8,6 +8,7 @@ Baseline 1.0. Статусы `unqualified/enabled/unavailable/degraded/disabled`
 | Q-APPLE-HEALTH | HealthKit-набор (сон/шаги/тренировки/restingHR), подпись без оплаты, фон и pairing batch без дублей; известные ограничения Personal Team | Bridge unavailable, R1 не блокируется; не обещать постоянную автоматизацию при истечении подписи |
 | Q-TBANK | Устойчивый автоматический доступ к операциям всех нужных типов счетов/продуктов, read-only, история/cursors/rate limit и 5h freshness | R3 отложен без ручной подмены; доступность Invest API сама по себе не открывает бюджет дебетовой карты |
 | Q-AI-TEXT | manifest/license, русский corpus, extraction/retrieval/latency/RAM/disk | R2 блокируется; R1 продолжает ручные оценки |
+| Q-AI-REMOTE | Официальный способ подключения ChatGPT/OpenAI, доступность, auth, условия подписки/стоимости, synthetic quality/evidence corpus, timeout/cancel/лимиты и явное разрешение отправки по ADR-009 | Remote unqualified/disabled; local режим сохраняется, платный fallback не включается |
 | Q-AI-VISION | Те же условия плюс image decoding/projector и unknown/portion cases | Питание по фото не выдаётся за работающую оценку, уменьшение R2 scope только явно |
 | Q-FOOD-DATA | Локальный справочник, единицы, порции, лицензия распространения, версия | Блюдо/фото сохраняются, КБЖУ unknown; числовой расчёт не допускается |
 | Q-DOCKER-STORAGE | Изоляция writer, WAL/backup/restore, native bridge, полный footprint | Native default остаётся; Docker профиль не допускается для профиля |
