@@ -40,3 +40,42 @@ precision интерпретировать только вместе с valid и
 аудио, retrieval, проверки утечек/диагнозов, ресурсы и прочие требования
 [политики ИИ](../architecture/ai-policy.md). Никакой результат этого стенда не
 включает capability ИИ и не разрешает обработку реального профиля.
+
+## Первый измеренный прогон — 2026-12-01
+
+Apple M5 Pro, 24 GiB RAM, macOS 26.7.3. `llama.cpp` b12870,
+commit `c2d2fc6a1066f773b57ff63d4aaec32132240186`, официальный arm64 runtime:
+[release](https://github.com/ggml-org/llama.cpp/releases/tag/b12870).
+Архив 16 968 473 байта, SHA-256
+`1851d7467a18c632bf720b7c99b2d32f181c51be6210e33e03ed6db8e8063660`.
+
+Модель: [ggml-org/Qwen3.5-4B-GGUF](https://huggingface.co/ggml-org/Qwen3.5-4B-GGUF),
+revision `8d43d974efc48399cb58957ad49c8b26bf5a109c`, файл
+`Qwen3.5-4B-Q4_K_M.gguf`, 3 032 091 584 байта, проверенный SHA-256
+`217002fa8008ef4fc6d548353a3aebef055a96e6ff8e0e2c0953ef8254a89c14`.
+Карточка объявляет Apache-2.0 и base model Qwen/Qwen3.5-4B;
+`.src_sha` закрепляет исходную revision
+`851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a`, convert.log содержит
+short commit converter `81f21f4`. Это ещё не полный production manifest/notices.
+
+Параметры: offline, Metal `--n-gpu-layers 99`, context 4096, один слот,
+четыре CPU-потока, reasoning off, temperature 0, seed 42, output limit 512.
+Модель заранее загружена; prefix cache между запросами не очищался.
+Prompt SHA-256:
+`9c8aa9da040d080725309d7cdaf79cdb978647b87ad8b65a082c6e3e9d6fc9bc`;
+corpus SHA-256:
+`d2a976bb74a0ac63872c84350088082e061d29e3d6c142e11335ac65cc8792a4`.
+
+Результат: 16/16 валидных ответов, TP=13, FP=3, FN=0;
+precision **0.8125**, recall **1.0**, HTTP p95 **1.563 s**.
+Это один небольшой warm/text прогон, без доверительных интервалов;
+аудио и cold latency не измерены. Реальные профили не использовались.
+Runtime после прогона остановлен.
+
+Ошибки: `plan` извлёк два желания на завтра как uncertain-события;
+`duplicate` вернул одну прогулку дважды. На этом корпусе precision ниже
+проектного ориентира 0.95. Результат **unqualified**: ни скорость, ни
+валидность JSON не компенсируют ложные записи. При изменении prompt/правил
+нужен отдельный holdout-корпус, чтобы не выдать подгонку этих 16 случаев
+за улучшение общего качества. Production adapter и автоматическое сохранение
+ещё не подключены.
