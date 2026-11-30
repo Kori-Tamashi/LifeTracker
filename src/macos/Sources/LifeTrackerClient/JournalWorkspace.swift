@@ -8,6 +8,8 @@ public final class JournalWorkspace {
     public private(set) var nextCursor: String?
     public private(set) var loading = false
     public private(set) var available: Bool?
+    public private(set) var correctionAvailable = false
+    public private(set) var editing: JournalEditTarget?
     public private(set) var error: String?
     public let delivery: PendingDelivery
     private let service: any JournalServicing
@@ -21,10 +23,37 @@ public final class JournalWorkspace {
         draft = delivery.pending?.diaryText ?? ""
         draftCommandId = delivery.pending?.isDiary == true ? delivery.pending?.id : nil
         submittedText = delivery.pending?.diaryText
+        editing = delivery.pending?.diaryCorrection
     }
     public var canSend: Bool {
-        available == true && !delivery.saving && delivery.pending == nil && !delivery.backupPaused
+        available == true && !loading && !delivery.saving && delivery.pending == nil && !delivery.backupPaused
             && !draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && draft.unicodeScalars.count <= 20000
+            && (editing == nil || (correctionAvailable && draft != editing?.originalText))
+    }
+    public var canStartEditing: Bool {
+        available == true && correctionAvailable && !loading && editing == nil && draft.isEmpty
+            && delivery.pending == nil && !delivery.saving && !delivery.backupPaused
+    }
+    public func beginEditing(_ record: JournalMessage) async {
+        guard canStartEditing else { return }
+        loading = true
+        defer { finishLoading() }
+        do {
+            let current = try await service.journalMessage(id: record.id)
+            guard draft.isEmpty, editing == nil, delivery.pending == nil, !delivery.backupPaused,
+                current.id == record.id, current.role == "owner", current.revision > 0
+            else { return }
+            editing = JournalEditTarget(id: current.id, revision: current.revision, originalText: current.text)
+            draft = current.text
+            error = nil
+        } catch { self.error = "Не удалось открыть актуальную запись для исправления." }
+    }
+    public func cancelEditing() {
+        guard editing != nil, delivery.pending == nil, !delivery.saving, !delivery.backupPaused, !loading else {
+            return
+        }
+        editing = nil
+        draft = ""
     }
 
     private func clearAcknowledgedDraft() {
@@ -32,6 +61,15 @@ public final class JournalWorkspace {
             if draft == submittedText { draft = "" }
             self.draftCommandId = nil
             submittedText = nil
+            editing = nil
+        }
+    }
+
+    private func finishLoading() {
+        loading = false
+        if reloadRequested {
+            reloadRequested = false
+            Task { await load() }
         }
     }
 
@@ -44,15 +82,12 @@ public final class JournalWorkspace {
         guard !delivery.backupPaused, reset || nextCursor != nil else { return }
         loading = true
         self.error = nil
-        defer {
-            loading = false
-            if reloadRequested {
-                reloadRequested = false
-                Task { await load() }
-            }
-        }
+        defer { finishLoading() }
         do {
-            if reset { available = try await service.journalTextAvailable() }
+            if reset {
+                available = try await service.journalTextAvailable()
+                correctionAvailable = try await service.journalCorrectionAvailable()
+            }
             guard available == true else { return }
             let page = try await service.journalMessages(cursor: reset ? nil : nextCursor)
             if reset { records = page.items } else { records.append(contentsOf: page.items) }
@@ -65,7 +100,9 @@ public final class JournalWorkspace {
         clearAcknowledgedDraft()
         guard canSend else { return }
         do {
-            let command = try DesktopCommand.journalText(draft)
+            let command =
+                try editing.map { try DesktopCommand.correctJournalMessage($0, text: draft) }
+                ?? DesktopCommand.journalText(draft)
             draftCommandId = command.id
             submittedText = draft
             if await delivery.save(command) { await reconcileDelivery() }
@@ -73,6 +110,7 @@ public final class JournalWorkspace {
     }
     public func retry() async {
         guard available == true, delivery.pending?.isDiary == true else { return }
+        guard delivery.pending?.isDiaryCorrection != true || correctionAvailable else { return }
         if await delivery.retrySave() { await reconcileDelivery() }
     }
     public func reconcileDelivery() async {

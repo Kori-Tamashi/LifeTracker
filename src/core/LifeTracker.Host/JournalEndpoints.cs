@@ -11,6 +11,7 @@ public sealed record JournalMessageCreateRequest
     public string? Text { get; init; }
     public Guid? MediaId { get; init; }
 }
+public sealed record JournalMessageCorrectRequest(int ExpectedRevision, string Text);
 
 internal static class JournalEndpoints
 {
@@ -67,6 +68,15 @@ internal static class JournalEndpoints
         {
             if (!Guid.TryParseExact(id, "D", out var identity) || identity == Guid.Empty) { throw new BadHttpRequestException("Invalid message ID."); }
             await ApiTransport.WriteAsync(context, await query.ExecuteAsync(profileId, identity, context.RequestAborted));
+        });
+        app.MapPatch("/api/v1/messages/{id}", async (HttpContext context, string id, ICorrectJournalText handler) =>
+        {
+            if (!Guid.TryParseExact(id, "D", out var identity) || identity == Guid.Empty) { throw new BadHttpRequestException("Invalid message ID."); }
+            if (context.Features.Get<IHttpMaxRequestBodySizeFeature>() is { IsReadOnly: false } size) { size.MaxRequestBodySize = 262144; }
+            var body = await ApiTransport.BodyAsync<JournalMessageCorrectRequest>(context.Request, context.RequestAborted);
+            var receipt = await handler.ExecuteAsync(new(profileId, ApiTransport.CommandId(context.Request),
+                LocalApiHost.ScopedKey(context.Request, "journal.correct"), identity, body.ExpectedRevision, body.Text), context.RequestAborted);
+            await ApiTransport.WriteAsync(context, new ApiReceipt(receipt.CommandId, "completed", receipt.MessageId, receipt.Revision));
         });
     }
 }

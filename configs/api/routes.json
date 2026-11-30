@@ -32,6 +32,10 @@
     "method": "GET"
   },
   {
+    "path": "/messages/{id}",
+    "method": "PATCH"
+  },
+  {
     "path": "/media",
     "method": "POST"
   },

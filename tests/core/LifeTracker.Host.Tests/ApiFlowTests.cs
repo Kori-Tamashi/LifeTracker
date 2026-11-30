@@ -266,19 +266,22 @@ public sealed partial class ApiFlowTests : IAsyncLifetime
         await Capture("Receipt", message);
         await Capture("JournalTextRecord", await client.GetAsync("messages/" + messageId, Ct));
         await Capture("JournalTextPage", await client.GetAsync("messages", Ct));
+        await Capture("Receipt", await RequestAsync(HttpMethod.Patch, "messages/" + messageId,
+            "{\"expected_revision\":1,\"text\":\"Synthetic corrected contract.\"}"));
+        await Capture("JournalTextRecord", await client.GetAsync("messages/" + messageId, Ct));
         var path = Environment.GetEnvironmentVariable("LIFETRACKER_CONTRACT_OUTPUT");
         if (path is not null)
         {
             Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(path))!);
             await File.WriteAllTextAsync(path, JsonSerializer.Serialize(evidence), Ct);
         }
-        Assert.Equal(9, evidence.Count);
+        Assert.Equal(11, evidence.Count);
     }
     [Fact]
     public async Task EveryDeclaredUnimplementedRouteReportsCapabilityUnavailable()
     {
         using var manifest = JsonDocument.Parse(await File.ReadAllTextAsync(Path.Combine(AppContext.BaseDirectory, "Fixtures/routes.json"), Ct));
-        var supported = new HashSet<string> { "GET /state/current", "GET /assessments", "POST /assessments", "PATCH /assessments/{id}", "GET /capabilities", "POST /messages", "GET /messages", "GET /messages/{id}" };
+        var supported = new HashSet<string> { "GET /state/current", "GET /assessments", "POST /assessments", "PATCH /assessments/{id}", "GET /capabilities", "POST /messages", "GET /messages", "GET /messages/{id}", "PATCH /messages/{id}" };
         var count = 0;
         foreach (var row in manifest.RootElement.EnumerateArray())
         {

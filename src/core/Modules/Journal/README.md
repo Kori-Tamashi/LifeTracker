@@ -60,3 +60,7 @@ macOS вкладка дневника использует общую PendingDel
 [ADR-011](../../../../docs/architecture/decisions/ADR-011-claim-modality.md): Candidate.Modality хранит reported occurrence отдельно от intention/hypothetical/question/fiction; legacy — Unspecified. Автоподтверждение не превращает намерение в действие. OwnerActionPolicy на current extraction возвращает объяснимую структурную допустимость: accepted/non-stale/Event/Owner/Affirmed/ReportedOccurrence. Это не доказательство semantic truth, не правило награды и не запущенный inference.
 
 Extraction writer format=3 требует явную Modality; format1/2 читаются без повышения неизвестного до occurrence. Review fingerprint учитывает новую семантику, сохраняя v1 replay для старых Unspecified edits. Нормализованный proposal replay и source correction сохраняют историю.
+
+## Пользовательское исправление D-012.5
+
+ICorrectJournalText подключает существующую атомарную correction/stale/receipt транзакцию к PATCH messages/{id}. Contract DTO не раскрывает Domain и internal affected-extraction IDs. Типизированные not-found/revision/idempotency ошибки дают 404/409; storage failures не маскируются под конфликт. Desktop берёт актуальный source перед редактированием, сохраняет expected revision и использует тот же durable outbox. Pending PATCH format3 восстанавливается как исправление, а не новая запись. Capability journal.correct отделён от полного journal и AI. Исторические тексты сохранены в repository; HTTP/UI history и review остаются открытыми.
