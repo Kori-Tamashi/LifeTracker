@@ -340,6 +340,13 @@
           "LifeTracker.Kernel": "[1.0.0, )"
         }
       },
+      "lifetracker.journal.infrastructure": {
+        "type": "Project",
+        "dependencies": {
+          "LifeTracker.Infrastructure.Shared": "[1.0.0, )",
+          "LifeTracker.Journal.Application": "[1.0.0, )"
+        }
+      },
       "lifetracker.kernel": {
         "type": "Project"
       },

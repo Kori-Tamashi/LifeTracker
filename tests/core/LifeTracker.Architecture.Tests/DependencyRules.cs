@@ -5,6 +5,7 @@ using LifeTracker.Host;
 using LifeTracker.Infrastructure.Shared;
 using LifeTracker.Journal.Application;
 using LifeTracker.Journal.Domain;
+using LifeTracker.Journal.Infrastructure;
 using LifeTracker.Kernel;
 using LifeTracker.Operations.Application;
 using LifeTracker.Operations.Domain;
@@ -22,7 +23,7 @@ public sealed class DependencyRules
 {
     private static readonly Assembly[] Production = [typeof(ExtractionRevision).Assembly, typeof(ReviewExtractionHandler).Assembly, typeof(Score).Assembly, typeof(Identifiers).Assembly,
         typeof(IUtcClock).Assembly, typeof(CurrentState).Assembly, typeof(RecordAssessmentsHandler).Assembly, typeof(RetryPolicy).Assembly, typeof(IJobQueue).Assembly];
-    private static readonly ArchUnitNET.Domain.Architecture Architecture = new ArchLoader().LoadAssemblies([.. Production, typeof(CoreDbContext).Assembly, typeof(SqliteStateRepository).Assembly, typeof(SqliteJobQueue).Assembly, typeof(LocalApiHost).Assembly]).Build();
+    private static readonly ArchUnitNET.Domain.Architecture Architecture = new ArchLoader().LoadAssemblies([.. Production, typeof(SqliteJournalRepository).Assembly, typeof(CoreDbContext).Assembly, typeof(SqliteStateRepository).Assembly, typeof(SqliteJobQueue).Assembly, typeof(LocalApiHost).Assembly]).Build();
 
     [Fact]
     public void DomainCannotDependOnApplicationOrContracts()
@@ -72,6 +73,7 @@ public sealed class DependencyRules
                 .NotDependOnAny(Types().That().ResideInAssembly(typeof(CoreDbContext).Assembly)
                     .Or().ResideInAssembly(typeof(SqliteStateRepository).Assembly)
                     .Or().ResideInAssembly(typeof(SqliteJobQueue).Assembly)
+                    .Or().ResideInAssembly(typeof(SqliteJournalRepository).Assembly)
                     .Or().ResideInAssembly(typeof(LocalApiHost).Assembly));
             Assert.True(rule.HasNoViolations(Architecture));
         }

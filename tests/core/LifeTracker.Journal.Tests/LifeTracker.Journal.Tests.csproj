@@ -5,6 +5,7 @@
     <IsPackable>false</IsPackable>
   </PropertyGroup>
   <ItemGroup>
+    <ProjectReference Include="../../../src/core/Modules/Journal/LifeTracker.Journal.Infrastructure/LifeTracker.Journal.Infrastructure.csproj" />
     <PackageReference Include="xunit.v3" />
     <ProjectReference Include="../../../src/core/Modules/Journal/LifeTracker.Journal.Application/LifeTracker.Journal.Application.csproj" />
   </ItemGroup>

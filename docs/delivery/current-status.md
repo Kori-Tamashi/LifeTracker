@@ -1,6 +1,6 @@
 # Текущее исполнение
 
-Контрольная дата: 24 ноября 2026 года (Москва). Проверенная база develop: `8df2757`, PR #21; кандидат beta.2 проходит отдельную подготовку. Это оперативный источник статусов и ближайшей очереди. [План](development-plan.md) определяет правила и WBS, [progress](progress.md) хранит историю, [baseline](baseline/implementation-plan.md) — исходный scope. Процент готовности всего продукта и дата R1 не рассчитаны.
+Контрольная дата: 30 ноября 2026 года (Москва). Проверенная база develop: `8df2757`, PR #21; кандидат beta.2 проходит отдельную подготовку. Это оперативный источник статусов и ближайшей очереди. [План](development-plan.md) определяет правила и WBS, [progress](progress.md) хранит историю, [baseline](baseline/implementation-plan.md) — исходный scope. Процент готовности всего продукта и дата R1 не рассчитаны.
 
 ## Состояние результатов
 
@@ -70,3 +70,5 @@ B1: [кандидат beta.2](../releases/v0.1.0-beta.2.md), техническ�
 По явному указанию владельца основная инженерная очередь переключена с эксплуатационных доработок на бизнес-логику. Следующий этап по прежнему продуктовому приоритету — дневник. Открытые R1/backup/UI gates остаются в backlog и не выдаются за пройденные; release scope не сокращён. Не блокировать независимую Journal Domain/Application работу ожиданием этих gates.
 
 D-012.1: [Journal review](../../src/core/Modules/Journal/README.md) — immutable proposals/decisions, тип/субъект/полярность, цитаты/версии источника, autoconfirm, stale/eligibility и review use case с idempotency/revision port. Локально 162 .NET tests pass (20 новых Journal cases); real repository, извлекатель, речь и UI ещё не подключены. Q-AI-TEXT сохраняется перед actual local inference/RAG. Дальнейшая очередь: real-store conversations/messages/review → qualification локального извлекателя → пользовательский дневник; Insights/питание отдельными срезами.
+
+D-012.1 / PR #24: повторная Product checks attempt 2 на точном head завершилась success; initial macOS job был cancelled. PR слит после проверки latest check-runs. D-012.2a добавляет real SQLite conversations/messages/proposals/review store без schema change по [ADR-008](../architecture/decisions/ADR-008-journal-envelopes.md). Локально 174 .NET tests passed, включая restart, concurrent receipt, forced rollback и backup/restore с Journal. HTTP/UI/LLM не включены; редактирование источника со stale cascade и retention — следующий бизнес-срез.

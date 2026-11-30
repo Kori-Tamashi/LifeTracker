@@ -133,4 +133,16 @@ public sealed class ExtractionTests
         Assert.Equal(2, accepted.Candidates.Count);
         Assert.NotEqual(accepted.Candidates[0].Id, accepted.Candidates[1].Id);
     }
+    [Fact]
+    public void RehydrationRejectsImpossibleLifecycleCombinations()
+    {
+        var p = Proposal();
+        Assert.Throws<ArgumentException>(() => ExtractionRevision.Rehydrate(p.ProfileId, p.Id, p.ConversationId,
+            p.SourceEventId, p.ModelManifestId, 1, Now, ExtractionAcceptance.Accepted, ExtractionReviewKind.Proposed, false, p.Candidates));
+        Assert.Throws<ArgumentException>(() => ExtractionRevision.Rehydrate(p.ProfileId, p.Id, p.ConversationId,
+            p.SourceEventId, p.ModelManifestId, 2, Now, ExtractionAcceptance.Accepted, ExtractionReviewKind.AutoConfirmed, false, p.Candidates));
+        Assert.Throws<ArgumentException>(() => ExtractionRevision.Rehydrate(p.ProfileId, p.Id, p.ConversationId,
+            p.SourceEventId, p.ModelManifestId, 2, Now, ExtractionAcceptance.Accepted, ExtractionReviewKind.Confirmed, true, p.Candidates));
+    }
+
 }

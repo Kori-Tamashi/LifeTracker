@@ -38,6 +38,17 @@ public sealed class ExtractionRevision
         {
             throw new ArgumentException("Candidates require distinct IDs and evidence within the conversation/profile.", nameof(candidates));
         }
+        if (revision < 1 || !Enum.IsDefined(acceptance) || !Enum.IsDefined(reviewKind)
+            || (revision == 1 && (stale || (reviewKind != ExtractionReviewKind.Proposed && reviewKind != ExtractionReviewKind.AutoConfirmed)))
+            || (revision > 1 && (reviewKind == ExtractionReviewKind.Proposed || reviewKind == ExtractionReviewKind.AutoConfirmed))
+            || (reviewKind == ExtractionReviewKind.Proposed && acceptance != ExtractionAcceptance.Pending)
+            || ((reviewKind == ExtractionReviewKind.AutoConfirmed || reviewKind == ExtractionReviewKind.Confirmed || reviewKind == ExtractionReviewKind.Edited)
+                && acceptance != ExtractionAcceptance.Accepted)
+            || (reviewKind == ExtractionReviewKind.Rejected && acceptance != ExtractionAcceptance.Rejected)
+            || (stale != (reviewKind == ExtractionReviewKind.SourceRevised)))
+        {
+            throw new ArgumentException("Invalid persisted extraction lifecycle.");
+        }
         ModelManifestId = modelManifestId;
         Revision = revision;
         RecordedAt = at.ToUniversalTime();
@@ -52,6 +63,11 @@ public sealed class ExtractionRevision
         new(profileId, id, conversationId, sourceEventId, modelManifestId, 1, at,
             autoConfirm ? ExtractionAcceptance.Accepted : ExtractionAcceptance.Pending,
             autoConfirm ? ExtractionReviewKind.AutoConfirmed : ExtractionReviewKind.Proposed, false, candidates);
+
+    public static ExtractionRevision Rehydrate(Guid profileId, Guid id, Guid conversationId, Guid sourceEventId,
+        string modelManifestId, int revision, DateTimeOffset at, ExtractionAcceptance acceptance,
+        ExtractionReviewKind reviewKind, bool stale, IEnumerable<ExtractionCandidate> candidates) =>
+        new(profileId, id, conversationId, sourceEventId, modelManifestId, revision, at, acceptance, reviewKind, stale, candidates);
 
     public ExtractionRevision Decide(int expectedRevision, ExtractionDecision decision, DateTimeOffset at,
         IReadOnlyList<ExtractionCandidate>? editedCandidates = null)

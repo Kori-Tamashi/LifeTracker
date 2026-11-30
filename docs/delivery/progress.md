@@ -151,3 +151,9 @@ Release metadata согласованы на beta.2/build2. Preferences папк
 Владелец 24 ноября явно перенёс акцент на бизнес-логику. Добавлены Journal.Domain/Application без HTTP/EF/SDK: типизированные proposals с evidence, ручное/автоподтверждение без превращения гипотезы в факт, revision conflicts, stale после правки источника, accepted/current memory eligibility. Review handler использует clock и scenario repository port с fingerprint/receipt, не universal CRUD. Одинаковые person mentions автоматически не объединяются.
 
 20 новых synthetic Domain/Application cases, всего 162 .NET pass локально; Journal включён в architecture reference guards и locked restore. Реальные SQLite review transactions, source ownership/orchestration, AI extraction/voice/RAG и UI этим срезом не объявляются рабочими. Порядок разработки обновлён без сокращения release scope; main/tag и профиль не меняются.
+
+## D-012.2a: Journal persistence
+
+Добавлен SqliteJournalRepository: conversations/messages/proposals, текущие записи памяти и history, review с atomic compare/revision/receipt. Подтверждение заново валидирует реальный owner-message source и цитату; assistant/другой разговор/подменённый текст не допускаются. Rehydrate проверяет lifecycle; неизвестные envelope versions fail closed. История и idempotent receipts переживают restart, backup/restore сохраняет Journal.
+
+Без runtime DDL и schema/migration изменений: versioned envelopes в общей БД по ADR-008. 174 .NET tests passed локально, включая 11 новых real-file и одну hydration regression. Host/API/UI не подключены; source correction/stale cascade, retention, pagination и AI qualification открыты. PR #24 был слит после успешной повторной попытки CI на точном head; предыдущая macOS cancellation не была обойдена.

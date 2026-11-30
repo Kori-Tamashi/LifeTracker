@@ -1,0 +1,23 @@
+# ADR-008: первый Journal store в общей базе ревизий
+
+Статус: принято для D-012.2a, 30 ноября 2026 года. Область — внутренний repository, не новый публичный API и не законченный R2.
+
+## Контекст
+
+В общей SQLite уже есть profiles, entities, revisions и source_events с транзакциями/foreign keys. Normative schema предусматривает typed conversations/messages/extractions позже. Добавление отдельной authoritative базы нарушило бы модульный монолит; новая миграция без готового upgrade/recovery пути сломала бы открытие существующих beta-профилей.
+
+## Решение
+
+Первый persistence срез использует существующие entities/revisions и source_events. Entity kinds: journal.conversation, journal.message, journal.extraction. Тела имеют строго читаемый format=1 и private infrastructure DTO. Domain не сериализуется напрямую и не зависит от JSON/EF. Гидратация ExtractionRevision повторно проверяет lifecycle; evidence восстанавливается из реального owner-message revision, а сохранённая цитата сверяется с текстом.
+
+Review в одной immediate SQLite transaction повторно проверяет receipt/fingerprint, expected revision, допустимость перехода и текущие источники; затем обновляет pointer, добавляет history и source-event receipt. Повтор после потери ответа возвращает первый receipt. Ошибка после записи revision, но до receipt, откатывает всё. Один SqliteStore/connection gate остаётся владельцем записи; runtime DDL/EnsureCreated и новая БД не появляются.
+
+Инициализация conversation/message/proposal идемпотентна по явному ID и точному payload. Изменённый payload под тем же ID — конфликт. Owner/assistant и conversation/profile scope проверяются на хранении. Source event должен относиться к owner-message данного разговора. Подменённая цитата, чужое сообщение или неизвестная версия envelope дают отказ.
+
+## Границы и последствия
+
+Это этап реализации внутри baseline, не замена окончательной typed схемы. При реальной потребности в индексированных queries/constraints добавляется versioned миграция/materialization typed таблиц и новый общий контракт адаптеров. Нынешние JSON queries не объявляются квалифицированными по большим объёмам, pagination или RAG token/ranking budget.
+
+В этом срезе сообщения после добавления immutable: исправление исходного текста и транзакционная запись dependent stale revisions ещё не exposed. Domain SourceRevised готов, но repository-команды корректировки источника пока нет. Хранение полного текста не выдаётся за завершённую retention/deletion policy; очистка и Evidence-перенос требуют отдельного шага до полного R2.
+
+Host/API/UI/LLM ещё не подключены. Установленный клиент и личные профили не открываются новым repository автоматически. Схема/EF migration history/user_version не меняются. Реальная synthetic backup/restore проверяет сохранность Journal envelopes в общей БД; это не полный R2 restore/performance gate.
