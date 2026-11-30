@@ -8,7 +8,7 @@ using Xunit;
 
 namespace LifeTracker.Journal.Tests;
 
-public sealed class SqliteJournalTests : IAsyncLifetime
+public sealed partial class SqliteJournalTests : IAsyncLifetime
 {
     private readonly string root = Path.Combine(Path.GetTempPath(), "lifetracker-journal-synthetic-" + Guid.NewGuid().ToString("N"));
     private readonly Guid profile = Guid.NewGuid();

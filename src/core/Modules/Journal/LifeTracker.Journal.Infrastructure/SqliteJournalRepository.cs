@@ -10,7 +10,7 @@ using Microsoft.Data.Sqlite;
 namespace LifeTracker.Journal.Infrastructure;
 
 /// <summary>Journal envelopes use the existing shared revision/source-event schema; no runtime DDL or second database.</summary>
-public sealed class SqliteJournalRepository(SqliteStore store) : IJournalRepository, IExtractionReviewRepository
+public sealed class SqliteJournalRepository(SqliteStore store) : IJournalRepository, IExtractionReviewRepository, IJournalMessageCorrectionRepository
 {
     private const string ConversationKind = "journal.conversation";
     private const string MessageKind = "journal.message";
@@ -25,7 +25,7 @@ public sealed class SqliteJournalRepository(SqliteStore store) : IJournalReposit
     private sealed record CandidateBody(Guid Id, ExtractionKind Kind, string Content, ClaimSubject Subject, ClaimPolarity Polarity,
         Guid MessageId, int MessageRevision, int Start, int Length, string Quote);
     private sealed record ExtractionBody(int Format, Guid ConversationId, Guid SourceEventId, string ModelManifestId,
-        DateTimeOffset RecordedAt, ExtractionAcceptance Acceptance, ExtractionReviewKind ReviewKind, bool IsStale, CandidateBody[] Candidates);
+        DateTimeOffset RecordedAt, ExtractionAcceptance Acceptance, ExtractionReviewKind ReviewKind, bool IsStale, CandidateBody[] Candidates, int InputMessageRevision = 1);
     private sealed record Raw(Guid Id, int Revision, string Status, string Body);
     private sealed record WriteReceipt(Guid EntityId, Guid ConversationId);
 
@@ -42,6 +42,7 @@ public sealed class SqliteJournalRepository(SqliteStore store) : IJournalReposit
     public Task AppendMessageAsync(JournalMessage message, CancellationToken ct = default)
     {
         ArgumentNullException.ThrowIfNull(message);
+        if (message.Revision != 1) { throw new ArgumentException("Only an initial message can be appended.", nameof(message)); }
         return WriteAsync(async tx =>
         {
             await RequireConversationAsync(message.ProfileId, message.ConversationId, tx, ct);
@@ -62,6 +63,12 @@ public sealed class SqliteJournalRepository(SqliteStore store) : IJournalReposit
         if (proposal.Revision != 1 || proposal.IsStale) { throw new ArgumentException("Only an initial proposal can be inserted.", nameof(proposal)); }
         return WriteAsync(async tx =>
         {
+            var previous = await RowsAsync(proposal.ProfileId, ExtractionKindName, proposal.Id, currentOnly: false, tx, ct);
+            if (previous.Count > 0)
+            {
+                if (Encode(Snapshot(await ExtractionAsync(proposal.ProfileId, previous[0], tx, ct))) == Encode(Snapshot(proposal))) { return; }
+                throw new InvalidOperationException("Extraction ID already has another proposal.");
+            }
             await RequireConversationAsync(proposal.ProfileId, proposal.ConversationId, tx, ct);
             await using var origin = Command("SELECT receipt_json FROM source_events WHERE profile_id=$p AND id=$id AND source=$kind;", tx,
                 ("$p", Id(proposal.ProfileId)), ("$id", Id(proposal.SourceEventId)), ("$kind", MessageKind));
@@ -70,6 +77,7 @@ public sealed class SqliteJournalRepository(SqliteStore store) : IJournalReposit
             var input = Decode<WriteReceipt>(sourceReceipt);
             if (input.ConversationId != proposal.ConversationId) { throw new InvalidOperationException("Input event is outside this conversation."); }
             var inputMessage = await ReadMessageAsync(proposal.ProfileId, input.EntityId, null, tx, ct);
+            if (inputMessage.Revision != proposal.InputMessageRevision) { throw new InvalidOperationException("Extraction input revision is stale."); }
             if (inputMessage.Speaker != JournalSpeaker.Owner) { throw new InvalidOperationException("Assistant messages are not owner evidence."); }
             await ValidateEvidenceAsync(proposal, current: true, tx, ct);
             var body = Encode(Snapshot(proposal));
@@ -160,6 +168,67 @@ public sealed class SqliteJournalRepository(SqliteStore store) : IJournalReposit
         return (IReadOnlyList<ExtractionRevision>)result.AsReadOnly();
     }, ct);
 
+    public Task<IReadOnlyList<JournalMessage>> ReadMessageHistoryAsync(Guid profileId, Guid messageId, CancellationToken ct = default) =>
+        store.WithConnectionAsync(async () =>
+        {
+            var rows = await RowsAsync(profileId, MessageKind, messageId, currentOnly: false, null, ct);
+            return (IReadOnlyList<JournalMessage>)rows.Select(row => Message(profileId, row)).ToArray();
+        }, ct);
+
+    public Task<MessageCorrectionReceipt> CorrectMessageAsync(CorrectJournalMessageCommand command, DateTimeOffset at, CancellationToken ct) =>
+        store.WithConnectionAsync(async () =>
+        {
+            ArgumentNullException.ThrowIfNull(command);
+            command.Validate();
+            ct.ThrowIfCancellationRequested();
+            var fingerprint = command.Fingerprint();
+            var scope = "journal.correct:" + Id(command.MessageId);
+            await using var tx = store.Connection.BeginTransaction(deferred: false);
+            await using (var replay = Command("SELECT payload_hash,receipt_json FROM source_events WHERE profile_id=$p AND source=$source AND external_id=$key;", tx,
+                ("$p", Id(command.ProfileId)), ("$source", scope), ("$key", command.IdempotencyKey)))
+            {
+                await using var reader = await replay.ExecuteReaderAsync(ct);
+                if (await reader.ReadAsync(ct))
+                {
+                    if (reader.GetString(0) != fingerprint) { throw new InvalidOperationException("Correction idempotency conflict."); }
+                    return Decode<MessageCorrectionReceipt>(reader.GetString(1));
+                }
+            }
+            var messages = await RowsAsync(command.ProfileId, MessageKind, command.MessageId, currentOnly: true, tx, ct);
+            if (messages.Count != 1) { throw new KeyNotFoundException("Message not found in this profile."); }
+            var current = Message(command.ProfileId, messages[0]);
+            var updated = current.CorrectText(command.ExpectedRevision, command.Text);
+            var affected = new List<ExtractionRevision>();
+            foreach (var row in await RowsAsync(command.ProfileId, ExtractionKindName, null, currentOnly: true, tx, ct))
+            {
+                var extraction = await ExtractionAsync(command.ProfileId, row, tx, ct);
+                if (extraction.ConversationId != current.ConversationId) { continue; }
+                var stale = extraction.SourceRevised(current.Id, updated.Revision, at, current.SourceEventId);
+                if (!ReferenceEquals(extraction, stale)) { affected.Add(stale); }
+            }
+            await AdvanceAsync(command.ProfileId, current.Id, MessageKind, current.Revision, updated.Revision, tx, ct);
+            await InsertRevisionAsync(command.ProfileId, current.Id, updated.Revision, at, "owner", "accepted",
+                Encode(new MessageBody(1, updated.ConversationId, updated.SourceEventId, updated.Speaker, updated.Text, updated.RecordedAt)), tx, ct);
+            foreach (var extraction in affected)
+            {
+                await AdvanceAsync(command.ProfileId, extraction.Id, ExtractionKindName, extraction.Revision - 1, extraction.Revision, tx, ct);
+                await InsertRevisionAsync(command.ProfileId, extraction.Id, extraction.Revision, at, "system", Status(extraction), Encode(Snapshot(extraction)), tx, ct);
+            }
+            var receipt = new MessageCorrectionReceipt(command.CommandId, current.Id, updated.Revision,
+                Array.AsReadOnly(affected.Select(e => e.Id).ToArray()));
+            await ReceiptAsync(command.ProfileId, command.CommandId, scope, command.IdempotencyKey, fingerprint, Encode(receipt), at, tx, ct);
+            ct.ThrowIfCancellationRequested();
+            await tx.CommitAsync(ct);
+            return receipt;
+        }, ct);
+
+    private async Task AdvanceAsync(Guid profile, Guid id, string kind, int expected, int next, SqliteTransaction tx, CancellationToken ct)
+    {
+        await using var pointer = Command("UPDATE entities SET current_revision=$next WHERE profile_id=$p AND id=$id AND kind=$kind AND current_revision=$expected;", tx,
+            ("$next", next), ("$p", Id(profile)), ("$id", Id(id)), ("$kind", kind), ("$expected", expected));
+        if (await pointer.ExecuteNonQueryAsync(ct) != 1) { throw new InvalidOperationException("Entity revision changed."); }
+    }
+
     private Task WriteAsync(Func<SqliteTransaction, Task> action, CancellationToken ct) => store.WithConnectionAsync(async () =>
     {
         ct.ThrowIfCancellationRequested();
@@ -238,11 +307,24 @@ public sealed class SqliteJournalRepository(SqliteStore store) : IJournalReposit
     {
         var b = Decode<MessageBody>(row.Body);
         if (b.Format != 1) { throw new InvalidDataException("Unsupported message envelope."); }
-        return new(profile, row.Id, b.ConversationId, b.SourceEventId, b.Speaker, b.Text, b.RecordedAt);
+        return JournalMessage.Rehydrate(profile, row.Id, b.ConversationId, b.SourceEventId, b.Speaker, b.Text, b.RecordedAt, row.Revision);
     }
 
     private async Task ValidateEvidenceAsync(ExtractionRevision extraction, bool current, SqliteTransaction? tx, CancellationToken ct)
     {
+        if (current)
+        {
+            await using var origin = Command("SELECT receipt_json FROM source_events WHERE profile_id=$p AND id=$id AND source=$kind;", tx,
+                ("$p", Id(extraction.ProfileId)), ("$id", Id(extraction.SourceEventId)), ("$kind", MessageKind));
+            var raw = await origin.ExecuteScalarAsync(ct) as string ?? throw new InvalidOperationException("Extraction input is missing.");
+            var input = Decode<WriteReceipt>(raw);
+            var message = await ReadMessageAsync(extraction.ProfileId, input.EntityId, null, tx, ct);
+            if (input.ConversationId != extraction.ConversationId || message.ConversationId != extraction.ConversationId
+                || message.Speaker != JournalSpeaker.Owner || message.Revision != extraction.InputMessageRevision)
+            {
+                throw new InvalidOperationException("Extraction input is stale or outside the owner conversation.");
+            }
+        }
         foreach (var candidate in extraction.Candidates)
         {
             var span = candidate.Evidence;
@@ -261,7 +343,15 @@ public sealed class SqliteJournalRepository(SqliteStore store) : IJournalReposit
     private async Task<ExtractionRevision> ExtractionAsync(Guid profile, Raw row, SqliteTransaction? tx, CancellationToken ct)
     {
         var b = Decode<ExtractionBody>(row.Body);
-        if (b.Format != 1 || b.Candidates is null) { throw new InvalidDataException("Unsupported extraction envelope."); }
+        if (b.Format is not (1 or 2) || (b.Format == 1 && b.InputMessageRevision != 1) || b.Candidates is null) { throw new InvalidDataException("Unsupported extraction envelope."); }
+        if (b.Format == 2)
+        {
+            using var json = JsonDocument.Parse(row.Body);
+            if (!json.RootElement.TryGetProperty(nameof(ExtractionBody.InputMessageRevision), out _))
+            {
+                throw new InvalidDataException("Extraction input revision is required in format 2.");
+            }
+        }
         var candidates = new List<ExtractionCandidate>();
         foreach (var c in b.Candidates)
         {
@@ -272,7 +362,7 @@ public sealed class SqliteJournalRepository(SqliteStore store) : IJournalReposit
             candidates.Add(new(c.Id, c.Kind, c.Content, c.Subject, c.Polarity, evidence));
         }
         var result = ExtractionRevision.Rehydrate(profile, row.Id, b.ConversationId, b.SourceEventId, b.ModelManifestId,
-            row.Revision, b.RecordedAt, b.Acceptance, b.ReviewKind, b.IsStale, candidates);
+            row.Revision, b.RecordedAt, b.Acceptance, b.ReviewKind, b.IsStale, candidates, b.InputMessageRevision);
         if (row.Status != Status(result)) { throw new InvalidDataException("Stored extraction status mismatch."); }
         return result;
     }
@@ -299,9 +389,9 @@ public sealed class SqliteJournalRepository(SqliteStore store) : IJournalReposit
         foreach (var (name, value) in args) { command.Parameters.AddWithValue(name, value); }
         return command;
     }
-    private static ExtractionBody Snapshot(ExtractionRevision r) => new(1, r.ConversationId, r.SourceEventId, r.ModelManifestId,
+    private static ExtractionBody Snapshot(ExtractionRevision r) => new(2, r.ConversationId, r.SourceEventId, r.ModelManifestId,
         r.RecordedAt, r.Acceptance, r.ReviewKind, r.IsStale, r.Candidates.Select(c => new CandidateBody(c.Id, c.Kind, c.Content,
-            c.Subject, c.Polarity, c.Evidence.MessageId, c.Evidence.MessageRevision, c.Evidence.Start, c.Evidence.Length, c.Evidence.Quote)).ToArray());
+            c.Subject, c.Polarity, c.Evidence.MessageId, c.Evidence.MessageRevision, c.Evidence.Start, c.Evidence.Length, c.Evidence.Quote)).ToArray(), r.InputMessageRevision);
     private static string Status(ExtractionRevision r) => r.IsStale ? "stale" : r.Acceptance.ToString().ToLowerInvariant();
     private static string ReviewScope(Guid id) => "journal.review:" + Id(id);
     private static string Id(Guid id) => id != Guid.Empty ? id.ToString("D") : throw new ArgumentException("Empty identifier.");
