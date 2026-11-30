@@ -56,6 +56,9 @@ public sealed class LocalApiHost : IAsyncDisposable
             clock ??= new SystemUtcClock();
             var repository = new SqliteStateRepository(store);
             var journal = new SqliteJournalRepository(store);
+            await journal.PrepareMessageFeedAsync(profileId, ct);
+            builder.Services.AddSingleton<IListJournalMessages>(new JournalMessageFeedQuery(journal,
+                new HmacJournalFeedCursorCodec(SHA256.HashData(Encoding.UTF8.GetBytes("journal-feed-v1:" + token))), clock));
             builder.Services.AddSingleton<IAcceptJournalText>(new AcceptJournalTextHandler(journal, clock));
             builder.Services.AddSingleton<IGetJournalMessage>(new GetJournalMessageQuery(journal));
             builder.Services.AddSingleton<IUtcClock>(clock);
@@ -100,6 +103,7 @@ public sealed class LocalApiHost : IAsyncDisposable
                         AssessmentNotFoundException => (404, "NOT_FOUND", "Оценка не найдена."),
                         RevisionConflictException => (409, "REVISION_CONFLICT", "Оценка уже изменена."),
                         IdempotencyConflictException => (409, "IDEMPOTENCY_CONFLICT", "Команда конфликтует с ранее принятой."),
+                        InvalidJournalCursorException => (400, "VALIDATION_ERROR", "Курсор недействителен; обновите дневник."),
                         InvalidHistoryCursorException => (400, "VALIDATION_ERROR", "Курсор недействителен; обновите историю."),
                         JsonException => (400, "VALIDATION_ERROR", "Некорректный JSON запроса."),
                         BadHttpRequestException bad => (bad.StatusCode == 413 ? 413 : 400, "VALIDATION_ERROR", "Некорректный HTTP-запрос."),
@@ -154,9 +158,9 @@ public sealed class LocalApiHost : IAsyncDisposable
             app.MapGet("/api/v1/capabilities", (HttpContext context) => ApiTransport.WriteAsync(context, new
             {
                 items = new object[] { new { name = "state", status = "enabled" }, new { name = "activity.apple", status = "unqualified" },
-                    new { name = "journal", status = "disabled" }, new { name = "journal.text", status = "enabled" }, new { name = "ai.dialogue", status = "unqualified" }, new { name = "finance", status = "disabled" }, new { name = "quests", status = "disabled" } }
+                    new { name = "journal", status = "disabled" }, new { name = "journal.text", status = "enabled" }, new { name = "journal.feed", status = "enabled" }, new { name = "ai.dialogue", status = "unqualified" }, new { name = "finance", status = "disabled" }, new { name = "quests", status = "disabled" } }
             }));
-            var enabled = new HashSet<string>(StringComparer.Ordinal) { "GET /state/current", "GET /assessments", "POST /assessments", "PATCH /assessments/{id}", "GET /capabilities", "POST /messages", "GET /messages/{id}" };
+            var enabled = new HashSet<string>(StringComparer.Ordinal) { "GET /state/current", "GET /assessments", "POST /assessments", "PATCH /assessments/{id}", "GET /capabilities", "POST /messages", "GET /messages", "GET /messages/{id}" };
             using var stream = typeof(LocalApiHost).Assembly.GetManifestResourceStream("LifeTracker.Host.Routes.json")!;
             var routes = JsonSerializer.Deserialize<Route[]>(stream, new JsonSerializerOptions { PropertyNameCaseInsensitive = true })!;
             foreach (var route in routes.Where(r => !enabled.Contains(r.Method + " " + r.Path)))

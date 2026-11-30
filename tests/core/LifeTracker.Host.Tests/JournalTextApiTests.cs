@@ -115,3 +115,29 @@ public sealed partial class ApiFlowTests
         Assert.Equal(HttpStatusCode.ServiceUnavailable, diary.StatusCode);
     }
 }
+
+public sealed partial class ApiFlowTests
+{
+    [Fact]
+    public async Task JournalFeedPagesSurviveRestartAndRejectInvalidQueries()
+    {
+        for (var i = 0; i < 3; i++)
+        {
+            using var saved = await RequestAsync(HttpMethod.Post, "messages", "{\"text\":\"Synthetic feed entry\"}", "synthetic-http-feed-" + i);
+            Assert.Equal(HttpStatusCode.OK, saved.StatusCode);
+        }
+        using var firstResponse = await client.GetAsync("messages?limit=1", Ct);
+        var first = await JsonAsync(firstResponse);
+        Assert.Single(first.GetProperty("items").EnumerateArray());
+        var cursor = first.GetProperty("next_cursor").GetString()!;
+        await RestartAsync();
+        using var next = await client.GetAsync("messages?limit=1&cursor=" + Uri.EscapeDataString(cursor), Ct);
+        Assert.Equal(HttpStatusCode.OK, next.StatusCode);
+        Assert.NotEqual(first.GetProperty("items")[0].GetProperty("id").GetString(), (await JsonAsync(next)).GetProperty("items")[0].GetProperty("id").GetString());
+        foreach (var query in new[] { "limit=0", "limit=101", "limit=abc", "limit=1&limit=2", "unknown=1", "cursor=broken", "limit=2&cursor=" + Uri.EscapeDataString(cursor) })
+        {
+            using var invalid = await client.GetAsync("messages?" + query, Ct);
+            Assert.Equal(HttpStatusCode.BadRequest, invalid.StatusCode);
+        }
+    }
+}

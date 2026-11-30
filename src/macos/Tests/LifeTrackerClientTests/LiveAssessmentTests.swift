@@ -46,3 +46,33 @@ struct LiveAssessmentTests {
         #expect(history.items.count == 4)
     }
 }
+
+extension LiveAssessmentTests {
+    @Test(.enabled(if: ProcessInfo.processInfo.environment["LIFETRACKER_INTEGRATION_URL"] != nil))
+    @MainActor func diaryTextSaveReadAndReplayAgainstRealHost() async throws {
+        let environment = ProcessInfo.processInfo.environment
+        let address = try #require(environment["LIFETRACKER_INTEGRATION_URL"])
+        let root = URL(fileURLWithPath: try #require(environment["LIFETRACKER_INTEGRATION_ROOT"]))
+        let token = try String(contentsOf: root.appendingPathComponent("owner.credential"), encoding: .utf8)
+        let client = try LocalAPIClient(baseURL: #require(URL(string: address)), ownerToken: token)
+        // The journal lease is deliberately isolated from the other concurrently running live test.
+        let outbox = root.appendingPathComponent("synthetic-diary-client")
+        try FileManager.default.createDirectory(at: outbox, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: outbox) }
+        let state = try AssessmentWorkspace(service: client, journal: FilePendingAssessmentJournal(runtimeRoot: outbox))
+        let diary = JournalWorkspace(service: client, delivery: state.delivery)
+        await diary.load()
+        #expect(diary.available == true)
+        diary.draft = "Synthetic live diary: отрицание и 😀 сохраняются."
+        await diary.send()
+        #expect(diary.draft.isEmpty && state.pending == nil)
+        let record = try #require(diary.records.first { $0.text == "Synthetic live diary: отрицание и 😀 сохраняются." })
+        #expect(record.role == "owner" && record.revision == 1)
+        let command = try DesktopCommand.journalText("Synthetic live replay.")
+        _ = try await client.submit(command)
+        _ = try await client.submit(command)
+        let freshClient = try LocalAPIClient(baseURL: #require(URL(string: address)), ownerToken: token)
+        let page = try await freshClient.journalMessages()
+        #expect(page.items.filter { $0.text == "Synthetic live replay." }.count == 1)
+    }
+}

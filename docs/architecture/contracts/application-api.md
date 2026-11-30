@@ -1,6 +1,6 @@
 # API v1 — семантика baseline 1.0
 
-Нормативный машиночитаемый контракт: [openapi.yaml](openapi.yaml), 52 операции, OpenAPI3.0.3. Полный контракт содержит 52 операции; работающий поднабор из семи операций (State + синхронное хранение текста) описан в [host README](../../../src/core/LifeTracker.Host/README.md). Остальные маршруты выключены. Внешние DTO не являются Domain/ORM объектами.
+Нормативный машиночитаемый контракт: [openapi.yaml](openapi.yaml), 53 операции, OpenAPI3.0.3. Полный контракт содержит 53 операции; работающий поднабор из восьми операций (State + синхронное хранение текста) описан в [host README](../../../src/core/LifeTracker.Host/README.md). Остальные маршруты выключены. Внешние DTO не являются Domain/ORM объектами.
 
 ## Адреса и scope
 
@@ -32,4 +32,6 @@ SSE `/events`: monotonic persisted outbox sequence, event_id и safe payload(res
 
 Локальный model port описан в [AI policy](../ai-policy.md), нормализованные import batches — в [qualification](../../integrations/qualification.md). Версии protocol/API, schema БД, model manifest и rules независимы. При несовместимом major startup блокирует клиент с update/recovery action; не интерпретирует поля другого major молча. HTTP serialization/typed endpoints не снимают доменные проверки и expected revision.
 
-Изменение endpoint/schema отражается в OpenAPI, contract suite и release notes. Контракт валидирован отдельным OpenAPI validator; примеры-score проверены JSON Schema tests. Это не доказывает, что сервер реализует все 52 операции.
+Изменение endpoint/schema отражается в OpenAPI, contract suite и release notes. Контракт валидирован отдельным OpenAPI validator; примеры-score проверены JSON Schema tests. Это не доказывает, что сервер реализует все 53 операции.
+
+D-012.4 добавляет GET `/messages?limit=50&cursor=...`: `JournalTextPage`, максимум100 owner-сообщений, время первой записи в миллисекундах DESC/ID ASC, revision на snapshot. 24h HMAC cursor фиксирует профиль/limit; изменение параметров, порча/истечение —400. Current read по ID показывает актуальную revision; feed до обновления сохраняет прежний снимок. Подробности [ADR-010](../decisions/ADR-010-journal-feed-and-delivery.md). `journal.feed=enabled` квалифицирует только source-message list, не полный дневник/RAG.

@@ -21,6 +21,10 @@
   },
   {
     "path": "/messages",
+    "method": "GET"
+  },
+  {
+    "path": "/messages",
     "method": "POST"
   },
   {

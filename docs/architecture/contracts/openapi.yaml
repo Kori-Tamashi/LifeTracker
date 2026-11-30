@@ -386,6 +386,54 @@ paths:
               schema:
                 $ref: '#/components/schemas/Error'
   /messages:
+    get:
+      operationId: ListJournalMessages
+      tags: [messages]
+      description: Owner source messages, newest first at millisecond precision then ID; snapshot cursor excludes later writes/corrections. Does not run inference.
+      parameters:
+      - name: limit
+        in: query
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 50
+      - name: cursor
+        in: query
+        schema:
+          type: string
+          maxLength: 512
+      responses:
+        '200':
+          description: Source message page
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/JournalTextPage'
+        '400':
+          description: Invalid query or cursor
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Owner authentication required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Valid credential lacks scope
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '503':
+          description: Storage unavailable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
     post:
       operationId: AcceptMessage
       tags:
@@ -4118,6 +4166,20 @@ components:
       - required: [media_id]
         not:
           required: [text]
+    JournalTextPage:
+      type: object
+      additionalProperties: false
+      properties:
+        items:
+          type: array
+          maxItems: 100
+          items:
+            $ref: '#/components/schemas/JournalTextRecord'
+        next_cursor:
+          type: string
+          nullable: true
+          maxLength: 512
+      required: [items, next_cursor]
     JournalTextRecord:
       type: object
       additionalProperties: false

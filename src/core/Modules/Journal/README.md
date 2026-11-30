@@ -1,6 +1,6 @@
 # Journal — извлечения и подтверждение
 
-Бизнес-срезы D-012.1/012.2a/012.2b/012.3, правила BR-04. Реализованы Domain/Application review и SQLite repository; это ещё не полноценный пользовательский дневник/локальный ИИ; текстовое хранение подключено к локальному API в D-012.3.
+Бизнес-срезы D-012.1/012.2a/012.2b/012.3/012.4, правила BR-04. Реализованы Domain/Application review и SQLite repository; это ещё не полноценный пользовательский дневник/локальный ИИ; текстовое хранение подключено к локальному API в D-012.3.
 
 ## Поведение
 
@@ -22,7 +22,7 @@ Infrastructure не вызывается напрямую, ORM/HTTP/AI SDK в Do
 
 ## Следующие бизнес-срезы
 
-1. Пользовательский UI, retention и bounded queries. Текстовый приём и чтение по ID уже подключены к локальному API. Хранение и транзакционное исправление owner-message уже реализованы; извлекатель обязан указывать текущую InputMessageRevision, даже если входное сообщение не процитировано.
+1. Retention, HTTP review/correction и полноценные разговоры. Текстовые форма/лента подключены в D-012.4; bounded feed имеет snapshot cursor. Хранение и транзакционное исправление owner-message уже реализованы; извлекатель обязан указывать текущую InputMessageRevision, даже если входное сообщение не процитировано.
 2. Подключение локального extraction gateway только после Q-AI-TEXT: schema/semantic corpus (отрицание, чужой опыт, неопределённость), latency/footprint/license. Пока модель unqualified; выдуманный parser или cloud fallback не добавлены.
 3. Текстовый/голосовой пользовательский путь и отображение review. Нормативный HTTP DecideExtraction ещё 503; новая возможность не объявляется enabled.
 4. Insights: независимые Episode IDs, пороги повторений/дней, противоречия, disagreement и RAG. Eligibility policy этого среза не заменяет retrieval/index или психологический анализ.
@@ -48,3 +48,9 @@ CorrectJournalMessageHandler и scenario port исполняют owner-text corr
 AcceptJournalTextHandler строит owner-message и при необходимости нейтральный conversation; SqliteJournalRepository принимает их с двумя source receipts одной immediate transaction. Повторный semantic key возвращает исходный receipt до повторного создания сущностей. Конфликт/ошибка последней квитанции откатывает всё. GetJournalMessageQuery фильтрует профиль и возвращает current snapshot без Domain/ORM сериализации. Текст ≤20000 Unicode scalar values, invalid UTF-16 и пустой текст запрещены в Domain, в том числе при correction.
 
 POST `/messages` и GET `/messages/{id}` включены только как сохранение/чтение источника; full journal/AI capabilities не открываются. Нет фонового inference, сетевого вызова модели или выдуманного ответа. Интеграционные тесты покрывают HTTP retry/restart/conversation continuation, отказ медиа/подмены роли, Unicode и JSON limits; real-store cases — rollback после message/source insert, profile isolation и совместимость с extraction/correction. См. [Host API](../../LifeTracker.Host/README.md).
+
+## Лента и desktop D-012.4
+
+GET messages — SQL-bounded owner feed с immutable snapshot cursor; общая sequence фиксируется атомарно с Journal revision. Legacy prepare материализует отсутствующие message refs без DDL. Имя state_commits историческое, зависимости на State-модуль нет. [ADR-010](../../../../docs/architecture/decisions/ADR-010-journal-feed-and-delivery.md) фиксирует совместимость и ограничения.
+
+macOS вкладка дневника использует общую PendingDelivery с оценками и существующий backup lease. Новая diary command имеет versioned envelope; старые assessment envelopes сохраняются. Текст/command ID/body восстанавливаются после потери ответа/restart. Нет нового файла личных данных, второго outbox или скрытого inference. [Пользовательский путь](../../../../docs/ux/journal-text.md).

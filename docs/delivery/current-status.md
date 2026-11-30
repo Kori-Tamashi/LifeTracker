@@ -78,3 +78,9 @@ D-012.2b: транзакционное исправление owner-message и d
 ## D-012.3: приём текста (локально проверен, ожидает PR/CI)
 
 PR #25 прошёл Product CI на точном head и слит; исходная ветка удалена. Следующий срез включает Journal.Contracts, синхронный owner text intake/read через Host и real SQLite acceptance transaction без DDL. API — 52 маршрута, 7 включены, остальные 45 явно unavailable; journal.text enabled не означает полный дневник/ИИ. Локально 204 .NET tests и 51 tooling tests pass; locked restore, build без warnings/errors, formatter verify, OpenAPI/runtime contract, process restart и backup/restore smoke прошли. Удалённый CI проверяется отдельно. Desktop, голос, реальная модель, HTTP review/correction и retention не объявляются готовыми. Main/tag и установленное приложение не меняются.
+
+## D-012.4: desktop дневник и snapshot feed
+
+PR #27 расширен пользовательским текстовым срезом, чтобы приём не оставался только API. Добавлены GET messages (53 routes/8 enabled), bounded SQL snapshot feed, общий revision sequence без DDL и legacy prepare. macOS имеет вкладки «Персонаж»/«Дневник», форму, ленту, пагинацию, ошибки/empty/unavailable и безопасный retry. Обе вкладки используют один durable PendingDelivery и backup lease; diary envelope format2 не читается старым клиентом как assessment. Голос/AI не включены.
+
+Локально 209 .NET tests, Swift unit suite и 51 tooling tests прошли; отдельно прошли все 7 live Swift/Core cases, formatter/lint, build и проверка 9 ответов по 7 OpenAPI schemas, backup/restore smoke. Native GUI acceptance на целевом Mac ещё не заявлена. PR #27 требует нового CI на расширенном head; старый queued macOS не используется как pass. Установленная beta.1, main/tag и реальные профили не изменялись.

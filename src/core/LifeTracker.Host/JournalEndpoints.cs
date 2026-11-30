@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text.Json;
 using LifeTracker.Journal.Contracts;
 using Microsoft.AspNetCore.Http.Features;
@@ -45,6 +46,22 @@ internal static class JournalEndpoints
                 LocalApiHost.ScopedKey(context.Request, "journal.text"), body.ConversationId, body.Text!), context.RequestAborted);
             context.Response.Headers.Location = "/api/v1/messages/" + receipt.MessageId.ToString("D");
             await ApiTransport.WriteAsync(context, new ApiReceipt(receipt.CommandId, "completed", receipt.MessageId, receipt.Revision));
+        });
+        app.MapGet("/api/v1/messages", async (HttpContext context, IListJournalMessages query) =>
+        {
+            var parameters = context.Request.Query;
+            if (parameters.Keys.Except(new[] { "limit", "cursor" }, StringComparer.Ordinal).Any() || parameters.Any(p => p.Value.Count != 1))
+            {
+                throw new BadHttpRequestException("Invalid feed query.");
+            }
+            var limit = 50;
+            if (parameters.TryGetValue("limit", out var value) && !int.TryParse(value.ToString(), NumberStyles.Integer, CultureInfo.InvariantCulture, out limit))
+            {
+                throw new BadHttpRequestException("Invalid feed limit.");
+            }
+            if (limit is < 1 or > 100) { throw new BadHttpRequestException("Invalid feed limit."); }
+            await ApiTransport.WriteAsync(context, await query.ExecuteAsync(profileId, limit,
+                parameters.TryGetValue("cursor", out var cursor) ? cursor.ToString() : null, context.RequestAborted));
         });
         app.MapGet("/api/v1/messages/{id}", async (HttpContext context, string id, IGetJournalMessage query) =>
         {

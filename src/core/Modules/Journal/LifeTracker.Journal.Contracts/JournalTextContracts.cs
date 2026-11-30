@@ -15,3 +15,10 @@ public interface IGetJournalMessage
 }
 public sealed class JournalMessageNotFoundException : Exception;
 public sealed class JournalTextIdempotencyConflictException : Exception;
+
+public sealed record JournalTextPage(IReadOnlyList<JournalTextRecord> Items, string? NextCursor);
+public interface IListJournalMessages
+{
+    Task<JournalTextPage> ExecuteAsync(Guid profileId, int limit = 50, string? cursor = null, CancellationToken ct = default);
+}
+public sealed class InvalidJournalCursorException : Exception;

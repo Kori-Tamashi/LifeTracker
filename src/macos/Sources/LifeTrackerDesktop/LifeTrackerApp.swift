@@ -9,6 +9,12 @@ import SwiftUI
 final class DesktopSession {
     let runtime = NativeRuntime()
     var workspace: AssessmentWorkspace?
+    var journal: JournalWorkspace?
+    func clearWorkspaces() {
+        journal = nil
+        workspace = nil
+    }
+
     var maintenanceBusy = false
     var automaticBackupRoot: URL?
     var backupError: String?
@@ -30,7 +36,7 @@ final class DesktopSession {
         let now = Date()
         guard !maintenanceBusy, backupSchedule.isDue(at: now), let catalog = automaticBackupRoot,
             let root = activeRoot, let workspace, !workspace.saving, !workspace.historyLoading,
-            !workspace.backupPaused, runtime.phase == .ready, runtime.ownsHost
+            journal?.loading != true, !workspace.backupPaused, runtime.phase == .ready, runtime.ownsHost
         else { return }
         maintenanceBusy = true
         defer { maintenanceBusy = false }
@@ -110,7 +116,7 @@ final class DesktopSession {
     func start(root: URL, port: Int) async {
         guard !maintenanceBusy, runtime.phase == .stopped || runtime.phase == .failed else { return }
         error = nil
-        workspace = nil
+        clearWorkspaces()
         let command = coreCommand
         if let catalog = automaticBackupRoot,
             FileManager.default.fileExists(atPath: root.appendingPathComponent("lifetracker.sqlite").path)
@@ -133,8 +139,10 @@ final class DesktopSession {
                 executable: command.executable, arguments: command.hostArguments, root: root, port: port))
         guard runtime.phase == .ready, let client = runtime.client else { return }
         do {
-            workspace = try AssessmentWorkspace(
+            let stateWorkspace = try AssessmentWorkspace(
                 service: client, journal: FilePendingAssessmentJournal(runtimeRoot: root))
+            workspace = stateWorkspace
+            journal = JournalWorkspace(service: client, delivery: stateWorkspace.delivery)
             activeRoot = root
             UserDefaults.standard.set(root.path, forKey: rootKey)
             UserDefaults.standard.set(port, forKey: portKey)
@@ -159,13 +167,13 @@ final class DesktopSession {
     }
 
     var canMaintain: Bool {
-        !maintenanceBusy && !runtime.ownsHost && workspace == nil
+        !maintenanceBusy && !runtime.ownsHost && workspace == nil && journal == nil
             && (runtime.phase == .stopped || runtime.phase == .failed)
     }
 
     func stopForMaintenance() async {
         guard !maintenanceBusy, workspace?.saving != true else { return }
-        if await runtime.stop() { workspace = nil }
+        if await runtime.stop() { clearWorkspaces() }
     }
 
     func maintain(_ operation: ProfileMaintenanceOperation) async -> Bool {
@@ -236,7 +244,7 @@ private final class DesktopDelegate: NSObject, NSApplicationDelegate {
         quitting = true
         Task {
             let stopped = await session.runtime.stop()
-            if stopped { session.workspace = nil } else { quitting = false }
+            if stopped { session.clearWorkspaces() } else { quitting = false }
             sender.reply(toApplicationShouldTerminate: stopped)
         }
         return .terminateLater
@@ -269,9 +277,20 @@ struct LifeTrackerApp: App {
                         }
                         if let error = desktop.error { Text(error).foregroundStyle(.orange).padding(12) }
                         if let error = desktop.backupError { Text(error).foregroundStyle(.orange).padding(12) }
-                        DashboardView(
-                            client: client, workspace: workspace, refreshToken: desktop.refreshToken,
-                            connectionAvailable: desktop.runtime.phase == .ready)
+                        TabView {
+                            DashboardView(
+                                client: client, workspace: workspace, refreshToken: desktop.refreshToken,
+                                connectionAvailable: desktop.runtime.phase == .ready
+                            )
+                            .tabItem { Label("Персонаж", systemImage: "person.crop.circle") }
+                            if let journal = desktop.journal {
+                                JournalView(
+                                    workspace: journal, connectionAvailable: desktop.runtime.phase == .ready,
+                                    refreshToken: desktop.refreshToken
+                                )
+                                .tabItem { Label("Дневник", systemImage: "book") }
+                            }
+                        }
                     }
                 } else {
                     ConnectionView(desktop: desktop)
@@ -286,7 +305,7 @@ struct LifeTrackerApp: App {
                 Task { await desktop.restore() }
             }
             .onChange(of: desktop.runtime.phase) { _, phase in
-                if phase == .failed { desktop.workspace = nil }
+                if phase == .failed { desktop.clearWorkspaces() }
             }
         }
         .defaultSize(width: 980, height: 720)
