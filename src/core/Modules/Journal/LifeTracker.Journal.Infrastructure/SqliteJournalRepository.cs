@@ -10,7 +10,7 @@ using Microsoft.Data.Sqlite;
 namespace LifeTracker.Journal.Infrastructure;
 
 /// <summary>Journal envelopes use the existing shared revision/source-event schema; no runtime DDL or second database.</summary>
-public sealed class SqliteJournalRepository(SqliteStore store) : IJournalRepository, IExtractionReviewRepository, IJournalMessageCorrectionRepository
+public sealed partial class SqliteJournalRepository(SqliteStore store) : IJournalRepository, IExtractionReviewRepository, IJournalMessageCorrectionRepository, IJournalTextRepository, IJournalFeedReader
 {
     private const string ConversationKind = "journal.conversation";
     private const string MessageKind = "journal.message";
@@ -261,6 +261,10 @@ public sealed class SqliteJournalRepository(SqliteStore store) : IJournalReposit
         await using var command = Command("INSERT INTO revisions(profile_id,entity_id,revision,recorded_ms,actor,status,body_json) VALUES($p,$id,$revision,$at,$actor,$status,$body);", tx,
             ("$p", Id(profile)), ("$id", Id(id)), ("$revision", revision), ("$at", at.ToUnixTimeMilliseconds()), ("$actor", actor), ("$status", status), ("$body", body));
         await command.ExecuteNonQueryAsync(ct);
+        // Shared revision sequence retains its legacy SQL name; it is independent of State module code.
+        await using var sequence = Command("INSERT INTO state_commits(profile_id,entity_id,revision) VALUES($p,$id,$revision);", tx,
+            ("$p", Id(profile)), ("$id", Id(id)), ("$revision", revision));
+        await sequence.ExecuteNonQueryAsync(ct);
     }
 
     private async Task ReceiptAsync(Guid profile, Guid commandId, string source, string key, string fingerprint, string receipt,

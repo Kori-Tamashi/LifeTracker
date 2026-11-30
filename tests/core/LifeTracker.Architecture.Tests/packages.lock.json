@@ -317,6 +317,7 @@
       "lifetracker.host": {
         "type": "Project",
         "dependencies": {
+          "LifeTracker.Journal.Infrastructure": "[1.0.0, )",
           "LifeTracker.State.Infrastructure": "[1.0.0, )"
         }
       },
@@ -331,8 +332,12 @@
         "type": "Project",
         "dependencies": {
           "LifeTracker.Application.Abstractions": "[1.0.0, )",
+          "LifeTracker.Journal.Contracts": "[1.0.0, )",
           "LifeTracker.Journal.Domain": "[1.0.0, )"
         }
+      },
+      "lifetracker.journal.contracts": {
+        "type": "Project"
       },
       "lifetracker.journal.domain": {
         "type": "Project",

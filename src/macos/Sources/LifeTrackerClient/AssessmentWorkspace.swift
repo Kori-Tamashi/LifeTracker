@@ -7,19 +7,18 @@ public final class AssessmentWorkspace {
     public private(set) var nextCursor: String?
     public private(set) var historyLoading = false
     public private(set) var historyError: String?
-    public private(set) var saving = false
-    public private(set) var backupPaused = false
-    public private(set) var saveError: String?
-    public private(set) var pending: AssessmentCommand?
-    public private(set) var savedCount = 0
+    public let delivery: PendingDelivery
+    public var saving: Bool { delivery.saving }
+    public var backupPaused: Bool { delivery.backupPaused }
+    public var saveError: String? { delivery.error }
+    public var pending: DesktopCommand? { delivery.pending }
+    public var savedCount: Int { delivery.savedCount }
     private var reloadRequested = false
-    private let journal: any PendingAssessmentJournal
     private let service: any AssessmentServicing
 
     public init(service: any AssessmentServicing, journal: any PendingAssessmentJournal) throws {
         self.service = service
-        self.journal = journal
-        pending = try journal.load()
+        delivery = try PendingDelivery(service: service, journal: journal)
     }
 
     public func loadHistory(reset: Bool = true) async {
@@ -47,61 +46,12 @@ public final class AssessmentWorkspace {
     }
 
     public func save(_ command: AssessmentCommand) async {
-        guard pending == nil, !saving, !backupPaused else { return }
-        do {
-            try journal.store(command)
-            pending = command
-            await retrySave()
-        } catch {
-            saveError = "Не удалось сохранить отправку на диск. Проверьте свободное место; данные не отправлены."
-        }
+        if await delivery.save(command) { await loadHistory() }
     }
 
     public func retrySave() async {
-        guard let command = pending, !saving, !backupPaused else { return }
-        saving = true
-        saveError = nil
-        defer { saving = false }
-        do {
-            _ = try await service.submit(command)
-            try journal.clear()
-            pending = nil
-            savedCount += 1
-            await loadHistory()
-        } catch LocalAPIError.rejected(let status, let code) where (400...499).contains(status) {
-            // An explicit rejection is not an ambiguous delivery. Never overwrite a newer revision.
-            do { try journal.clear() } catch {
-                saveError = "Не удалось очистить локальную отправку. Повторите после проверки диска."
-                return
-            }
-            pending = nil
-            saveError =
-                code == "REVISION_CONFLICT"
-                ? "Запись уже изменена. Обновите историю и откройте исправление заново."
-                : "Сервис отклонил запись. Проверьте значения, время и причину исправления."
-        } catch {
-            saveError =
-                "Ответ не получен. Повторите ту же отправку: новая запись не будет создана дважды. Отправка сохранена локально и доступна после перезапуска."
-        }
+        if await delivery.retrySave() { await loadHistory() }
     }
-    public func beginBackupPause() throws {
-        guard !saving, !backupPaused else { throw LocalAPIError.invalidResponse }
-        guard let lease = journal as? any BackupPausableJournal else { throw LocalAPIError.invalidResponse }
-        try lease.suspendLease()
-        backupPaused = true
-    }
-
-    public func endBackupPause() throws {
-        guard backupPaused else { throw LocalAPIError.invalidResponse }
-        do {
-            guard let lease = journal as? any BackupPausableJournal else { throw LocalAPIError.invalidResponse }
-            try lease.resumeLease()
-            backupPaused = false
-        } catch {
-            saveError =
-                "Не удалось вернуть доступ к журналу после копирования. Закройте другие клиенты и перезапустите приложение; отправка заблокирована."
-            throw error
-        }
-    }
-
+    public func beginBackupPause() throws { try delivery.beginBackupPause() }
+    public func endBackupPause() throws { try delivery.endBackupPause() }
 }

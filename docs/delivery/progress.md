@@ -163,3 +163,19 @@ Release metadata согласованы на beta.2/build2. Preferences папк
 Добавлены версионные сообщения, CorrectJournalMessageHandler и реальная транзакция correction/stale/receipt. Учитываются не только цитаты, но и InputMessageRevision: устаревший output от старого входа нельзя сохранить как новый proposal. Snapshot сообщения сохраняет исходную роль, conversation/source event и время; correction не стирает старые цитаты. Format=2 сохраняет input revision, format=1 читает её как 1 с проверяемым replay.
 
 10 новых real-file случаев: restart/history, retry/conflict, forced receipt rollback, scope/assistant/no-op/cancellation, concurrent identical correction, input-only dependency, quoted dependency/repeated correction, format upgrade, review race, backup/restore. 184 .NET tests прошли локально; build без warnings/errors и formatter verify прошли. Source correction ещё не подключена к HTTP/UI; stale — сигнал для будущего inference pipeline, не утверждение о готовом пересчёте. Optional исследование reasoning approaches сохраняет метрики и рекомендует эксперимент с гибридом; новый runtime не добавлен.
+
+## D-012.3: owner text intake и локальный HTTP путь
+
+PR #25 слит после успешного CI на head 535e74b; закрытая feature-ветка убрана. Journal.Contracts отделяет внешние DTO/порты от Domain. Текстовая запись создаёт conversation при необходимости, message и обе квитанции атомарно. Semantic retry возвращает прежний receipt; чтение показывает текущую correction revision. Источники не выдаются за выводы ИИ.
+
+Host включает POST messages (200 completed, без job) и новый GET messages/{id}; уточнён OpenAPI и маршрутный manifest. Строгая owner-role/profile граница, Unicode scalar limit 20000, отдельный JSON body cap 256 КиБ без изменения State 64 КиБ. 20 новых synthetic real-store/HTTP cases, локально 204 .NET tests pass; locked restore/formatter/build, 51 tooling tests, 8 actual HTTP responses по 6 OpenAPI schemas и process restart/backup smoke прошли. CI проверяется на публикуемом head. Полный journal/AI/media/UI и автоматическая обработка ещё недоступны. Реальные данные не использовались.
+
+## D-012.4: форма дневника, лента и единая отправка
+
+Текстовый срез расширен до macOS: вкладки персонажа/дневника, source-text форма и лента с ограниченной пагинацией. Общий PendingDelivery сохраняет command ID/body, восстанавливает draft и исключает конкуренцию оценки/дневника; backup pause закрывает оба пути. Новая diary command — envelope format2, старые assessment envelopes читаются. Подтверждённый retry из другой вкладки не оставляет отправленный текст доступным для дублирующей новой записи.
+
+GET messages использует shared state_commits как устойчивую sequence всех Journal revisions; legacy message refs материализуются при старте Host транзакционно, без изменения DDL/payload. HMAC cursor фиксирует snapshot/profile/limit/позицию на24h. Проверены новые записи и correction во время пагинации, restart/VACUUM, legacy prepare, owner/profile/filter scope и ошибки cursor. Решение/границы — ADR-010. 209 .NET tests, Swift unit suite, 7 live Swift/Core, 51 tooling tests, formatter/lint/build, 9 actual HTTP responses по 7 schemas и backup/restore smoke прошли локально; GUI/remote CI evidence отдельны, полный R2 не закрыт.
+
+GUI на изолированной QA-копии: многострочная synthetic запись с emoji сохранена, поле очищено, запись осталась после вкладок и полного quit/restart. QA имела отдельный bundle ID/профиль; личные данные не открывались. Package build/verify прошёл. CI Linux выявил старый review receipt/entity read race; обработчик исправлен повторной проверкой durable receipt при отказе перехода, добавлены два deterministic real-store случая. Никакие tests/gates не отключены.
+
+Исправление review receipt/entity gap прошло полный локальный прогон: 211 .NET tests, format/build и 9 captured responses по 7 schemas. Идентичная команда возвращает первую квитанцию, другая семантика остаётся конфликтом.

@@ -18,3 +18,5 @@ ADR-001/003/004 приняты проектировщиком через ADR-006
 Реализация Journal: [ADR-008 — versioned envelopes в общей БД](ADR-008-journal-envelopes.md).
 
 Изменение CR-AI-01: [ADR-009 — явный выбор локального или ChatGPT/OpenAI провайдера](ADR-009-ai-provider-choice.md).
+
+Реализация текстового дневника: [ADR-010 — снимок ленты и общий desktop outbox](ADR-010-journal-feed-and-delivery.md).

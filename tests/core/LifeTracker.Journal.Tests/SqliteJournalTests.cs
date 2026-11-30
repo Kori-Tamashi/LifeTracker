@@ -212,4 +212,45 @@ public sealed partial class SqliteJournalTests : IAsyncLifetime
         Assert.Equal(ExtractionAcceptance.Pending, (await repository.FindAsync(profile, p.Id, Ct))!.Acceptance);
     }
 
+    private sealed class ReviewReceiptGap(SqliteJournalRepository inner, ReviewExtractionCommand concurrent) : IExtractionReviewRepository
+    {
+        private bool first = true;
+        public ExtractionReviewReceipt? ConcurrentReceipt { get; private set; }
+        public async Task<ExtractionReviewReceipt?> FindReceiptAsync(Guid profileId, Guid extractionId, string key, string fingerprint, CancellationToken ct)
+        {
+            var existing = await inner.FindReceiptAsync(profileId, extractionId, key, fingerprint, ct);
+            if (first)
+            {
+                first = false;
+                ConcurrentReceipt = await new ReviewExtractionHandler(inner, new Clock()).ExecuteAsync(concurrent, ct);
+            }
+            return existing;
+        }
+        public Task<ExtractionRevision?> FindAsync(Guid profileId, Guid extractionId, CancellationToken ct) => inner.FindAsync(profileId, extractionId, ct);
+        public Task<ExtractionReviewReceipt> CommitAsync(ExtractionReviewCommit commit, CancellationToken ct) => inner.CommitAsync(commit, ct);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task CommitBetweenReceiptLookupAndEntityReadReturnsReplayOrSemanticConflict(bool differentDecision)
+    {
+        var proposal = Proposal();
+        await repository.SaveProposalAsync(proposal, Ct);
+        var command = Review(proposal);
+        var concurrent = command with { CommandId = Guid.NewGuid(), Decision = differentDecision ? ExtractionDecision.Reject : command.Decision };
+        var gap = new ReviewReceiptGap(repository, concurrent);
+        var handler = new ReviewExtractionHandler(gap, new Clock());
+        if (differentDecision)
+        {
+            await Assert.ThrowsAsync<InvalidOperationException>(() => handler.ExecuteAsync(command, Ct));
+            Assert.Equal(ExtractionAcceptance.Rejected, (await repository.FindAsync(profile, proposal.Id, Ct))!.Acceptance);
+        }
+        else
+        {
+            Assert.Equal(await handler.ExecuteAsync(command, Ct), gap.ConcurrentReceipt);
+        }
+        Assert.Equal(2, (await repository.ReadHistoryAsync(profile, proposal.Id, Ct)).Count);
+    }
+
 }

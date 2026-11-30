@@ -1,3 +1,5 @@
+using System.Buffers;
+using System.Text;
 using LifeTracker.Kernel;
 
 namespace LifeTracker.Journal.Domain;
@@ -44,10 +46,25 @@ public sealed record JournalMessage
         ConversationId = Identifiers.RequireNonEmpty(conversationId, nameof(conversationId));
         SourceEventId = Identifiers.RequireNonEmpty(sourceEventId, nameof(sourceEventId));
         if (!Enum.IsDefined(speaker)) { throw new ArgumentOutOfRangeException(nameof(speaker)); }
-        ArgumentException.ThrowIfNullOrWhiteSpace(text);
+        ValidateText(text);
         Speaker = speaker;
         Text = text;
         RecordedAt = recordedAt.ToUniversalTime();
+    }
+
+    public static void ValidateText(string text)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(text);
+        var remaining = text.AsSpan();
+        var count = 0;
+        while (!remaining.IsEmpty)
+        {
+            if (Rune.DecodeFromUtf16(remaining, out _, out var consumed) != OperationStatus.Done || ++count > 20000)
+            {
+                throw new ArgumentException("Text must contain at most 20000 Unicode scalar values.", nameof(text));
+            }
+            remaining = remaining[consumed..];
+        }
     }
 
     public static JournalMessage Rehydrate(Guid profileId, Guid id, Guid conversationId, Guid sourceEventId,
@@ -60,7 +77,7 @@ public sealed record JournalMessage
         {
             throw new InvalidOperationException("Only the current owner message may be corrected.");
         }
-        ArgumentException.ThrowIfNullOrWhiteSpace(text);
+        ValidateText(text);
         if (Text == text) { throw new ArgumentException("Correction must change the source text.", nameof(text)); }
         return new(ProfileId, Id, ConversationId, SourceEventId, Speaker, text, RecordedAt, checked(Revision + 1));
     }
