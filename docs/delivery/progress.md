@@ -187,3 +187,9 @@ PR #27 слит в develop после зелёных проверок exact head
 PR #28 добавляет loopback-only исследовательский стенд и 16 synthetic development cases; SHA-256-verified Qwen3.5-4B Q4_K_M реально запущен на M5 Pro/24 GiB. Первый результат: precision 0.8125, recall 1.0. До сравнения v1/v2 зафиксированы prompt и 24 новых holdout cases. На них v1: TP21/FP10/FN1; v2: TP20/FP4/FN2 (precision 0.8333, recall 0.9091). Все JSON/evidence проверки прошли, но качество ниже проектного порога. Полный Q-AI-TEXT, речь, cold latency и retrieval не закрыты; профиль и capabilities не подключены. Runtime после эксперимента остановлен.
 
 61 tooling tests и structural checks прошли. Полные параметры, hashes, ошибки и ограничения — [измеренный probe](../research/local-extraction-probe.md). Сумма маленьких action cases не считается полным квалификационным корпусом диалогов.
+
+## D-012: модальность и структурный допуск действий
+
+После зелёного CI исследовательского #28 добавлено независимое поле ClaimModality. OwnerActionPolicy возвращает допустимость/причину отказа для candidate текущего accepted/non-stale extraction: Event/Owner/Affirmed/ReportedOccurrence. Intentions, fiction, questions, hypothetical и legacy Unspecified не становятся действиями даже при autoconfirm. Это структурная граница, не доказательство семантики и не включение ИИ/наград.
+
+Envelope format3 требует явную модальность; старые format1/2 читаются с Unspecified, старые edited review fingerprints сохранены. Проверены restart, proposal/review conflict при изменении только модальности, legacy replay/correction, source stale и обязательность поля. 20 новых случаев, полный .NET прогон 231 passed/0 skipped; build zero warnings/errors и formatter verify прошли. 61 tooling tests и render 17 диаграмм прошли. ADR-011 фиксирует последствия и оставшиеся gates.
