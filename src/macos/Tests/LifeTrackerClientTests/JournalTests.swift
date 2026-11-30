@@ -10,20 +10,34 @@ private actor JournalStub: AssessmentServicing, JournalServicing {
     let enabled: Bool
     let rejection: Int?
     let invalidReceipt: Bool
-    init(failFirst: Bool = false, enabled: Bool = true, rejection: Int? = nil, invalidReceipt: Bool = false) {
+    let correctionEnabled: Bool
+    let source: JournalMessage?
+    init(
+        failFirst: Bool = false, enabled: Bool = true, rejection: Int? = nil, invalidReceipt: Bool = false,
+        correctionEnabled: Bool = false, source: JournalMessage? = nil
+    ) {
         self.failFirst = failFirst
         self.enabled = enabled
         self.rejection = rejection
         self.invalidReceipt = invalidReceipt
+        self.correctionEnabled = correctionEnabled
+        self.source = source
     }
     func submit(_ command: DesktopCommand) async throws -> AssessmentReceipt {
         commands.append(command)
-        if let rejection { throw LocalAPIError.rejected(rejection, "SYNTHETIC_REJECTION") }
+        if let rejection {
+            throw LocalAPIError.rejected(rejection, rejection == 409 ? "REVISION_CONFLICT" : "SYNTHETIC_REJECTION")
+        }
         if failFirst && commands.count == 1 { throw URLError(.networkConnectionLost) }
         return AssessmentReceipt(commandId: invalidReceipt ? UUID() : command.id, status: "completed")
     }
     func history(cursor: String?) async throws -> AssessmentPage { AssessmentPage(items: [], nextCursor: nil) }
     func journalTextAvailable() async throws -> Bool { enabled }
+    func journalCorrectionAvailable() async throws -> Bool { correctionEnabled }
+    func journalMessage(id: UUID) async throws -> JournalMessage {
+        guard let source, source.id == id else { throw LocalAPIError.invalidResponse }
+        return source
+    }
     func journalMessages(cursor: String?) async throws -> JournalMessagePage {
         cursors.append(cursor)
         return JournalMessagePage(items: [], nextCursor: cursor == nil ? "synthetic+/cursor" : nil)
@@ -31,6 +45,97 @@ private actor JournalStub: AssessmentServicing, JournalServicing {
 }
 
 struct JournalTests {
+    private func source(revision: Int = 3) -> JournalMessage {
+        JournalMessage(
+            id: UUID(), conversationId: UUID(), revision: revision, role: "owner",
+            text: "Synthetic current source.", recordedAt: .now)
+    }
+
+    @Test func correctionEnvelopeCannotBeReadAsAnOlderDiaryOrChangedToCreation() throws {
+        let source = source()
+        let target = JournalEditTarget(id: source.id, revision: source.revision, originalText: source.text)
+        let command = try DesktopCommand.correctJournalMessage(target, text: "Corrected 😀")
+        #expect(command.isDiaryCorrection && command.diaryCorrection?.revision == 3)
+        let bytes = try JSONEncoder().encode(command)
+        let restored = try JSONDecoder().decode(DesktopCommand.self, from: bytes)
+        #expect(restored.id == command.id && restored.body == command.body)
+        let request = try client().mutationRequest(restored)
+        #expect(request.httpMethod == "PATCH")
+        #expect(request.url?.path == "/api/v1/messages/\(source.id.uuidString)")
+        var envelope = try #require(JSONSerialization.jsonObject(with: bytes) as? [String: Any])
+        #expect(envelope["format"] as? Int == 3)
+        envelope["format"] = 2
+        let downgraded = try JSONSerialization.data(withJSONObject: envelope)
+        #expect(throws: (any Error).self) { try JSONDecoder().decode(DesktopCommand.self, from: downgraded) }
+        #expect(throws: (any Error).self) { try DesktopCommand.correctJournalMessage(target, text: source.text) }
+    }
+
+    @Test @MainActor func editingFetchesCurrentVersionAndNeverReplacesAnUnsavedDraft() async throws {
+        let root = try root()
+        defer { try? FileManager.default.removeItem(at: root) }
+        let current = source()
+        let stale = JournalMessage(
+            id: current.id, conversationId: current.conversationId, revision: 1,
+            role: "owner", text: "Old source", recordedAt: current.recordedAt)
+        let service = JournalStub(correctionEnabled: true, source: current)
+        let state = try AssessmentWorkspace(service: service, journal: FilePendingAssessmentJournal(runtimeRoot: root))
+        let diary = JournalWorkspace(service: service, delivery: state.delivery)
+        await diary.load()
+        diary.draft = "Unsaved new entry"
+        await diary.beginEditing(stale)
+        #expect(diary.editing == nil && diary.draft == "Unsaved new entry")
+        diary.draft = ""
+        await diary.beginEditing(stale)
+        #expect(diary.editing?.revision == 3 && diary.draft == current.text && !diary.canSend)
+        diary.draft = "Changed source"
+        await diary.send()
+        #expect(diary.editing == nil && diary.draft.isEmpty)
+        #expect(await service.commands.first?.isDiaryCorrection == true)
+    }
+
+    @Test @MainActor func correctionLostResponseRestoresTargetAndCrossTabReplayCannotCreateNewEntry() async throws {
+        let root = try root()
+        defer { try? FileManager.default.removeItem(at: root) }
+        let current = source()
+        let service = JournalStub(failFirst: true, correctionEnabled: true, source: current)
+        var state: AssessmentWorkspace? = try AssessmentWorkspace(
+            service: service, journal: FilePendingAssessmentJournal(runtimeRoot: root))
+        var diary: JournalWorkspace? = JournalWorkspace(service: service, delivery: state!.delivery)
+        await diary!.load()
+        await diary!.beginEditing(current)
+        diary!.draft = "Synthetic durable correction"
+        await diary!.send()
+        let command = try #require(state!.pending)
+        diary = nil
+        state = nil
+        let restarted = try AssessmentWorkspace(
+            service: service, journal: FilePendingAssessmentJournal(runtimeRoot: root))
+        let restored = JournalWorkspace(service: service, delivery: restarted.delivery)
+        #expect(restored.editing?.id == current.id && restored.editing?.revision == 3)
+        #expect(restored.draft == "Synthetic durable correction")
+        await restarted.retrySave()
+        await restored.send()
+        #expect(restored.draft.isEmpty && restored.editing == nil)
+        let commands = await service.commands
+        #expect(commands.count == 2 && commands.allSatisfy { $0.id == command.id && $0.body == command.body })
+    }
+
+    @Test @MainActor func rejectedCorrectionRetainsTextAndRevisionUntilExplicitCancel() async throws {
+        let root = try root()
+        defer { try? FileManager.default.removeItem(at: root) }
+        let current = source()
+        let service = JournalStub(rejection: 409, correctionEnabled: true, source: current)
+        let state = try AssessmentWorkspace(service: service, journal: FilePendingAssessmentJournal(runtimeRoot: root))
+        let diary = JournalWorkspace(service: service, delivery: state.delivery)
+        await diary.load()
+        await diary.beginEditing(current)
+        diary.draft = "My retained correction"
+        await diary.send()
+        #expect(state.pending == nil && diary.editing?.revision == 3 && diary.draft == "My retained correction")
+        #expect(!diary.canStartEditing && state.saveError?.contains("уже изменена") == true)
+        diary.cancelEditing()
+        #expect(diary.editing == nil && diary.draft.isEmpty && diary.canStartEditing)
+    }
     private func root() throws -> URL {
         let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)

@@ -4,6 +4,7 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 using LifeTracker.Infrastructure.Shared;
 using LifeTracker.Journal.Application;
+using LifeTracker.Journal.Contracts;
 using LifeTracker.Journal.Domain;
 using Microsoft.Data.Sqlite;
 
@@ -190,13 +191,15 @@ public sealed partial class SqliteJournalRepository(SqliteStore store) : IJourna
                 await using var reader = await replay.ExecuteReaderAsync(ct);
                 if (await reader.ReadAsync(ct))
                 {
-                    if (reader.GetString(0) != fingerprint) { throw new InvalidOperationException("Correction idempotency conflict."); }
+                    if (reader.GetString(0) != fingerprint) { throw new JournalTextIdempotencyConflictException(); }
                     return Decode<MessageCorrectionReceipt>(reader.GetString(1));
                 }
             }
             var messages = await RowsAsync(command.ProfileId, MessageKind, command.MessageId, currentOnly: true, tx, ct);
             if (messages.Count != 1) { throw new KeyNotFoundException("Message not found in this profile."); }
             var current = Message(command.ProfileId, messages[0]);
+            if (current.Speaker != JournalSpeaker.Owner) { throw new KeyNotFoundException("Owner message not found."); }
+            if (current.Revision != command.ExpectedRevision) { throw new JournalMessageRevisionConflictException(); }
             var updated = current.CorrectText(command.ExpectedRevision, command.Text);
             var affected = new List<ExtractionRevision>();
             foreach (var row in await RowsAsync(command.ProfileId, ExtractionKindName, null, currentOnly: true, tx, ct))

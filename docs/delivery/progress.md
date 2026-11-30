@@ -193,3 +193,11 @@ PR #28 добавляет loopback-only исследовательский ст�
 После зелёного CI исследовательского #28 добавлено независимое поле ClaimModality. OwnerActionPolicy возвращает допустимость/причину отказа для candidate текущего accepted/non-stale extraction: Event/Owner/Affirmed/ReportedOccurrence. Intentions, fiction, questions, hypothetical и legacy Unspecified не становятся действиями даже при autoconfirm. Это структурная граница, не доказательство семантики и не включение ИИ/наград.
 
 Envelope format3 требует явную модальность; старые format1/2 читаются с Unspecified, старые edited review fingerprints сохранены. Проверены restart, proposal/review conflict при изменении только модальности, legacy replay/correction, source stale и обязательность поля. 20 новых случаев, полный .NET прогон 231 passed/0 skipped; build zero warnings/errors и formatter verify прошли. 61 tooling tests и render 17 диаграмм прошли. ADR-011 фиксирует последствия и оставшиеся gates.
+
+## D-012.5: исправление текста через HTTP и desktop
+
+PATCH messages/{id} подключает ранее реализованную correction/stale transaction к ICorrectJournalText. Owner scope, expected_revision, Unicode/body cap, typed 404/409, replay after restart и no-op rejection проверены. Контракт — 54 операции, 9 включены, 45 unavailable. Новые реальные PATCH/read ответы вошли в runtime capture: 11 responses / 7 schemas.
+
+Desktop открывает актуальную запись, защищает несохранённый draft, запрещает no-op, сохраняет target/revision/text в outbox format3 и показывает конфликт без force overwrite. Lost-response restart/cross-tab retry не превращает PATCH в POST. 238 .NET tests passed/0 skipped; Swift unit suite (53 discovered, live prerequisites skipped там), отдельно все 7 live Swift/Core passed с реальным исправлением. Build без warnings/errors, OpenAPI/route/runtime validators и Swift format прошли. GUI-приёмка и полная R2 остаются открытыми.
+
+PR #29 слит после зелёного exact-head CI cdf6f4e, включая macOS. Следующий correction PR проверяется отдельно; main/tag/installed app не менялись.

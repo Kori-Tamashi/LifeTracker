@@ -12,13 +12,30 @@ public struct JournalMessagePage: Decodable, Sendable {
     public let items: [JournalMessage]
     public let nextCursor: String?
 }
+public struct JournalEditTarget: Sendable, Identifiable {
+    public let id: UUID
+    public let revision: Int
+    public let originalText: String?
+}
 public protocol JournalServicing: Sendable {
     func journalTextAvailable() async throws -> Bool
     func journalMessages(cursor: String?) async throws -> JournalMessagePage
+    func journalCorrectionAvailable() async throws -> Bool
+    func journalMessage(id: UUID) async throws -> JournalMessage
+}
+extension JournalServicing {
+    public func journalCorrectionAvailable() async throws -> Bool { false }
+    public func journalMessage(id: UUID) async throws -> JournalMessage { throw LocalAPIError.invalidResponse }
 }
 
 extension LocalAPIClient: JournalServicing {
     public func journalTextAvailable() async throws -> Bool {
+        try await journalCapabilities(["journal.text", "journal.feed"])
+    }
+    public func journalCorrectionAvailable() async throws -> Bool {
+        try await journalCapabilities(["journal.correct"])
+    }
+    private func journalCapabilities(_ names: [String]) async throws -> Bool {
         struct Capability: Decodable {
             let name: String
             let status: String
@@ -26,7 +43,7 @@ extension LocalAPIClient: JournalServicing {
         struct Capabilities: Decodable { let items: [Capability] }
         let response = try JSONDecoder().decode(
             Capabilities.self, from: await send(authorizedRequest(path: "capabilities")))
-        return ["journal.text", "journal.feed"].allSatisfy { name in
+        return names.allSatisfy { name in
             response.items.contains { $0.name == name && $0.status == "enabled" }
         }
     }
@@ -41,5 +58,10 @@ extension LocalAPIClient: JournalServicing {
     public func journalMessages(cursor: String? = nil) async throws -> JournalMessagePage {
         try StateJSON.decoder().decode(
             JournalMessagePage.self, from: await send(journalMessagesRequest(cursor: cursor)))
+    }
+    public func journalMessage(id: UUID) async throws -> JournalMessage {
+        try StateJSON.decoder().decode(
+            JournalMessage.self,
+            from: await send(authorizedRequest(path: "messages/\(id.uuidString)")))
     }
 }

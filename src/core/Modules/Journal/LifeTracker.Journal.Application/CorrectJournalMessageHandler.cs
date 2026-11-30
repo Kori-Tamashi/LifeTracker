@@ -1,6 +1,8 @@
 using System.Security.Cryptography;
 using System.Text.Json;
 using LifeTracker.Application.Abstractions;
+using LifeTracker.Journal.Contracts;
+using LifeTracker.Journal.Domain;
 
 namespace LifeTracker.Journal.Application;
 
@@ -17,7 +19,7 @@ public sealed record CorrectJournalMessageCommand(Guid ProfileId, Guid CommandId
         {
             throw new ArgumentException("Invalid idempotency key.");
         }
-        ArgumentException.ThrowIfNullOrWhiteSpace(Text);
+        JournalMessage.ValidateText(Text);
     }
 
     public string Fingerprint()
@@ -37,8 +39,20 @@ public interface IJournalMessageCorrectionRepository
     Task<MessageCorrectionReceipt> CorrectMessageAsync(CorrectJournalMessageCommand command, DateTimeOffset at, CancellationToken ct);
 }
 
-public sealed class CorrectJournalMessageHandler(IJournalMessageCorrectionRepository repository, IUtcClock clock)
+public sealed class CorrectJournalMessageHandler(IJournalMessageCorrectionRepository repository, IUtcClock clock) : ICorrectJournalText
 {
+    async Task<JournalTextCorrectionReceipt> ICorrectJournalText.ExecuteAsync(CorrectJournalTextCommand command, CancellationToken ct)
+    {
+        ArgumentNullException.ThrowIfNull(command);
+        try
+        {
+            var result = await ExecuteAsync(new(command.ProfileId, command.CommandId, command.IdempotencyKey,
+                command.MessageId, command.ExpectedRevision, command.Text), ct);
+            return new(result.CommandId, result.MessageId, result.Revision);
+        }
+        catch (KeyNotFoundException) { throw new JournalMessageNotFoundException(); }
+    }
+
     public Task<MessageCorrectionReceipt> ExecuteAsync(CorrectJournalMessageCommand command, CancellationToken ct = default)
     {
         ArgumentNullException.ThrowIfNull(command);

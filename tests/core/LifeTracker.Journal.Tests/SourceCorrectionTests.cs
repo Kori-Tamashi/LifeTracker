@@ -1,5 +1,6 @@
 using LifeTracker.Infrastructure.Shared;
 using LifeTracker.Journal.Application;
+using LifeTracker.Journal.Contracts;
 using LifeTracker.Journal.Domain;
 using LifeTracker.Journal.Infrastructure;
 using Microsoft.Data.Sqlite;
@@ -52,7 +53,7 @@ public sealed partial class SqliteJournalTests
         Assert.Equal(first.CommandId, replay.CommandId);
         Assert.Equal(first.Revision, replay.Revision);
         Assert.Equal(first.InvalidatedExtractionIds, replay.InvalidatedExtractionIds);
-        await Assert.ThrowsAsync<InvalidOperationException>(() => Correct(command with { Text = "Different correction." }));
+        await Assert.ThrowsAsync<JournalTextIdempotencyConflictException>(() => Correct(command with { Text = "Different correction." }));
         Assert.Equal(2, (await repository.ReadMessageHistoryAsync(profile, messageId, Ct)).Count);
     }
 
@@ -77,12 +78,12 @@ public sealed partial class SqliteJournalTests
         await Assert.ThrowsAsync<KeyNotFoundException>(() => Correct(Correction() with { ProfileId = Guid.NewGuid() }));
         await Assert.ThrowsAsync<ArgumentException>(() => Correct(Correction(" ")));
         await Assert.ThrowsAsync<ArgumentException>(() => Correct(Correction(OwnerText)));
-        await Assert.ThrowsAsync<InvalidOperationException>(() => Correct(Correction() with { ExpectedRevision = 2 }));
+        await Assert.ThrowsAsync<JournalMessageRevisionConflictException>(() => Correct(Correction() with { ExpectedRevision = 2 }));
         await Assert.ThrowsAnyAsync<OperationCanceledException>(() => new CorrectJournalMessageHandler(repository, new Clock())
             .ExecuteAsync(Correction(), new CancellationToken(true)));
         var assistant = Guid.NewGuid();
         await repository.AppendMessageAsync(new(profile, assistant, conversation, Guid.NewGuid(), JournalSpeaker.Assistant, "Synthetic reply.", Now), Ct);
-        await Assert.ThrowsAsync<InvalidOperationException>(() => Correct(Correction() with { MessageId = assistant }));
+        await Assert.ThrowsAsync<KeyNotFoundException>(() => Correct(Correction() with { MessageId = assistant }));
         Assert.Single(await repository.ReadMessageHistoryAsync(profile, messageId, Ct));
         Assert.Single(await repository.ReadMessageHistoryAsync(profile, assistant, Ct));
         Assert.Empty(await repository.ReadMessageHistoryAsync(Guid.NewGuid(), messageId, Ct));
