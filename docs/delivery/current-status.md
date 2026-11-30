@@ -1,6 +1,6 @@
 # Текущее исполнение
 
-Контрольная дата: 30 ноября 2026 года (Москва). Проверенная база develop: `8df2757`, PR #21; кандидат beta.2 проходит отдельную подготовку. Это оперативный источник статусов и ближайшей очереди. [План](development-plan.md) определяет правила и WBS, [progress](progress.md) хранит историю, [baseline](baseline/implementation-plan.md) — исходный scope. Процент готовности всего продукта и дата R1 не рассчитаны.
+Контрольная дата: 30 ноября 2026 года (Москва). Проверенная база develop: `c0d5c25`, PR #25; кандидат beta.2 проходит отдельную подготовку. Это оперативный источник статусов и ближайшей очереди. [План](development-plan.md) определяет правила и WBS, [progress](progress.md) хранит историю, [baseline](baseline/implementation-plan.md) — исходный scope. Процент готовности всего продукта и дата R1 не рассчитаны.
 
 ## Состояние результатов
 
@@ -16,9 +16,9 @@
 | D-009.1.1: offline backup | [PR #16](https://github.com/Kori-Tamashi/LifeTracker/pull/16), roundtrip/replay/locks/corruption smoke Linux/macOS | Технический CLI-срез проверен; только develop | [Операторская инструкция](../architecture/storage/offline-backup.md); UI и partial schedule/retention реализованы в следующих срезах; GUI/общий disk/recovery открыты |
 | D-008: Telegram/уведомления | Не реализовано | Не принято и не выпущено | После ограниченного цикла стабилизации |
 | D-001/010: Screen Time | Документальный spike; gate unqualified | R1 исходного объёма заблокирован этим gate | Владелец предоставляет provisioning prerequisites либо решает scope; собственного трекера нет |
-| D-011…024 | Основные AI/финансовые/quest-модули не реализованы | Не приняты и не выпущены | Не начинать полный модуль до соответствующего qualification |
+| D-011…024 | D-012 review/store/correction слиты; текстовый API в следующем PR. Реальный AI, finance/quests не реализованы | Полный R2 и следующие этапы не приняты/не выпущены | Q-AI-TEXT перед actual inference, пользовательский дневник ещё не завершён |
 
-Последний проверенный PR #21: 139 .NET tests, 33 regular Swift + 6 live cases и 49 tooling tests в успешном CI. Это evidence проверенных сценариев, не процент готовности. Полная R1 [приёмка](../quality/release-acceptance.md), включая performance, coverage/mutation и target Mac measurements, остаётся открытой.
+Последний слитый продуктовый PR #25: 184 .NET tests и Product/Project CI success на точном head, включая macOS. Следующий текстовый срез проверяется отдельно. Это evidence проверенных сценариев, не процент готовности. Полная R1 [приёмка](../quality/release-acceptance.md), включая performance, coverage/mutation и target Mac measurements, остаётся открытой.
 
 ## B0 и обратная связь
 
@@ -74,3 +74,7 @@ D-012.1: [Journal review](../../src/core/Modules/Journal/README.md) — immutabl
 D-012.1 / PR #24: повторная Product checks attempt 2 на точном head завершилась success; initial macOS job был cancelled. PR слит после проверки latest check-runs. D-012.2a добавляет real SQLite conversations/messages/proposals/review store без schema change по [ADR-008](../architecture/decisions/ADR-008-journal-envelopes.md). Локально 174 .NET tests passed, включая restart, concurrent receipt, forced rollback и backup/restore с Journal. HTTP/UI/LLM не включены; редактирование источника со stale cascade и retention — следующий бизнес-срез.
 
 D-012.2b: транзакционное исправление owner-message и dependent stale cascade по quoted/input revision, idempotent correction receipt, исторические цитаты и чтение format=1/2. Локально 184 .NET tests passed; formatter verify, build и структурная проверка прошли. Автопересчёт ИИ/HTTP/UI/retention не реализованы. PR #25 расширяется этим связанным сценарием и проходит CI заново; прежняя попытка macOS не была выполнена. Сравнение inference approaches с количественными метриками добавлено как проектное исследование без выдуманных замеров.
+
+## D-012.3: приём текста (локально проверен, ожидает PR/CI)
+
+PR #25 прошёл Product CI на точном head и слит; исходная ветка удалена. Следующий срез включает Journal.Contracts, синхронный owner text intake/read через Host и real SQLite acceptance transaction без DDL. API — 52 маршрута, 7 включены, остальные 45 явно unavailable; journal.text enabled не означает полный дневник/ИИ. Локально 204 .NET tests и 51 tooling tests pass; locked restore, build без warnings/errors, formatter verify, OpenAPI/runtime contract, process restart и backup/restore smoke прошли. Удалённый CI проверяется отдельно. Desktop, голос, реальная модель, HTTP review/correction и retention не объявляются готовыми. Main/tag и установленное приложение не меняются.

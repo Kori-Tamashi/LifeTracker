@@ -5,6 +5,9 @@
       "lifetracker.application.abstractions": {
         "type": "Project"
       },
+      "lifetracker.journal.contracts": {
+        "type": "Project"
+      },
       "lifetracker.journal.domain": {
         "type": "Project",
         "dependencies": {

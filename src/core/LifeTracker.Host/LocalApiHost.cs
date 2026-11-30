@@ -5,6 +5,9 @@ using System.Text;
 using System.Text.Json;
 using LifeTracker.Application.Abstractions;
 using LifeTracker.Infrastructure.Shared;
+using LifeTracker.Journal.Application;
+using LifeTracker.Journal.Contracts;
+using LifeTracker.Journal.Infrastructure;
 using LifeTracker.State.Application;
 using LifeTracker.State.Contracts;
 using LifeTracker.State.Infrastructure;
@@ -52,6 +55,9 @@ public sealed class LocalApiHost : IAsyncDisposable
             });
             clock ??= new SystemUtcClock();
             var repository = new SqliteStateRepository(store);
+            var journal = new SqliteJournalRepository(store);
+            builder.Services.AddSingleton<IAcceptJournalText>(new AcceptJournalTextHandler(journal, clock));
+            builder.Services.AddSingleton<IGetJournalMessage>(new GetJournalMessageQuery(journal));
             builder.Services.AddSingleton<IUtcClock>(clock);
             builder.Services.AddSingleton<IRecordAssessments>(new RecordAssessmentsHandler(repository, clock));
             builder.Services.AddSingleton<IReviseAssessment>(new ReviseAssessmentHandler(repository, clock));
@@ -89,6 +95,8 @@ public sealed class LocalApiHost : IAsyncDisposable
                     if (context.Response.HasStarted) { context.Abort(); return; }
                     var (status, code, message) = error switch
                     {
+                        JournalMessageNotFoundException => (404, "NOT_FOUND", "Сообщение или разговор не найдены."),
+                        JournalTextIdempotencyConflictException => (409, "IDEMPOTENCY_CONFLICT", "Команда конфликтует с ранее принятой."),
                         AssessmentNotFoundException => (404, "NOT_FOUND", "Оценка не найдена."),
                         RevisionConflictException => (409, "REVISION_CONFLICT", "Оценка уже изменена."),
                         IdempotencyConflictException => (409, "IDEMPOTENCY_CONFLICT", "Команда конфликтует с ранее принятой."),
@@ -142,12 +150,13 @@ public sealed class LocalApiHost : IAsyncDisposable
                     parameters.TryGetValue("cursor", out var cursor) ? cursor.ToString() : null, context.RequestAborted);
                 await ApiTransport.WriteAsync(context, page);
             });
+            JournalEndpoints.Map(app, profileId);
             app.MapGet("/api/v1/capabilities", (HttpContext context) => ApiTransport.WriteAsync(context, new
             {
                 items = new object[] { new { name = "state", status = "enabled" }, new { name = "activity.apple", status = "unqualified" },
-                    new { name = "journal", status = "disabled" }, new { name = "finance", status = "disabled" }, new { name = "quests", status = "disabled" } }
+                    new { name = "journal", status = "disabled" }, new { name = "journal.text", status = "enabled" }, new { name = "ai.dialogue", status = "unqualified" }, new { name = "finance", status = "disabled" }, new { name = "quests", status = "disabled" } }
             }));
-            var enabled = new HashSet<string>(StringComparer.Ordinal) { "GET /state/current", "GET /assessments", "POST /assessments", "PATCH /assessments/{id}", "GET /capabilities" };
+            var enabled = new HashSet<string>(StringComparer.Ordinal) { "GET /state/current", "GET /assessments", "POST /assessments", "PATCH /assessments/{id}", "GET /capabilities", "POST /messages", "GET /messages/{id}" };
             using var stream = typeof(LocalApiHost).Assembly.GetManifestResourceStream("LifeTracker.Host.Routes.json")!;
             var routes = JsonSerializer.Deserialize<Route[]>(stream, new JsonSerializerOptions { PropertyNameCaseInsensitive = true })!;
             foreach (var route in routes.Where(r => !enabled.Contains(r.Method + " " + r.Path)))
@@ -162,7 +171,7 @@ public sealed class LocalApiHost : IAsyncDisposable
         catch { await store.DisposeAsync(); throw; }
     }
 
-    private static string ScopedKey(HttpRequest request, string operation)
+    internal static string ScopedKey(HttpRequest request, string operation)
     {
         var keys = request.Headers["Idempotency-Key"];
         if (keys.Count != 1 || string.IsNullOrWhiteSpace(keys[0]) || keys[0]!.Length is < 8 or > 128)

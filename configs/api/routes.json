@@ -24,6 +24,10 @@
     "method": "POST"
   },
   {
+    "path": "/messages/{id}",
+    "method": "GET"
+  },
+  {
     "path": "/media",
     "method": "POST"
   },

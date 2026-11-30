@@ -10,7 +10,7 @@ using Microsoft.Data.Sqlite;
 namespace LifeTracker.Journal.Infrastructure;
 
 /// <summary>Journal envelopes use the existing shared revision/source-event schema; no runtime DDL or second database.</summary>
-public sealed class SqliteJournalRepository(SqliteStore store) : IJournalRepository, IExtractionReviewRepository, IJournalMessageCorrectionRepository
+public sealed partial class SqliteJournalRepository(SqliteStore store) : IJournalRepository, IExtractionReviewRepository, IJournalMessageCorrectionRepository, IJournalTextRepository
 {
     private const string ConversationKind = "journal.conversation";
     private const string MessageKind = "journal.message";

@@ -1,6 +1,7 @@
 <Solution>
   <Folder Name="/Modules/" />
   <Folder Name="/Modules/Journal/">
+    <Project Path="Modules/Journal/LifeTracker.Journal.Contracts/LifeTracker.Journal.Contracts.csproj" />
     <Project Path="Modules/Journal/LifeTracker.Journal.Domain/LifeTracker.Journal.Domain.csproj" />
     <Project Path="Modules/Journal/LifeTracker.Journal.Application/LifeTracker.Journal.Application.csproj" />
     <Project Path="Modules/Journal/LifeTracker.Journal.Infrastructure/LifeTracker.Journal.Infrastructure.csproj" />

@@ -59,7 +59,7 @@ internal static class ApiTransport
         UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow,
         Converters = { new UtcDateTimeConverter() }
     };
-    public static async Task<T> BodyAsync<T>(HttpRequest request, CancellationToken ct)
+    public static async Task<T> BodyAsync<T>(HttpRequest request, CancellationToken ct, Action<JsonElement>? validate = null)
     {
         if (!request.HasJsonContentType())
         {
@@ -68,6 +68,7 @@ internal static class ApiTransport
 
         using var document = await JsonDocument.ParseAsync(request.Body, cancellationToken: ct);
         ValidateObject(document.RootElement);
+        validate?.Invoke(document.RootElement);
         if (document.RootElement.TryGetProperty("comment", out var comment) && comment.ValueKind != JsonValueKind.String)
         {
             throw new JsonException("Comment must be a string.");

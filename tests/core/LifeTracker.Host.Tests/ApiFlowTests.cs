@@ -8,7 +8,7 @@ using Xunit;
 
 namespace LifeTracker.Host.Tests;
 
-public sealed class ApiFlowTests : IAsyncLifetime
+public sealed partial class ApiFlowTests : IAsyncLifetime
 {
     private readonly string root = Path.Combine(Path.GetTempPath(), "lifetracker-api-synthetic-" + Guid.NewGuid().ToString("N"));
     private LocalApiHost host = null!;
@@ -261,19 +261,23 @@ public sealed class ApiFlowTests : IAsyncLifetime
         await Capture("AssessmentRecordPage", await client.GetAsync("assessments", Ct));
         await Capture("Error", await RequestAsync(HttpMethod.Post, "assessments", CreateBody(6)));
         await Capture("Error", await client.GetAsync("portfolio", Ct));
+        var message = await RequestAsync(HttpMethod.Post, "messages", "{\"text\":\"Synthetic contract message.\"}");
+        var messageId = (await JsonAsync(message)).GetProperty("resource_id").GetString();
+        await Capture("Receipt", message);
+        await Capture("JournalTextRecord", await client.GetAsync("messages/" + messageId, Ct));
         var path = Environment.GetEnvironmentVariable("LIFETRACKER_CONTRACT_OUTPUT");
         if (path is not null)
         {
             Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(path))!);
             await File.WriteAllTextAsync(path, JsonSerializer.Serialize(evidence), Ct);
         }
-        Assert.Equal(6, evidence.Count);
+        Assert.Equal(8, evidence.Count);
     }
     [Fact]
     public async Task EveryDeclaredUnimplementedRouteReportsCapabilityUnavailable()
     {
         using var manifest = JsonDocument.Parse(await File.ReadAllTextAsync(Path.Combine(AppContext.BaseDirectory, "Fixtures/routes.json"), Ct));
-        var supported = new HashSet<string> { "GET /state/current", "GET /assessments", "POST /assessments", "PATCH /assessments/{id}", "GET /capabilities" };
+        var supported = new HashSet<string> { "GET /state/current", "GET /assessments", "POST /assessments", "PATCH /assessments/{id}", "GET /capabilities", "POST /messages", "GET /messages/{id}" };
         var count = 0;
         foreach (var row in manifest.RootElement.EnumerateArray())
         {
@@ -290,7 +294,7 @@ public sealed class ApiFlowTests : IAsyncLifetime
             Assert.Equal("CAPABILITY_UNAVAILABLE", (await JsonAsync(response)).GetProperty("code").GetString());
             count++;
         }
-        Assert.Equal(46, count);
+        Assert.Equal(45, count);
     }
 
     [Fact]
