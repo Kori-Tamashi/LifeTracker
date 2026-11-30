@@ -1,6 +1,10 @@
-# Контракт локального ИИ и критерии допуска
+# Контракт ИИ и критерии допуска
 
 Baseline 1.0. Runtime llama.cpp/whisper.cpp; Qwen3.5-4B quant + Whisper multilingual small — кандидаты, не квалифицированные production weights. Точные файлы фиксируются manifest после проверки происхождения, лицензий и теста. Пока manifest не qualified, `ai.dialogue`/`ai.vision` имеют unqualified и не используются для реального профиля.
+
+## Выбор провайдера CR-AI-01
+
+Локальная обработка — default. Опциональный ChatGPT/OpenAI режим описан в [ADR-009](decisions/ADR-009-ai-provider-choice.md): отдельный adapter и gate Q-AI-REMOTE, явное включение и отправляемый контекст. До квалификации реальных remote вызовов нет. Правила evidence, subject/polarity, review и роли собеседника одинаковы для всех провайдеров. Локальные resource/latency gates остаются отдельными от remote качества/доступа/лимитов. Ошибка локального runtime не разрешает remote fallback.
 
 ## Разделение полномочий
 

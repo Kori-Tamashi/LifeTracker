@@ -1013,19 +1013,21 @@
     },
     {
       "id": "NFR-001",
-      "description": "Локальная обработка личных данных ИИ, без скрытого облачного fallback",
+      "description": "Локальный ИИ по умолчанию; явный выбор ChatGPT/OpenAI после допуска провайдера, без скрытого fallback и автоматических дополнительных расходов",
       "owner": "Cross-cutting",
       "release": "R1",
       "design": [
         "docs/requirements/baseline-rules.md",
-        "docs/architecture/overview.md"
+        "docs/architecture/overview.md",
+        "docs/architecture/decisions/ADR-009-ai-provider-choice.md"
       ],
       "rule_ids": [
         "BR-08",
         "BR-10"
       ],
       "acceptance_cases": [
-        "TC-NFR-LOCAL"
+        "TC-NFR-LOCAL",
+        "TC-AI-PROVIDER"
       ],
       "status": "baseline",
       "qualification_gated": false
