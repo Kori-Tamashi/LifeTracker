@@ -1,6 +1,7 @@
 import collections
 import importlib.util
 import io
+import hashlib
 import json
 from pathlib import Path
 import unittest
@@ -44,14 +45,25 @@ class ExtractionProbeTests(unittest.TestCase):
             probe.validate_claims({"claims": [], "diagnosis": "anything"}, "text")
 
     def test_corpus_has_unique_ids_and_known_expected_labels(self):
-        path = Path(__file__).resolve().parents[1] / "fixtures/ai/action-probe.json"
-        corpus = json.loads(path.read_text())
-        self.assertEqual(16, len({case["id"] for case in corpus}))
-        for case in corpus:
-            for action, subject, polarity in case["expected"]:
-                self.assertIn(action, probe.ACTIONS)
-                self.assertIn(subject, probe.SUBJECTS)
-                self.assertIn(polarity, probe.POLARITIES)
+        root = Path(__file__).resolve().parents[1] / "fixtures/ai"
+        for name, count in (("action-probe.json", 16), ("action-probe-holdout.json", 24)):
+            corpus = json.loads((root / name).read_text())
+            self.assertEqual(count, len(corpus))
+            self.assertEqual(count, len({case["id"] for case in corpus}))
+            for case in corpus:
+                for action, subject, polarity in case["expected"]:
+                    self.assertIn(action, probe.ACTIONS)
+                    self.assertIn(subject, probe.SUBJECTS)
+                    self.assertIn(polarity, probe.POLARITIES)
+
+    def test_baseline_prompt_is_preserved_for_comparison(self):
+        self.assertEqual("9c8aa9da040d080725309d7cdaf79cdb978647b87ad8b65a082c6e3e9d6fc9bc",
+                         hashlib.sha256(probe.PROMPTS["v1"].encode()).hexdigest())
+
+    def test_two_distinct_episodes_are_not_removed_by_tuple_deduplication(self):
+        key = ("walk", "owner", "affirmed")
+        self.assertEqual((1, 0, 1), probe.score(
+            collections.Counter([key, key]), collections.Counter([key])))
 
     def test_valid_json_does_not_imply_quality_or_qualification(self):
         envelope = {"choices": [{"finish_reason": "stop",

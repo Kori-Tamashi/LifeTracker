@@ -179,3 +179,11 @@ GET messages использует shared state_commits как устойчиву
 GUI на изолированной QA-копии: многострочная synthetic запись с emoji сохранена, поле очищено, запись осталась после вкладок и полного quit/restart. QA имела отдельный bundle ID/профиль; личные данные не открывались. Package build/verify прошёл. CI Linux выявил старый review receipt/entity read race; обработчик исправлен повторной проверкой durable receipt при отказе перехода, добавлены два deterministic real-store случая. Никакие tests/gates не отключены.
 
 Исправление review receipt/entity gap прошло полный локальный прогон: 211 .NET tests, format/build и 9 captured responses по 7 schemas. Идентичная команда возвращает первую квитанцию, другая семантика остаётся конфликтом.
+
+## D-012: предварительный local extraction probe — 1 декабря
+
+PR #27 слит в develop после зелёных проверок exact head 70401a3; повторный macOS run выполнен успешно, исходная cancellation не обойдена. Main/tag и установленное приложение не менялись.
+
+PR #28 добавляет loopback-only исследовательский стенд и 16 synthetic development cases; SHA-256-verified Qwen3.5-4B Q4_K_M реально запущен на M5 Pro/24 GiB. Первый результат: precision 0.8125, recall 1.0. До сравнения v1/v2 зафиксированы prompt и 24 новых holdout cases. На них v1: TP21/FP10/FN1; v2: TP20/FP4/FN2 (precision 0.8333, recall 0.9091). Все JSON/evidence проверки прошли, но качество ниже проектного порога. Полный Q-AI-TEXT, речь, cold latency и retrieval не закрыты; профиль и capabilities не подключены. Runtime после эксперимента остановлен.
+
+61 tooling tests и structural checks прошли. Полные параметры, hashes, ошибки и ограничения — [измеренный probe](../research/local-extraction-probe.md). Сумма маленьких action cases не считается полным квалификационным корпусом диалогов.
