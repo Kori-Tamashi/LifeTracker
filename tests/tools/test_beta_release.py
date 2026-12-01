@@ -111,6 +111,17 @@ class BetaEvidenceTests(unittest.TestCase):
             mutate.assert_not_called()
             gh.assert_not_called()
 
+    def test_mismatched_ui_evidence_is_rejected_before_github(self):
+        self.assets()
+        evidence = json.loads((self.output / 'evidence.json').read_text())
+        evidence['ui_acceptance'] = {'cases': 'different qualification'}
+        (self.output / 'evidence.json').write_text(json.dumps(evidence))
+        with patch.dict(os.environ, {'GITHUB_REF': 'refs/heads/main', 'GITHUB_REPOSITORY': BETA.REPOSITORY,
+                                     'GITHUB_SHA': 'a' * 40}), patch.object(BETA.subprocess, 'run') as gh:
+            with self.assertRaisesRegex(ValueError, 'UI evidence'):
+                BETA.publish(self.output)
+            gh.assert_not_called()
+
     def test_existing_tag_is_never_moved_to_new_source(self):
         self.assets()
         with patch.dict(os.environ, {'GITHUB_REF': 'refs/heads/main', 'GITHUB_REPOSITORY': BETA.REPOSITORY,
@@ -164,6 +175,14 @@ class ManualAcceptanceTests(unittest.TestCase):
                 patch.object(BETA, 'product_fingerprint', return_value='new'):
             with self.assertRaises(ValueError):
                 BETA.manual_acceptance(required=True)
+
+    def test_current_complete_qualification_is_accepted(self):
+        value = {'format': 1, 'version': '0.1.0-beta.2', 'cases': {key: 'pass' for key in BETA.MANUAL_CASES},
+                 'product_fingerprint': 'current', 'qualified_at': '2026-12-01', 'tester': 'synthetic', 'evidence': 'synthetic'}
+        with patch.object(Path, 'read_text', return_value=json.dumps(value)), \
+                patch.object(BETA, 'config', return_value={'version': value['version']}), \
+                patch.object(BETA, 'product_fingerprint', return_value='current'):
+            self.assertEqual(BETA.manual_acceptance(required=True), value)
 
     def test_release_record_itself_does_not_change_product_fingerprint(self):
         with tempfile.TemporaryDirectory() as temporary:
