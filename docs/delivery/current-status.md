@@ -1,6 +1,6 @@
 # Текущее исполнение
 
-Контрольная дата: 1 декабря 2026 года (Москва). Проверенная база develop: `513ac54`, PR #30; кандидат beta.2 проходит отдельную подготовку. Это оперативный источник статусов и ближайшей очереди. [План](development-plan.md) определяет правила и WBS, [progress](progress.md) хранит историю, [baseline](baseline/implementation-plan.md) — исходный scope. Процент готовности всего продукта и дата R1 не рассчитаны.
+Контрольная дата: 1 декабря 2026 года (Москва). Проверенная база develop: `b3f6424`, PR #31; beta.2 готовится в release-ветке, [PR #32](https://github.com/Kori-Tamashi/LifeTracker/pull/32). [Приёмка кандидата](../releases/beta.2-acceptance.md) хранит актуальные результаты; поздние исторические записи ниже не переопределяют её. Это оперативный источник статусов и ближайшей очереди. [План](development-plan.md) определяет правила и WBS, [progress](progress.md) хранит историю, [baseline](baseline/implementation-plan.md) — исходный scope. Процент готовности всего продукта и дата R1 не рассчитаны.
 
 ## Состояние результатов
 
@@ -16,7 +16,7 @@
 | D-009.1.1: offline backup | [PR #16](https://github.com/Kori-Tamashi/LifeTracker/pull/16), roundtrip/replay/locks/corruption smoke Linux/macOS | Технический CLI-срез проверен; только develop | [Операторская инструкция](../architecture/storage/offline-backup.md); UI и partial schedule/retention реализованы в следующих срезах; GUI/общий disk/recovery открыты |
 | D-008: Telegram/уведомления | Не реализовано | Не принято и не выпущено | После ограниченного цикла стабилизации |
 | D-001/010: Screen Time | Документальный spike; gate unqualified | R1 исходного объёма заблокирован этим gate | Владелец предоставляет provisioning prerequisites либо решает scope; собственного трекера нет |
-| D-011…024 | D-012 review/store/correction, текстовый API и desktop лента слиты; synthetic local AI probe слит (#28); модальность/owner-action policy слиты (#29); пользовательское исправление слито (#30); история версий в следующем PR | Полный R2 и следующие этапы не приняты/не выпущены | Q-AI-TEXT не пройден; голос, диалог, память/retention, finance/quests открыты |
+| D-011…024 | D-012 review/store/correction, текстовый API и desktop лента слиты; synthetic local AI probe слит (#28); модальность/owner-action policy слиты (#29); пользовательское исправление слито (#30); история версий слита (#31) | Полный R2 и следующие этапы не приняты/не выпущены | Q-AI-TEXT не пройден; голос, диалог, память/retention, finance/quests открыты |
 
 Последний слитый продуктовый PR #27: 211 .NET tests локально и Product/Project CI success на точном head `70401a3`, включая повторный macOS run после отмены без выполнения шагов. Текстовый GUI сохранён после quit/restart на изолированном synthetic профиле. Это evidence проверенных сценариев, не процент готовности. Полная R1 [приёмка](../quality/release-acceptance.md), включая performance, coverage/mutation и target Mac measurements, остаётся открытой.
 
