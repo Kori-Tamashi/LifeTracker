@@ -1,10 +1,12 @@
 name: CI
-
 on:
-  pull_request:
+  pull_request: null
   push:
-    branches: [develop, 'release/**', 'hotfix/**']
-  workflow_dispatch:
+    branches:
+    - develop
+    - release/**
+    - hotfix/**
+  workflow_dispatch: null
   workflow_call:
     inputs:
       source_revision:
@@ -13,339 +15,470 @@ on:
       product_ref:
         type: string
         default: ''
-
 permissions:
   contents: read
-
 concurrency:
   group: ci-${{ github.ref }}-${{ inputs.product_ref || '' }}
   cancel-in-progress: true
-
 defaults:
   run:
     shell: bash
-
 jobs:
   lint:
     runs-on: ubuntu-24.04
     timeout-minutes: 12
     steps:
-      - uses: actions/checkout@1af3b93b6815bc44a9784bd300feb67ff0d1eeb3
-        with:
-          ref: ${{ inputs.source_revision || github.sha }}
-          fetch-depth: 0
-          persist-credentials: false
-      - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1
-        with:
-          global-json-file: configs/dotnet/global.json
-      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
-        with:
-          python-version: '3.13'
-      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830
-        with:
-          path: ~/.nuget/packages
-          key: nuget-${{ runner.os }}-${{ hashFiles('**/packages.lock.json', 'configs/dotnet/global.json') }}
-      - name: Python style and static checks
-        run: |
-          python3 -m pip install -r tools/requirements-quality.txt -r tools/requirements-design.txt
-          python3 -m ruff format --config configs/ruff.toml --check tools tests
-          python3 -m ruff check --config configs/ruff.toml tools tests
-      - name: Lint workflow syntax and expressions
-        run: |
-          curl -fsSL https://github.com/rhysd/actionlint/releases/download/v1.7.12/actionlint_1.7.12_linux_amd64.tar.gz -o "$RUNNER_TEMP/actionlint.tar.gz"
-          echo "8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8  $RUNNER_TEMP/actionlint.tar.gz" | sha256sum --check --strict
-          tar -xzf "$RUNNER_TEMP/actionlint.tar.gz" -C "$RUNNER_TEMP" actionlint
-          "$RUNNER_TEMP/actionlint" -shellcheck= .github/workflows/ci.yml .github/workflows/cd.yml
-      - name: Structural and dependency rules
-        run: |
-          python3 tools/check_project.py
-          python3 tools/check_architecture.py
-          python3 tools/check_swift_architecture.py
-          python3 tools/build_api_manifest.py --check
-          python3 tools/beta_release.py check
-          python3 -m unittest discover -s tests/tools -v
-      - name: Restore and lint C#
-        run: |
-          sh tools/dotnet.sh restore --locked-mode
-          sh tools/dotnet.sh format --no-restore --verify-no-changes
-      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
-        with:
-          node-version: '24'
-      - name: Validate contracts and business process diagrams
-        run: |
-          npm ci --prefix tools --ignore-scripts --no-audit --no-fund
-          tools/node_modules/.bin/prettier --config configs/prettier.json --check 'tools/*.mjs'
-          for file in tools/*.mjs; do node --check "$file"; done
-          node tools/validate_api.mjs
-          python3 tools/build_processes.py --check
-      - name: Validate deterministic product publication
-        env:
-          PRODUCT_REF: ${{ inputs.product_ref }}
-        run: |
-          python3 tools/publish_product.py check
-          if [ -n "$PRODUCT_REF" ]; then git fetch --no-tags origin "$PRODUCT_REF"; python3 tools/publish_product.py compare --product-ref "$PRODUCT_REF"; fi
-
+    - uses: actions/checkout@1af3b93b6815bc44a9784bd300feb67ff0d1eeb3
+      with:
+        ref: ${{ inputs.source_revision || github.sha }}
+        fetch-depth: 0
+        persist-credentials: false
+    - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1
+      with:
+        global-json-file: configs/dotnet/global.json
+    - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+      with:
+        python-version: '3.13'
+    - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830
+      with:
+        path: ~/.nuget/packages
+        key: nuget-${{ runner.os }}-${{ hashFiles('**/packages.lock.json', 'configs/dotnet/global.json') }}
+    - name: Python style and static checks
+      run: |
+        python3 -m pip install -r tools/requirements-quality.txt -r tools/requirements-design.txt
+        python3 -m ruff format --config configs/ruff.toml --check tools tests
+        python3 -m ruff check --config configs/ruff.toml tools tests
+    - name: Lint workflow syntax and expressions
+      run: |
+        curl -fsSL https://github.com/rhysd/actionlint/releases/download/v1.7.12/actionlint_1.7.12_linux_amd64.tar.gz -o "$RUNNER_TEMP/actionlint.tar.gz"
+        echo "8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8  $RUNNER_TEMP/actionlint.tar.gz" | sha256sum --check --strict
+        tar -xzf "$RUNNER_TEMP/actionlint.tar.gz" -C "$RUNNER_TEMP" actionlint
+        "$RUNNER_TEMP/actionlint" -shellcheck= .github/workflows/ci.yml .github/workflows/cd.yml
+    - name: Structural and dependency rules
+      run: |
+        python3 tools/check_project.py
+        python3 tools/check_architecture.py
+        python3 tools/check_swift_architecture.py
+        python3 tools/build_api_manifest.py --check
+        python3 tools/beta_release.py check
+        python3 -m unittest discover -s tests/tools -v
+    - name: Restore and lint C#
+      run: |
+        sh tools/dotnet.sh restore --locked-mode
+        sh tools/dotnet.sh format --no-restore --verify-no-changes
+    - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+      with:
+        node-version: '24'
+    - name: Validate contracts and business process diagrams
+      run: |
+        npm ci --prefix tools --ignore-scripts --no-audit --no-fund
+        tools/node_modules/.bin/prettier --config configs/prettier.json --check 'tools/*.mjs'
+        for file in tools/*.mjs; do node --check "$file"; done
+        node tools/validate_api.mjs
+        python3 tools/build_processes.py --check
+    - name: Validate deterministic product publication
+      env:
+        PRODUCT_REF: ${{ inputs.product_ref }}
+      run: |
+        python3 tools/publish_product.py check
+        if [ -n "$PRODUCT_REF" ]; then git fetch --no-tags origin "$PRODUCT_REF"; python3 tools/publish_product.py compare --product-ref "$PRODUCT_REF"; fi
   lint-macos:
     runs-on: macos-26
     timeout-minutes: 5
     steps:
-      - uses: actions/checkout@1af3b93b6815bc44a9784bd300feb67ff0d1eeb3
-        with:
-          ref: ${{ inputs.source_revision || github.sha }}
-          fetch-depth: 0
-          persist-credentials: false
-      - run: sh tools/format_swift.sh lint
-
-  build:
-    needs: [lint, lint-macos]
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [ubuntu-24.04, macos-26]
-    runs-on: ${{ matrix.os }}
+    - uses: actions/checkout@1af3b93b6815bc44a9784bd300feb67ff0d1eeb3
+      with:
+        ref: ${{ inputs.source_revision || github.sha }}
+        fetch-depth: 0
+        persist-credentials: false
+    - run: sh tools/format_swift.sh lint
+  build-linux:
+    needs:
+    - lint
+    runs-on: ubuntu-24.04
     timeout-minutes: 25
     steps:
-      - uses: actions/checkout@1af3b93b6815bc44a9784bd300feb67ff0d1eeb3
-        with:
-          ref: ${{ inputs.source_revision || github.sha }}
-          fetch-depth: 0
-          persist-credentials: false
-      - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1
-        with:
-          global-json-file: configs/dotnet/global.json
-      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
-        with:
-          python-version: '3.13'
-      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830
-        with:
-          path: ~/.nuget/packages
-          key: nuget-${{ runner.os }}-${{ hashFiles('**/packages.lock.json', 'configs/dotnet/global.json') }}
-      - name: Build backend once for this platform
-        run: |
-          sh tools/dotnet.sh restore --locked-mode
-          sh tools/dotnet.sh build --no-restore --configuration Debug -m:1 -nr:false -p:UseSharedCompilation=false
-      - name: Build native product and test harnesses
-        if: runner.os == 'macOS'
-        run: |
-          swift build --package-path src/bootstrap/macos/LifeTrackerDesktop --configuration release -Xswiftc -warnings-as-errors
-          sh tools/test_macos.sh unit --build-only --enable-code-coverage
-          sh tools/test_macos.sh integration --build-only --enable-code-coverage
-          python3 tools/package_macos.py prepare-core --output var/build/Core
-          python3 tools/package_macos.py build --prebuilt --core-directory var/build/Core
-          python3 tools/package_macos.py verify var/build/LifeTracker.app
-      - name: Export compiled outputs with source and digest
-        run: |
-          native=()
-          if [ "$RUNNER_OS" = macOS ]; then native=(--native); fi
-          python3 tools/ci_artifacts.py pack "$RUNNER_TEMP/binaries" "${native[@]}"
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
-        with:
-          name: binaries-${{ matrix.os }}-${{ inputs.source_revision || github.sha }}
-          path: ${{ runner.temp }}/binaries
-          retention-days: 7
-          if-no-files-found: error
-
-  unit:
-    needs: build
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [ubuntu-24.04, macos-26]
-    runs-on: ${{ matrix.os }}
+    - uses: actions/checkout@1af3b93b6815bc44a9784bd300feb67ff0d1eeb3
+      with:
+        ref: ${{ inputs.source_revision || github.sha }}
+        fetch-depth: 0
+        persist-credentials: false
+    - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1
+      with:
+        global-json-file: configs/dotnet/global.json
+    - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+      with:
+        python-version: '3.13'
+    - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830
+      with:
+        path: ~/.nuget/packages
+        key: nuget-${{ runner.os }}-${{ hashFiles('**/packages.lock.json', 'configs/dotnet/global.json') }}
+    - name: Build backend once for this platform
+      run: |
+        sh tools/dotnet.sh restore --locked-mode
+        sh tools/dotnet.sh build --no-restore --configuration Debug -m:1 -nr:false -p:UseSharedCompilation=false
+    - name: Export compiled outputs with source and digest
+      run: |
+        native=()
+        if [ "$RUNNER_OS" = macOS ]; then native=(--native); fi
+        python3 tools/ci_artifacts.py pack "$RUNNER_TEMP/binaries" "${native[@]}"
+    - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      with:
+        name: binaries-ubuntu-24.04-${{ inputs.source_revision || github.sha }}
+        path: ${{ runner.temp }}/binaries
+        retention-days: 7
+        if-no-files-found: error
+    name: build (ubuntu-24.04)
+  build-macos:
+    needs:
+    - lint
+    - lint-macos
+    runs-on: macos-26
+    timeout-minutes: 25
+    steps:
+    - uses: actions/checkout@1af3b93b6815bc44a9784bd300feb67ff0d1eeb3
+      with:
+        ref: ${{ inputs.source_revision || github.sha }}
+        fetch-depth: 0
+        persist-credentials: false
+    - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1
+      with:
+        global-json-file: configs/dotnet/global.json
+    - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+      with:
+        python-version: '3.13'
+    - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830
+      with:
+        path: ~/.nuget/packages
+        key: nuget-${{ runner.os }}-${{ hashFiles('**/packages.lock.json', 'configs/dotnet/global.json') }}
+    - name: Build backend once for this platform
+      run: |
+        sh tools/dotnet.sh restore --locked-mode
+        sh tools/dotnet.sh build --no-restore --configuration Debug -m:1 -nr:false -p:UseSharedCompilation=false
+    - name: Build native product and test harnesses
+      if: runner.os == 'macOS'
+      run: |
+        swift build --package-path src/bootstrap/macos/LifeTrackerDesktop --configuration release -Xswiftc -warnings-as-errors
+        sh tools/test_macos.sh unit --build-only --enable-code-coverage
+        sh tools/test_macos.sh integration --build-only --enable-code-coverage
+        python3 tools/package_macos.py prepare-core --output var/build/Core
+        python3 tools/package_macos.py build --prebuilt --core-directory var/build/Core
+        python3 tools/package_macos.py verify var/build/LifeTracker.app
+    - name: Export compiled outputs with source and digest
+      run: |
+        native=()
+        if [ "$RUNNER_OS" = macOS ]; then native=(--native); fi
+        python3 tools/ci_artifacts.py pack "$RUNNER_TEMP/binaries" "${native[@]}"
+    - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      with:
+        name: binaries-macos-26-${{ inputs.source_revision || github.sha }}
+        path: ${{ runner.temp }}/binaries
+        retention-days: 7
+        if-no-files-found: error
+    name: build (macos-26)
+  unit-linux:
+    needs: build-linux
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@1af3b93b6815bc44a9784bd300feb67ff0d1eeb3
-        with:
-          ref: ${{ inputs.source_revision || github.sha }}
-          fetch-depth: 0
-          persist-credentials: false
-      - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1
-        with:
-          global-json-file: configs/dotnet/global.json
-      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
-        with:
-          python-version: '3.13'
-      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
-        with:
-          name: binaries-${{ matrix.os }}-${{ inputs.source_revision || github.sha }}
-          path: ${{ runner.temp }}/binaries
-      - run: python3 tools/ci_artifacts.py unpack "$RUNNER_TEMP/binaries"
-      - name: Backend unit and per-module coverage
-        env:
-          LIFETRACKER_CONTRACT_OUTPUT: ${{ runner.temp }}/http-contracts.json
-        run: |
-          python3 tools/test_backend.py unit --configuration Debug --coverage --output var/quality/unit
-          python3 tools/check_coverage.py unit var/quality/unit
-          python3 tools/test_backend.py architecture --configuration Debug --output var/quality/architecture
-      - name: Native unit, no recompilation or skipped live cases
-        if: runner.os == 'macOS'
-        run: |
-          python3 tools/test_swift.py unit --skip-build --output var/quality/swift-unit
-          python3 tools/check_swift_coverage.py unit var/quality/swift-unit
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
-        if: always()
-        with:
-          name: quality-unit-${{ matrix.os }}-${{ inputs.source_revision || github.sha }}
-          path: var/quality
-          if-no-files-found: error
-          retention-days: 7
-  integration:
-    needs: build
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [ubuntu-24.04, macos-26]
-    runs-on: ${{ matrix.os }}
+    - uses: actions/checkout@1af3b93b6815bc44a9784bd300feb67ff0d1eeb3
+      with:
+        ref: ${{ inputs.source_revision || github.sha }}
+        fetch-depth: 0
+        persist-credentials: false
+    - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1
+      with:
+        global-json-file: configs/dotnet/global.json
+    - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+      with:
+        python-version: '3.13'
+    - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+      with:
+        name: binaries-ubuntu-24.04-${{ inputs.source_revision || github.sha }}
+        path: ${{ runner.temp }}/binaries
+    - run: python3 tools/ci_artifacts.py unpack "$RUNNER_TEMP/binaries"
+    - name: Backend unit and per-module coverage
+      env:
+        LIFETRACKER_CONTRACT_OUTPUT: ${{ runner.temp }}/http-contracts.json
+      run: |
+        python3 tools/test_backend.py unit --configuration Debug --coverage --output var/quality/unit
+        python3 tools/check_coverage.py unit var/quality/unit
+        python3 tools/test_backend.py architecture --configuration Debug --output var/quality/architecture
+    - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      if: always()
+      with:
+        name: quality-unit-ubuntu-24.04-${{ inputs.source_revision || github.sha }}
+        path: var/quality
+        if-no-files-found: error
+        retention-days: 7
+    name: unit (ubuntu-24.04)
+  unit-macos:
+    needs: build-macos
+    runs-on: macos-26
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@1af3b93b6815bc44a9784bd300feb67ff0d1eeb3
-        with:
-          ref: ${{ inputs.source_revision || github.sha }}
-          fetch-depth: 0
-          persist-credentials: false
-      - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1
-        with:
-          global-json-file: configs/dotnet/global.json
-      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
-        with:
-          python-version: '3.13'
-      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
-        with:
-          name: binaries-${{ matrix.os }}-${{ inputs.source_revision || github.sha }}
-          path: ${{ runner.temp }}/binaries
-      - run: python3 tools/ci_artifacts.py unpack "$RUNNER_TEMP/binaries"
-      - name: Backend integration and per-module coverage
-        env:
-          LIFETRACKER_CONTRACT_OUTPUT: ${{ runner.temp }}/http-contracts.json
-        run: |
-          python3 tools/test_backend.py integration --configuration Debug --coverage --output var/quality/integration
-          python3 tools/check_coverage.py integration var/quality/integration
-      - name: Validate real HTTP response schemas
-        run: |
-          python3 -m pip install -r tools/requirements-design.txt
-          python3 tools/validate_runtime_contract.py "$RUNNER_TEMP/http-contracts.json"
-      - name: Native integration, no recompilation or skipped live cases
-        if: runner.os == 'macOS'
-        run: |
-          python3 tools/test_swift.py integration --skip-build --host var/build/LifeTracker.app/Contents/Resources/Core/LifeTracker.Host.dll --output var/quality/swift-integration
-          python3 tools/check_swift_coverage.py integration var/quality/swift-integration
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
-        if: always()
-        with:
-          name: quality-integration-${{ matrix.os }}-${{ inputs.source_revision || github.sha }}
-          path: var/quality
-          if-no-files-found: error
-          retention-days: 7
-  e2e:
-    needs: build
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [ubuntu-24.04, macos-26]
-    runs-on: ${{ matrix.os }}
+    - uses: actions/checkout@1af3b93b6815bc44a9784bd300feb67ff0d1eeb3
+      with:
+        ref: ${{ inputs.source_revision || github.sha }}
+        fetch-depth: 0
+        persist-credentials: false
+    - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1
+      with:
+        global-json-file: configs/dotnet/global.json
+    - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+      with:
+        python-version: '3.13'
+    - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+      with:
+        name: binaries-macos-26-${{ inputs.source_revision || github.sha }}
+        path: ${{ runner.temp }}/binaries
+    - run: python3 tools/ci_artifacts.py unpack "$RUNNER_TEMP/binaries"
+    - name: Backend unit and per-module coverage
+      env:
+        LIFETRACKER_CONTRACT_OUTPUT: ${{ runner.temp }}/http-contracts.json
+      run: |
+        python3 tools/test_backend.py unit --configuration Debug --coverage --output var/quality/unit
+        python3 tools/check_coverage.py unit var/quality/unit
+        python3 tools/test_backend.py architecture --configuration Debug --output var/quality/architecture
+    - name: Native unit, no recompilation or skipped live cases
+      if: runner.os == 'macOS'
+      run: |
+        python3 tools/test_swift.py unit --skip-build --output var/quality/swift-unit
+        python3 tools/check_swift_coverage.py unit var/quality/swift-unit
+    - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      if: always()
+      with:
+        name: quality-unit-macos-26-${{ inputs.source_revision || github.sha }}
+        path: var/quality
+        if-no-files-found: error
+        retention-days: 7
+    name: unit (macos-26)
+  integration-linux:
+    needs: build-linux
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@1af3b93b6815bc44a9784bd300feb67ff0d1eeb3
-        with:
-          ref: ${{ inputs.source_revision || github.sha }}
-          fetch-depth: 0
-          persist-credentials: false
-      - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1
-        with:
-          global-json-file: configs/dotnet/global.json
-      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
-        with:
-          python-version: '3.13'
-      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
-        with:
-          name: binaries-${{ matrix.os }}-${{ inputs.source_revision || github.sha }}
-          path: ${{ runner.temp }}/binaries
-      - run: python3 tools/ci_artifacts.py unpack "$RUNNER_TEMP/binaries"
-      - name: End-to-end owner journeys and offline recovery
-        env:
-          LIFETRACKER_E2E_HOST: src/bootstrap/host/LifeTracker.Host/bin/Debug/net10.0/LifeTracker.Host.dll
-        run: |
-          python3 -m unittest discover -s tests/e2e/api -v
-          python3 tools/smoke_profile_backup.py "$LIFETRACKER_E2E_HOST"
-      - name: Verify repeated native install and packaged Core journeys
-        if: runner.os == 'macOS'
-        run: |
-          python3 tools/package_macos.py install var/build/LifeTracker.app --destination "$RUNNER_TEMP/installed/LifeTracker.app"
-          python3 tools/package_macos.py install var/build/LifeTracker.app --destination "$RUNNER_TEMP/installed/LifeTracker.app"
-          python3 tools/package_macos.py verify "$RUNNER_TEMP/installed/LifeTracker.app"
-          DOTNET_ROOT=/nonexistent PATH=/usr/bin:/bin LIFETRACKER_E2E_HOST="$RUNNER_TEMP/installed/LifeTracker.app/Contents/Resources/Core/LifeTracker.Host" python3 -m unittest discover -s tests/e2e/api -v
-          python3 tools/smoke_profile_backup.py "$RUNNER_TEMP/installed/LifeTracker.app/Contents/Resources/Core/LifeTracker.Host"
-
+    - uses: actions/checkout@1af3b93b6815bc44a9784bd300feb67ff0d1eeb3
+      with:
+        ref: ${{ inputs.source_revision || github.sha }}
+        fetch-depth: 0
+        persist-credentials: false
+    - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1
+      with:
+        global-json-file: configs/dotnet/global.json
+    - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+      with:
+        python-version: '3.13'
+    - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+      with:
+        name: binaries-ubuntu-24.04-${{ inputs.source_revision || github.sha }}
+        path: ${{ runner.temp }}/binaries
+    - run: python3 tools/ci_artifacts.py unpack "$RUNNER_TEMP/binaries"
+    - name: Backend integration and per-module coverage
+      env:
+        LIFETRACKER_CONTRACT_OUTPUT: ${{ runner.temp }}/http-contracts.json
+      run: |
+        python3 tools/test_backend.py integration --configuration Debug --coverage --output var/quality/integration
+        python3 tools/check_coverage.py integration var/quality/integration
+    - name: Validate real HTTP response schemas
+      run: |
+        python3 -m pip install -r tools/requirements-design.txt
+        python3 tools/validate_runtime_contract.py "$RUNNER_TEMP/http-contracts.json"
+    - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      if: always()
+      with:
+        name: quality-integration-ubuntu-24.04-${{ inputs.source_revision || github.sha }}
+        path: var/quality
+        if-no-files-found: error
+        retention-days: 7
+    name: integration (ubuntu-24.04)
+  integration-macos:
+    needs: build-macos
+    runs-on: macos-26
+    timeout-minutes: 15
+    steps:
+    - uses: actions/checkout@1af3b93b6815bc44a9784bd300feb67ff0d1eeb3
+      with:
+        ref: ${{ inputs.source_revision || github.sha }}
+        fetch-depth: 0
+        persist-credentials: false
+    - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1
+      with:
+        global-json-file: configs/dotnet/global.json
+    - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+      with:
+        python-version: '3.13'
+    - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+      with:
+        name: binaries-macos-26-${{ inputs.source_revision || github.sha }}
+        path: ${{ runner.temp }}/binaries
+    - run: python3 tools/ci_artifacts.py unpack "$RUNNER_TEMP/binaries"
+    - name: Backend integration and per-module coverage
+      env:
+        LIFETRACKER_CONTRACT_OUTPUT: ${{ runner.temp }}/http-contracts.json
+      run: |
+        python3 tools/test_backend.py integration --configuration Debug --coverage --output var/quality/integration
+        python3 tools/check_coverage.py integration var/quality/integration
+    - name: Validate real HTTP response schemas
+      run: |
+        python3 -m pip install -r tools/requirements-design.txt
+        python3 tools/validate_runtime_contract.py "$RUNNER_TEMP/http-contracts.json"
+    - name: Native integration, no recompilation or skipped live cases
+      if: runner.os == 'macOS'
+      run: |
+        python3 tools/test_swift.py integration --skip-build --host var/build/LifeTracker.app/Contents/Resources/Core/LifeTracker.Host.dll --output var/quality/swift-integration
+        python3 tools/check_swift_coverage.py integration var/quality/swift-integration
+    - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      if: always()
+      with:
+        name: quality-integration-macos-26-${{ inputs.source_revision || github.sha }}
+        path: var/quality
+        if-no-files-found: error
+        retention-days: 7
+    name: integration (macos-26)
+  e2e-linux:
+    needs: build-linux
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+    - uses: actions/checkout@1af3b93b6815bc44a9784bd300feb67ff0d1eeb3
+      with:
+        ref: ${{ inputs.source_revision || github.sha }}
+        fetch-depth: 0
+        persist-credentials: false
+    - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1
+      with:
+        global-json-file: configs/dotnet/global.json
+    - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+      with:
+        python-version: '3.13'
+    - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+      with:
+        name: binaries-ubuntu-24.04-${{ inputs.source_revision || github.sha }}
+        path: ${{ runner.temp }}/binaries
+    - run: python3 tools/ci_artifacts.py unpack "$RUNNER_TEMP/binaries"
+    - name: End-to-end owner journeys and offline recovery
+      env:
+        LIFETRACKER_E2E_HOST: src/bootstrap/host/LifeTracker.Host/bin/Debug/net10.0/LifeTracker.Host.dll
+      run: |
+        python3 -m unittest discover -s tests/e2e/api -v
+        python3 tools/smoke_profile_backup.py "$LIFETRACKER_E2E_HOST"
+    name: e2e (ubuntu-24.04)
+  e2e-macos:
+    needs: build-macos
+    runs-on: macos-26
+    timeout-minutes: 15
+    steps:
+    - uses: actions/checkout@1af3b93b6815bc44a9784bd300feb67ff0d1eeb3
+      with:
+        ref: ${{ inputs.source_revision || github.sha }}
+        fetch-depth: 0
+        persist-credentials: false
+    - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1
+      with:
+        global-json-file: configs/dotnet/global.json
+    - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+      with:
+        python-version: '3.13'
+    - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+      with:
+        name: binaries-macos-26-${{ inputs.source_revision || github.sha }}
+        path: ${{ runner.temp }}/binaries
+    - run: python3 tools/ci_artifacts.py unpack "$RUNNER_TEMP/binaries"
+    - name: End-to-end owner journeys and offline recovery
+      env:
+        LIFETRACKER_E2E_HOST: src/bootstrap/host/LifeTracker.Host/bin/Debug/net10.0/LifeTracker.Host.dll
+      run: |
+        python3 -m unittest discover -s tests/e2e/api -v
+        python3 tools/smoke_profile_backup.py "$LIFETRACKER_E2E_HOST"
+    - name: Verify repeated native install and packaged Core journeys
+      if: runner.os == 'macOS'
+      run: |
+        python3 tools/package_macos.py install var/build/LifeTracker.app --destination "$RUNNER_TEMP/installed/LifeTracker.app"
+        python3 tools/package_macos.py install var/build/LifeTracker.app --destination "$RUNNER_TEMP/installed/LifeTracker.app"
+        python3 tools/package_macos.py verify "$RUNNER_TEMP/installed/LifeTracker.app"
+        DOTNET_ROOT=/nonexistent PATH=/usr/bin:/bin LIFETRACKER_E2E_HOST="$RUNNER_TEMP/installed/LifeTracker.app/Contents/Resources/Core/LifeTracker.Host" python3 -m unittest discover -s tests/e2e/api -v
+        python3 tools/smoke_profile_backup.py "$RUNNER_TEMP/installed/LifeTracker.app/Contents/Resources/Core/LifeTracker.Host"
+    name: e2e (macos-26)
   critical-mutations:
     needs: lint
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@1af3b93b6815bc44a9784bd300feb67ff0d1eeb3
-        with:
-          ref: ${{ inputs.source_revision || github.sha }}
-          fetch-depth: 0
-          persist-credentials: false
-      - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1
-        with:
-          global-json-file: configs/dotnet/global.json
-      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
-        with:
-          python-version: '3.13'
-      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830
-        with:
-          path: ~/.nuget/packages
-          key: nuget-${{ runner.os }}-${{ hashFiles('**/packages.lock.json', 'configs/dotnet/global.json') }}
-      - name: Compile and test reviewed critical mutations in disposable source copies
-        run: python3 tools/check_mutations.py --output var/quality/critical-mutations
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
-        if: always()
-        with:
-          name: critical-mutations-${{ inputs.source_revision || github.sha }}
-          path: var/quality/critical-mutations
-          if-no-files-found: error
-          retention-days: 7
-
+    - uses: actions/checkout@1af3b93b6815bc44a9784bd300feb67ff0d1eeb3
+      with:
+        ref: ${{ inputs.source_revision || github.sha }}
+        fetch-depth: 0
+        persist-credentials: false
+    - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1
+      with:
+        global-json-file: configs/dotnet/global.json
+    - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+      with:
+        python-version: '3.13'
+    - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830
+      with:
+        path: ~/.nuget/packages
+        key: nuget-${{ runner.os }}-${{ hashFiles('**/packages.lock.json', 'configs/dotnet/global.json') }}
+    - name: Compile and test reviewed critical mutations in disposable source copies
+      run: python3 tools/check_mutations.py --output var/quality/critical-mutations
+    - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      if: always()
+      with:
+        name: critical-mutations-${{ inputs.source_revision || github.sha }}
+        path: var/quality/critical-mutations
+        if-no-files-found: error
+        retention-days: 7
   ci-gate:
     if: always()
-    needs: [lint, lint-macos, build, unit, integration, e2e, critical-mutations]
+    needs:
+    - lint
+    - lint-macos
+    - build-linux
+    - build-macos
+    - unit-linux
+    - unit-macos
+    - integration-linux
+    - integration-macos
+    - e2e-linux
+    - e2e-macos
+    - critical-mutations
     runs-on: ubuntu-24.04
     timeout-minutes: 2
     steps:
-      - name: Every required job must succeed
-        env:
-          RESULTS: ${{ toJSON(needs) }}
-        run: |
-          python3 - <<'PYCODE'
-          import json, os
-          jobs = json.loads(os.environ['RESULTS'])
-          failed = [name for name, job in jobs.items() if job['result'] != 'success']
-          if failed: raise SystemExit('Required jobs did not succeed: ' + ', '.join(failed))
-          PYCODE
-
+    - name: Every required job must succeed
+      env:
+        RESULTS: ${{ toJSON(needs) }}
+      run: |
+        python3 - <<'PYCODE'
+        import json, os
+        jobs = json.loads(os.environ['RESULTS'])
+        failed = [name for name, job in jobs.items() if job['result'] != 'success']
+        if failed: raise SystemExit('Required jobs did not succeed: ' + ', '.join(failed))
+        PYCODE
   release-candidate:
     needs: ci-gate
     runs-on: macos-26
     timeout-minutes: 8
     steps:
-      - uses: actions/checkout@1af3b93b6815bc44a9784bd300feb67ff0d1eeb3
-        with:
-          ref: ${{ inputs.source_revision || github.sha }}
-          fetch-depth: 0
-          persist-credentials: false
-      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
-        with:
-          python-version: '3.13'
-      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
-        with:
-          name: binaries-macos-26-${{ inputs.source_revision || github.sha }}
-          path: ${{ runner.temp }}/binaries
-      - run: python3 tools/ci_artifacts.py unpack "$RUNNER_TEMP/binaries"
-      - name: Seal the already-tested application; no build commands
-        run: python3 tools/delivery.py seal --app var/build/LifeTracker.app --output var/candidate
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
-        with:
-          name: release-candidate-${{ inputs.source_revision || github.sha }}
-          path: var/candidate
-          if-no-files-found: error
-          retention-days: 14
+    - uses: actions/checkout@1af3b93b6815bc44a9784bd300feb67ff0d1eeb3
+      with:
+        ref: ${{ inputs.source_revision || github.sha }}
+        fetch-depth: 0
+        persist-credentials: false
+    - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+      with:
+        python-version: '3.13'
+    - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+      with:
+        name: binaries-macos-26-${{ inputs.source_revision || github.sha }}
+        path: ${{ runner.temp }}/binaries
+    - run: python3 tools/ci_artifacts.py unpack "$RUNNER_TEMP/binaries"
+    - name: Seal the already-tested application; no build commands
+      run: python3 tools/delivery.py seal --app var/build/LifeTracker.app --output var/candidate
+    - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      with:
+        name: release-candidate-${{ inputs.source_revision || github.sha }}
+        path: var/candidate
+        if-no-files-found: error
+        retention-days: 14
