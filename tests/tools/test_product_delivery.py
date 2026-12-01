@@ -1,9 +1,12 @@
 """Negative publication/provenance cases; no remote mutations or user profiles."""
 
+import json
 import sys
 import unittest
 from pathlib import Path
 from unittest.mock import patch
+
+import yaml
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools"))
 import delivery as DELIVERY
@@ -55,8 +58,44 @@ class ProductPublicationTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "resource"):
             PRODUCT.product(broken, "a" * 40, "b" * 40)
 
+    def test_product_cd_caller_grants_every_reusable_job_permission(self):
+        caller = yaml.safe_load(self.files[".github/workflows/cd.yml"])
+        reusable = yaml.safe_load(self.source[".github/workflows/cd.yml"])
+        levels = {"none": 0, "read": 1, "write": 2}
+        for name, job in reusable["jobs"].items():
+            required = job.get("permissions", reusable.get("permissions", {}))
+            for permission, level in required.items():
+                with self.subTest(job=name, permission=permission):
+                    self.assertGreaterEqual(
+                        levels[caller["permissions"].get(permission, "none")], levels[level]
+                    )
+
+    def test_ordinary_publication_keeps_workflow_bytes_pinned(self):
+        source = dict(self.source)
+        source["configs/delivery/bootstrap.json"] = json.dumps({"workflow_revision": "c" * 40}).encode()
+        first = PRODUCT.product(source, "a" * 40, "b" * 40)
+        second = PRODUCT.product(source, "d" * 40, "e" * 40)
+        for name in ["ci", "cd"]:
+            path = f".github/workflows/{name}.yml"
+            self.assertEqual(first[path], second[path])
+            self.assertIn(("c" * 40).encode(), first[path])
+        self.assertNotEqual(first["configs/product.json"], second["configs/product.json"])
+        self.assertIn(b"needs.source.outputs.revision", first[".github/workflows/ci.yml"])
+
 
 class DeliveryProvenanceTests(unittest.TestCase):
+    def test_standard_cd_refuses_workflow_creation_or_updates(self):
+        import hashlib
+
+        path = ".github/workflows/ci.yml"
+        content = b"name: CI\n"
+        sha = hashlib.sha1(b"blob " + str(len(content)).encode() + b"\0" + content).hexdigest()
+        entries = [{"path": path, "type": "blob", "sha": sha}]
+        DELIVERY.require_stable_workflows({path: content}, entries)
+        for files, tree in [({path: content}, []), ({path: content + b"# changed"}, entries), ({}, entries)]:
+            with self.subTest(files=files), self.assertRaisesRegex(ValueError, "authorized"):
+                DELIVERY.require_stable_workflows(files, tree)
+
     def run_record(self):
         return {
             "status": "completed",
@@ -110,3 +149,35 @@ class DeliveryProvenanceTests(unittest.TestCase):
                 self.assertRaises(ValueError),
             ):
                 DELIVERY.require_ci("1", "a" * 40, 1)
+
+    def test_release_uses_matching_stabilization_branch_without_future_develop_changes(self):
+        version = DELIVERY.config()["version"]
+        for branch in [f"release/{version}", f"hotfix/{version}"]:
+            record = self.run_record()
+            record["head_branch"] = branch
+            with (
+                patch.object(DELIVERY, "gh", side_effect=[record, self.jobs()]),
+                patch.object(DELIVERY, "git", side_effect=["", "a" * 40]) as git,
+            ):
+                DELIVERY.require_ci("1", "a" * 40, 1, mode="release")
+                self.assertEqual(
+                    ("merge-base", "--is-ancestor", "a" * 40, f"origin/{branch}"), git.call_args_list[0].args
+                )
+                self.assertEqual(("rev-parse", f"origin/{branch}"), git.call_args_list[1].args)
+            with patch.object(DELIVERY, "gh", return_value=record), self.assertRaises(ValueError):
+                DELIVERY.require_ci("1", "a" * 40, 1, mode="showcase")
+
+    def test_release_rejects_develop_wrong_version_and_stale_branch_head(self):
+        for branch in ["develop", "main", "release/99.0.0-beta.1", "feature/unreviewed"]:
+            record = self.run_record()
+            record["head_branch"] = branch
+            with patch.object(DELIVERY, "gh", return_value=record), self.assertRaises(ValueError):
+                DELIVERY.require_ci("1", "a" * 40, 1, mode="release")
+        record = self.run_record()
+        record["head_branch"] = "release/" + DELIVERY.config()["version"]
+        with (
+            patch.object(DELIVERY, "gh", side_effect=[record, self.jobs()]),
+            patch.object(DELIVERY, "git", side_effect=["", "b" * 40]),
+            self.assertRaisesRegex(ValueError, "advanced"),
+        ):
+            DELIVERY.require_ci("1", "a" * 40, 1, mode="release")

@@ -43,3 +43,12 @@
 
 - F4/F5 подготовлены: два workflow CI/CD с явными jobs, передачей готовых outputs и provenance, отдельные API E2E owner journeys, semantic publication allowlist и минимальные main entrypoints по immutable engineering SHA. Ruff/Prettier/actionlint подключены. Remote CI и фактическая публикация main ещё не подтверждены.
 - F6 в квалификации: product README/инструкции/векторный логотип и стиль 🌿; self-contained Core 10.0.11 для osx-arm64, RID locks без изменения прежних net10.0 зависимостей, runtime notices. Реальные скриншоты, финальная проверка пакета/архива и итоговый аудит ещё открыты. Новый релиз в этом цикле не создаётся.
+
+
+- F6 локально квалифицирован: реальные character/journal screenshots и логотип просмотрены, GUI save/correct/history проверен на отдельном профиле. Self-contained ZIP 45,86 МиБ проверен после извлечения; .NET отдельно не нужен. Существующая beta.2 не перепаковывается.
+- F4 передача outputs проверена практически: исходные 29 build-каталогов временно вынесены, восстановлены из архива; 121 unit + 160 integration + 6 architecture, 25 Swift unit + 46 integration, owner E2E и backup прошли без компиляции. Источники/пороги не ослаблены. Remote qualification и фактическая публикация main — отдельные оставшиеся критерии F7.
+- F7 audit обнаружил две процессные проблемы: Linux ожидал macOS (цепочки разделены), CD допускал только develop (добавлены строгие release/hotfix правила с версией/head). Нормативное руководство веток переписано; устаревшие оперативные статусы вынесены в исторический архив. Финальный remote результат и продвижение отслеживаются в [PR #34](https://github.com/Kori-Tamashi/LifeTracker/pull/34).
+
+- Legacy beta bundle/publish удалён из поддерживаемого CLI; старый verifier оставлен read-only для проверки исторических formats/ограничений. Новые релизы проходят только CD с проверенным кандидатом. Regression cases исключают создание/upload через прежний путь.
+
+- F7: исправлены права caller CD на чтение PR; добавлены проверки неизменности workflow entrypoints между обычными публикациями. Выявлено ограничение GITHUB_TOKEN на изменение workflow: первичный bootstrap/обновление pipeline требуют workflow-authorized подключения; последующие публикации используют отдельный закреплённый workflow_revision. Само закрепление и его remote квалификация ещё не выполнены.

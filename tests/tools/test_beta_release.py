@@ -2,9 +2,11 @@
 
 import hashlib
 import importlib.util
+import io
 import json
 import os
 import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -278,6 +280,35 @@ class BetaEvidenceTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 BETA.publish(self.output)
             run.assert_not_called()
+
+    def test_legacy_publication_cannot_create_or_upload_a_release(self):
+        self.assets()
+        with (
+            patch.dict(
+                os.environ,
+                {
+                    "GITHUB_REF": "refs/heads/main",
+                    "GITHUB_REPOSITORY": BETA.REPOSITORY,
+                    "GITHUB_SHA": "a" * 40,
+                },
+            ),
+            patch.object(BETA.subprocess, "run", return_value=subprocess.CompletedProcess([], 1)),
+            patch.object(BETA, "run") as mutate,
+            self.assertRaisesRegex(ValueError, "retired"),
+        ):
+            BETA.publish(self.output)
+        mutate.assert_not_called()
+
+    def test_retired_cli_publish_is_rejected_without_network(self):
+        with (
+            patch.object(sys, "argv", ["beta_release.py", "publish", "--output", str(self.root)]),
+            patch.object(sys, "stderr", io.StringIO()),
+            patch.object(BETA, "publish") as publish,
+            self.assertRaises(SystemExit) as exit,
+        ):
+            BETA.main()
+        self.assertEqual(2, exit.exception.code)
+        publish.assert_not_called()
 
     def test_version_matches_the_application_and_has_notes(self):
         self.assertRegex(BETA.config()["version"], r"^\d+\.\d+\.\d+-beta\.[1-9]\d*$")

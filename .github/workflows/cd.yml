@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       run_id:
-        description: Successful CI run on develop
+        description: Successful CI run on develop, release/* or hotfix/*
         required: true
         type: string
       mode:
@@ -38,11 +38,12 @@ jobs:
       source: ${{ steps.source.outputs.sha }}
     steps:
       - id: source
-        name: Require successful CI on this repository develop branch
+        name: Require successful CI on an eligible engineering branch
         env:
           GH_TOKEN: ${{ github.token }}
           RUN_ID: ${{ inputs.run_id }}
           REPOSITORY: ${{ github.repository }}
+          PROMOTION_MODE: ${{ inputs.mode }}
         shell: bash
         run: |
           set -euo pipefail
@@ -52,11 +53,15 @@ jobs:
           import json, os, re
           from pathlib import Path
           run = json.loads((Path(os.environ['RUNNER_TEMP']) / 'run.json').read_text())
-          assert run['conclusion'] == 'success' and run['status'] == 'completed'
-          assert run['head_branch'] == 'develop' and run['event'] in {'push', 'workflow_dispatch'}
-          assert run['head_repository']['full_name'] == os.environ['REPOSITORY']
-          assert run['path'] == '.github/workflows/ci.yml' and run['name'] == 'CI'
-          assert re.fullmatch('[0-9a-f]{40}', run['head_sha'])
+          branch, mode = run['head_branch'], os.environ['PROMOTION_MODE']
+          eligible = branch == 'develop' if mode == 'showcase' else (
+              mode == 'release' and re.fullmatch(r'(release|hotfix)/\d+\.\d+\.\d+-beta\.[1-9]\d*', branch))
+          valid = (eligible and run['conclusion'] == 'success' and run['status'] == 'completed'
+              and run['event'] in {'push', 'workflow_dispatch'}
+              and run['head_repository']['full_name'] == os.environ['REPOSITORY']
+              and run['path'] == '.github/workflows/ci.yml' and run['name'] == 'CI'
+              and re.fullmatch('[0-9a-f]{40}', run['head_sha']))
+          if not valid: raise SystemExit('Selected CI is not an eligible successful source')
           with open(os.environ['GITHUB_OUTPUT'], 'a') as output: output.write('sha=' + run['head_sha'] + '\n')
           PY
 

@@ -84,12 +84,23 @@ def product(files, revision, tree):
     sdk.pop("test", None)
     output["configs/dotnet/global.json"] = (json.dumps(sdk, indent=2) + "\n").encode()
     output[".gitignore"] = b"var/\n**/bin/\n**/obj/\n**/.build/\n.DS_Store\n"
+    # A pipeline upgrade is explicit; ordinary product publications keep entrypoints stable.
+    bootstrap = json.loads(files.get("configs/delivery/bootstrap.json", b"{}"))
+    workflow_revision = bootstrap.get("workflow_revision", revision)
+    if not re.fullmatch("[0-9a-f]{40}", workflow_revision):
+        raise ValueError("Immutable workflow revision is required")
     for workflow in ["ci", "cd"]:
         template = files[f"configs/delivery/main-{workflow}.yml"].decode()
         output[f".github/workflows/{workflow}.yml"] = template.replace(
-            "__ENGINEERING_SHA__", revision
+            "__ENGINEERING_SHA__", workflow_revision
         ).encode()
-    metadata = {"format": 1, "source_revision": revision, "source_tree": tree, "files_sha256": digest(output)}
+    metadata = {
+        "format": 1,
+        "source_revision": revision,
+        "source_tree": tree,
+        "workflow_revision": workflow_revision,
+        "files_sha256": digest(output),
+    }
     output["configs/product.json"] = (json.dumps(metadata, indent=2) + "\n").encode()
     validate(output)
     return output

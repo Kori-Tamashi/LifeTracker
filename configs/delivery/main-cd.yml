@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
     inputs:
       run_id:
-        description: Successful CI run on develop
+        description: Successful CI run on develop, release/* or hotfix/*
         required: true
         type: string
       mode:
@@ -15,6 +15,7 @@ on:
 permissions:
   contents: write
   actions: read
+  pull-requests: read
 jobs:
   promote:
     uses: Kori-Tamashi/LifeTracker/.github/workflows/cd.yml@__ENGINEERING_SHA__

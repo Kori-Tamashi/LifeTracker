@@ -22,7 +22,7 @@
 
 ## CD
 
-Запуск вручную, с номером успешного CI run **на develop**. `showcase` публикует продуктовое дерево main без релиза. `release` дополнительно создаёт редкий значимый релиз. Оба режима используют один и тот же проверенный ZIP: восстановление зависимостей, компиляция и модификация .app в CD запрещены.
+Запуск вручную, с номером успешного CI run. Showcase принимает develop; release — соответствующую версии ветку release/* или hotfix/* с неизменившимся head. `showcase` публикует продуктовое дерево main без релиза. `release` дополнительно создаёт редкий значимый релиз. Оба режима используют один и тот же проверенный ZIP: восстановление зависимостей, компиляция и модификация .app в CD запрещены.
 
 Проверяются repository, workflow path, head SHA/ветка/событие, attempt, результаты каждой платформенной job, непрерывность develop, source tree, product digest, SHA-256 ZIP и подпись извлечённого .app. Недоступный/просроченный артефакт означает повторный CI, а не пересборку внутри CD. Для release также нужны актуальная ручная GUI/OS-приёмка, новая версия и краткие notes ≤1200 символов. Существующий тег не заменяется. beta.2 остаётся неизменной.
 
@@ -41,3 +41,16 @@ Required check новой схемы — `ci-gate`; наличие провер�
 
 
 Платформенные цепочки разделены явно: build-linux → unit-linux/integration-linux/e2e-linux и build-macos → соответствующие macOS jobs. Linux не зависит ни от lint-macos, ни от build-macos; aggregate gate требует обе цепочки. Отрицательные pipeline fixtures проверяют отсутствие транзитивной macOS-зависимости у Linux, полноту aggregate gate, immutable action pins и отсутствие build/restore в test/CD jobs.
+
+
+Для сохранения GitFlow релизный source не подменяется текущим develop: release/<version> и hotfix/<version> проверяются отдельно, совпадают с версией кандидата и не могут продвигать устаревший head. После публикации engineering-коммиты возвращаются в develop через merge; отфильтрованный main назад не сливается.
+
+Старый beta bundle/publish CLI выведен из эксплуатации. В beta_release.py остаются metadata/приёмка и read-only проверка исторических evidence; создание/upload релиза выполняет только новый CD. Исторические beta.2 assets не изменяются.
+
+### Закрепление продуктовых entrypoints
+
+Обычный `GITHUB_TOKEN` не предоставляет разрешение `workflows` для изменения файлов `.github/workflows`. Поэтому `configs/delivery/bootstrap.json` закрепляет `workflow_revision` отдельно от версии продуктового исходника. CI витрины читает актуальный `source_revision` из `configs/product.json`, затем вызывает закреплённый reusable workflow. Изменение продуктового кода не меняет байты entrypoints.
+
+Первичная публикация и обновление самой схемы pipeline выполняются подключением с разрешением записи workflow после квалификации CI. Обычный CD заранее сравнивает workflow blobs с текущим main и отклоняет несовпадение до создания дерева/коммита. Отсутствующий bootstrap-файл допустим лишь при подготовке первого закрепляемого коммита; перед эксплуатационной публикацией закрепление обязательно. Проверка прав caller также гарантирует доступ cleanup к чтению PR.
+
+Основания: [область workflow](https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/scopes-for-oauth-apps) и [ограничение GITHUB_TOKEN](https://github.com/orgs/community/discussions/27224).

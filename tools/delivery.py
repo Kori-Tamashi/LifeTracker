@@ -135,19 +135,30 @@ def verify_candidate(directory, revision, run_id):
     return record, archive
 
 
-def require_ci(run_id, revision, attempt):
+def require_ci(run_id, revision, attempt, mode="showcase"):
     run = gh(f"repos/{REPOSITORY}/actions/runs/{run_id}")
+    branch = run["head_branch"]
+    allowed = (
+        branch == "develop"
+        if mode == "showcase"
+        else (
+            mode == "release"
+            and branch in {f"release/{config()['version']}", f"hotfix/{config()['version']}"}
+        )
+    )
     if (
-        run["status"] != "completed"
+        not allowed
+        or run["status"] != "completed"
         or run["conclusion"] != "success"
         or run["head_sha"] != revision
-        or run["head_branch"] != "develop"
         or run["head_repository"]["full_name"] != REPOSITORY
         or run["event"] not in {"push", "workflow_dispatch"}
         or run["path"] != ".github/workflows/ci.yml"
         or run["run_attempt"] != attempt
     ):
-        raise ValueError("CI provenance is unsuccessful, stale, foreign, or not develop")
+        raise ValueError(
+            "CI provenance is unsuccessful, stale, foreign, or not eligible for this promotion mode"
+        )
     jobs = gh(f"repos/{REPOSITORY}/actions/runs/{run_id}/attempts/{attempt}/jobs?per_page=100")["jobs"]
     required = {
         "lint": 1,
@@ -164,12 +175,36 @@ def require_ci(run_id, revision, attempt):
         selected = [job for job in jobs if job["name"] == name or job["name"].startswith(name + " (")]
         if len(selected) != count or any(job["conclusion"] != "success" for job in selected):
             raise ValueError("Required CI jobs did not succeed: " + name)
-    git("merge-base", "--is-ancestor", revision, "origin/develop")
+    git("merge-base", "--is-ancestor", revision, f"origin/{branch}")
+    if mode == "release" and git("rev-parse", f"origin/{branch}").strip() != revision:
+        raise ValueError("Release branch advanced beyond the selected CI; qualify its current head")
+
+
+def require_stable_workflows(files, entries):
+    previous = {
+        item["path"]: item["sha"]
+        for item in entries
+        if item["path"].startswith(".github/workflows/") and item["type"] == "blob"
+    }
+    expected = {
+        name: hashlib.sha1(b"blob " + str(len(content)).encode() + b"\0" + content).hexdigest()
+        for name, content in files.items()
+        if name.startswith(".github/workflows/")
+    }
+    if expected != previous:
+        raise ValueError(
+            "Workflow entrypoints changed; bootstrap or pipeline upgrade requires a "
+            "workflow-authorized publication before standard CD can run"
+        )
 
 
 def publish_tree(files, revision):
     parent = gh(f"repos/{REPOSITORY}/git/ref/heads/main")["object"]["sha"]
     previous = gh(f"repos/{REPOSITORY}/git/commits/{parent}")
+    previous_tree = gh(f"repos/{REPOSITORY}/git/trees/{previous['tree']['sha']}?recursive=1")
+    if previous_tree.get("truncated"):
+        raise ValueError("Cannot verify complete current product tree")
+    require_stable_workflows(files, previous_tree["tree"])
     # Existing source blobs are already reachable on GitHub; generated text uses create-tree content.
     source = git("ls-tree", "-r", "HEAD").splitlines()
     known = {line.split()[2] for line in source}
@@ -203,12 +238,14 @@ def publish_tree(files, revision):
 def promote(candidate, mode):
     if os.environ.get("GITHUB_REPOSITORY") != REPOSITORY:
         raise ValueError("Promotion is only enabled in the product repository")
+    if not (ROOT / "configs/delivery/bootstrap.json").is_file():
+        raise ValueError("Pin the qualified workflow revision before operational publication")
     revision = clean_source()
     run_id = os.environ["CI_RUN_ID"]
     if not re.fullmatch(r"[0-9]+", run_id):
         raise ValueError("Invalid CI run identifier")
     record, archive = verify_candidate(candidate, revision, run_id)
-    require_ci(run_id, revision, record["ci_run_attempt"])
+    require_ci(run_id, revision, record["ci_run_attempt"], mode)
     value = config()
     tag = "v" + value["version"]
     notes = None
