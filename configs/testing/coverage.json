@@ -13,5 +13,31 @@
       "infrastructure"
     ]
   },
-  "policy": "Separate per-module line coverage; missing reports or assemblies fail. No unit/integration merging."
+  "policy": "Separate per-module line coverage; missing reports or assemblies fail. No unit/integration merging.",
+  "swift": {
+    "unit": {
+      "LifeTrackerDomain": {
+        "layer": "domain",
+        "package": "LifeTrackerDomain",
+        "declarations_only": {}
+      },
+      "LifeTrackerClient": {
+        "layer": "application",
+        "package": "LifeTrackerApplication",
+        "declarations_only": {
+          "ClientFailure.swift": "Error and rejection enum declarations only; no executable policy.",
+          "CurrentStateLoading.swift": "Inbound loading port only.",
+          "PendingAssessmentJournal.swift": "Persistence and maintenance ports only.",
+          "ProfileMaintenanceOperation.swift": "Operation and error enum declarations only."
+        }
+      }
+    },
+    "integration": {
+      "LifeTrackerInfrastructure": {
+        "layer": "infrastructure",
+        "package": "LifeTrackerInfrastructure",
+        "declarations_only": {}
+      }
+    }
+  }
 }

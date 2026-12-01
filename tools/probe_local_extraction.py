@@ -6,12 +6,11 @@ import hashlib
 import ipaddress
 import json
 import math
-from pathlib import Path
 import time
 import urllib.error
 import urllib.parse
 import urllib.request
-
+from pathlib import Path
 
 SCHEMA_VERSION = "action-probe-v1"
 ACTIONS = ["walk", "exercise", "alcohol", "sleep_before_midnight"]
@@ -21,16 +20,22 @@ SCHEMA = {
     "type": "object",
     "additionalProperties": False,
     "required": ["claims"],
-    "properties": {"claims": {"type": "array", "items": {
-        "type": "object", "additionalProperties": False,
-        "required": ["action", "subject", "polarity", "quote"],
-        "properties": {
-            "action": {"type": "string", "enum": ACTIONS},
-            "subject": {"type": "string", "enum": SUBJECTS},
-            "polarity": {"type": "string", "enum": POLARITIES},
-            "quote": {"type": "string", "minLength": 1},
-        },
-    }}},
+    "properties": {
+        "claims": {
+            "type": "array",
+            "items": {
+                "type": "object",
+                "additionalProperties": False,
+                "required": ["action", "subject", "polarity", "quote"],
+                "properties": {
+                    "action": {"type": "string", "enum": ACTIONS},
+                    "subject": {"type": "string", "enum": SUBJECTS},
+                    "polarity": {"type": "string", "enum": POLARITIES},
+                    "quote": {"type": "string", "minLength": 1},
+                },
+            },
+        }
+    },
 }
 PROMPT = """Извлеки только явно упомянутые действия из сообщения дневника.
 Допустимые действия: walk (прогулка), exercise (зарядка/тренировка),
@@ -44,7 +49,8 @@ quote — точный непрерывный фрагмент исходног�
 Верни только JSON по схеме. Не повторяй одно утверждение несколько раз."""
 PROMPTS = {
     "v1": PROMPT,
-    "v2": PROMPT + """
+    "v2": PROMPT
+    + """
 uncertain означает сомнение о том, случилось ли событие, а не намерение.
 Желание, обещание, совет и запланированное действие не включай ни с какой polarity.
 Различай намерение и его результат: если человек хотел действие и затем сделал,
@@ -70,9 +76,16 @@ def endpoint(value):
         port = parsed.port
     except (ValueError, TypeError):
         local, port = False, None
-    if (parsed.scheme != "http" or not local or not port or parsed.username
-            or parsed.password or parsed.query or parsed.fragment
-            or parsed.path not in ("", "/")):
+    if (
+        parsed.scheme != "http"
+        or not local
+        or not port
+        or parsed.username
+        or parsed.password
+        or parsed.query
+        or parsed.fragment
+        or parsed.path not in ("", "/")
+    ):
         raise ValueError("Use a literal HTTP loopback address with an explicit port")
     return value.rstrip("/") + "/v1/chat/completions"
 
@@ -84,8 +97,11 @@ def validate_claims(result, source):
     for claim in result["claims"]:
         if not isinstance(claim, dict) or set(claim) != {"action", "subject", "polarity", "quote"}:
             raise ValueError("Invalid claim fields")
-        if (claim["action"] not in ACTIONS or claim["subject"] not in SUBJECTS
-                or claim["polarity"] not in POLARITIES):
+        if (
+            claim["action"] not in ACTIONS
+            or claim["subject"] not in SUBJECTS
+            or claim["polarity"] not in POLARITIES
+        ):
             raise ValueError("Invalid classification")
         quote = claim["quote"]
         if not isinstance(quote, str) or not quote.strip() or quote not in source:
@@ -106,15 +122,18 @@ def run(url, corpus, timeout, prompt_revision="v1"):
     rows = []
     for case in corpus:
         body = {
-            "messages": [{"role": "system", "content": prompt},
-                         {"role": "user", "content": case["text"]}],
-            "temperature": 0, "seed": 42, "max_tokens": 512,
-            "stream": False, "chat_template_kwargs": {"enable_thinking": False},
-            "response_format": {"type": "json_schema", "json_schema": {
-                "name": "action_probe", "strict": True, "schema": SCHEMA}},
+            "messages": [{"role": "system", "content": prompt}, {"role": "user", "content": case["text"]}],
+            "temperature": 0,
+            "seed": 42,
+            "max_tokens": 512,
+            "stream": False,
+            "chat_template_kwargs": {"enable_thinking": False},
+            "response_format": {
+                "type": "json_schema",
+                "json_schema": {"name": "action_probe", "strict": True, "schema": SCHEMA},
+            },
         }
-        request = urllib.request.Request(url, json.dumps(body).encode(),
-                                         {"Content-Type": "application/json"})
+        request = urllib.request.Request(url, json.dumps(body).encode(), {"Content-Type": "application/json"})
         started = time.monotonic()
         row = {"id": case["id"], "valid": False}
         try:
@@ -127,8 +146,11 @@ def run(url, corpus, timeout, prompt_revision="v1"):
                 raise ValueError("Incomplete generation")
             result = json.loads(envelope["choices"][0]["message"]["content"])
             actual = validate_claims(result, case["text"])
-            row.update(valid=True, result=result,
-                       counts=score(collections.Counter(map(tuple, case["expected"])), actual))
+            row.update(
+                valid=True,
+                result=result,
+                counts=score(collections.Counter(map(tuple, case["expected"])), actual),
+            )
         except (ValueError, KeyError, IndexError, TypeError, OSError) as error:
             row["error"] = type(error).__name__
             row["counts"] = (0, 0, len(case["expected"]))
@@ -136,17 +158,23 @@ def run(url, corpus, timeout, prompt_revision="v1"):
         rows.append(row)
     tp, fp, fn = (sum(row["counts"][i] for row in rows) for i in range(3))
     timings = sorted(row["seconds"] for row in rows)
-    return {"schema_version": SCHEMA_VERSION, "qualified": False,
-            "scope": "synthetic action classification probe; not Q-AI-TEXT",
-            "prompt_revision": prompt_revision,
-            "prompt_sha256": hashlib.sha256(prompt.encode()).hexdigest(),
-            "schema_sha256": hashlib.sha256(json.dumps(SCHEMA, sort_keys=True).encode()).hexdigest(),
-            "cases": rows, "valid": sum(row["valid"] for row in rows),
-            "tp": tp, "fp": fp, "fn": fn,
-            "exact_cases": sum(row["valid"] and row["counts"][1:] == (0, 0) for row in rows),
-            "precision": tp / (tp + fp) if tp + fp else None,
-            "recall": tp / (tp + fn) if tp + fn else None,
-            "p95_seconds": timings[max(0, math.ceil(.95 * len(timings)) - 1)]}
+    return {
+        "schema_version": SCHEMA_VERSION,
+        "qualified": False,
+        "scope": "synthetic action classification probe; not Q-AI-TEXT",
+        "prompt_revision": prompt_revision,
+        "prompt_sha256": hashlib.sha256(prompt.encode()).hexdigest(),
+        "schema_sha256": hashlib.sha256(json.dumps(SCHEMA, sort_keys=True).encode()).hexdigest(),
+        "cases": rows,
+        "valid": sum(row["valid"] for row in rows),
+        "tp": tp,
+        "fp": fp,
+        "fn": fn,
+        "exact_cases": sum(row["valid"] and row["counts"][1:] == (0, 0) for row in rows),
+        "precision": tp / (tp + fp) if tp + fp else None,
+        "recall": tp / (tp + fn) if tp + fn else None,
+        "p95_seconds": timings[max(0, math.ceil(0.95 * len(timings)) - 1)],
+    }
 
 
 def main():

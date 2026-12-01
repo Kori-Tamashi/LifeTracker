@@ -1,32 +1,60 @@
-# Life Tracker
+![LifeTracker](docs/user/assets/lifetracker.svg)
 
-Личное приложение для контроля расходов, наблюдения за состоянием и отслеживания привычек. Интерфейсы — macOS и Telegram с поэтапным вводом функций. Расширение на других пользователей возможно в будущем.
+# 🌿 LifeTracker · разработка
 
-**Стадия:** проектный baseline1.0 завершён; [вход в пакет проектирования](docs/DESIGN.md). Начата реализация; [текущее состояние и очередь](docs/delivery/current-status.md). Реализованы [локальный State API](src/bootstrap/host/LifeTracker.Host/README.md) и [macOS-клиент](src/presentation/macos/README.md): персонаж, ввод, история и исправления оценок, локальная упаковка `.app`, управление собственным сервисом и menu bar. Визуальная приёмка и M2 остаются открытыми. Qualification интеграций ещё не выполнена.
+Личный дневник и персонаж для macOS. В [beta.2](https://github.com/Kori-Tamashi/LifeTracker/releases/tag/v0.1.0-beta.2) работают самооценки, текстовый дневник, исправления с историей и локальные копии. ИИ-анализ, голос, финансы, квесты и внешние интеграции ещё разрабатываются.
 
-## Тестовые версии
+Этот README описывает инженерную ветку. [Пользовательское представление](docs/user/README.md) публикуется в main отдельно от тестов и инструментов. [Текущий цикл рефакторинга](docs/delivery/refactoring-plan.md) не создаёт новый релиз и не меняет beta.2.
 
-Тестовая линия — `0.1.0-beta.1`: [установка и первые 10 минут](docs/releases/v0.1.0-beta.1.md), [границы B0](docs/delivery/beta-plan.md). Архив, контрольные суммы и evidence публикуются в [GitHub prerelease](https://github.com/Kori-Tamashi/LifeTracker/releases/tag/v0.1.0-beta.1) только после main release checks. Docker доступен как отдельное размещение в будущем; эта бета использует native Core.
+## Рабочее место
 
-Следующая версия — [beta.2](docs/releases/v0.1.0-beta.2.md): текстовый дневник с историей, wake/backup и отдельные настройки профиля. [Результаты приёмки](docs/releases/beta.2-acceptance.md); готовые архивы появляются в [релизах](https://github.com/Kori-Tamashi/LifeTracker/releases) только после успешной main-публикации.
+```text
+src/domain/          правила и значения
+src/application/     сценарии и порты
+src/infrastructure/  SQLite, HTTP-клиент, файлы и процессы macOS
+src/presentation/    HTTP API, модели экранов и SwiftUI
+src/bootstrap/       сборка зависимостей и запуск
 
-## Документация
+tests/               unit · integration · architecture · e2e
+configs/             SDK, зависимости, форматирование, сборка и выпуск
+docs/                требования, решения, процессы и инструкции
+tools/               проверяемые инженерные команды
+```
 
-- [Индекс и правила документации](docs/README.md)
-- [Концепция и границы](docs/product/vision.md)
-- [Открытые вопросы](docs/product/discovery.md)
-- [ТЗ baseline1.0](docs/requirements/specification.md) — требования, этапы, приёмка и открытые решения
-- [Архитектура и диаграммы](docs/architecture/overview.md)
-- [Структура репозитория](docs/architecture/repository-layout.md) и [стандарт кода](docs/architecture/coding-standard.md)
-- [Исследование интеграций](docs/integrations/catalog.md)
-- [План разработки: вехи, задачи, риски и контроль](docs/delivery/development-plan.md)
-- [План проектирования](docs/delivery/design-plan.md)
-- [Алгоритмы](docs/architecture/algorithms/README.md), [BPMN-процессы](docs/processes/README.md) и [сравнение компонентов](docs/research/component-comparison.md)
-- [Clean Architecture и SOLID](docs/architecture/clean-architecture.md)
-- [Тестирование](docs/delivery/testing-strategy.md) и [CI](docs/delivery/ci-design.md)
+[Зависимости и структура](docs/architecture/repository-layout.md) · [Стандарт кода](docs/architecture/coding-standard.md) · [Пирамида и покрытия](docs/quality/coverage-policy.md) · [CI/CD](docs/delivery/ci-design.md)
 
-Основные правила, модули, DDL/API, алгоритмы/BPMN, интерфейсы и план реализации зафиксированы. Фактический доступ Apple/банка и ресурсные/AI gates остаются проверками до допуска соответствующих релизов.
+## Запуск разработчиком
 
-Правила размещения материалов: [политика публикации](docs/delivery/publication-policy.md). Личные данные и исходные интервью хранятся локально вне Git.
+Нужны .NET SDK из configs/dotnet/global.json и Apple Swift toolchain для macOS 26.
 
-Локальные проверки проектных материалов: `python3 tools/check_project.py` и `python3 -m unittest discover -s tests/tools -v`. Продуктовые тесты запускаются отдельно: [ядро](src/README.md), [Swift-клиент](src/presentation/macos/README.md).
+```sh
+sh tools/dotnet.sh restore --locked-mode
+sh tools/dotnet.sh build --no-restore
+LIFETRACKER_RUNTIME_ROOT="$PWD/var/profile" sh tools/dotnet.sh run
+```
+
+В другом терминале: `LIFETRACKER_RUNTIME_ROOT="$PWD/var/profile" sh tools/run_macos.sh`. [Подробности клиента и упаковки](src/presentation/macos/README.md).
+
+## Проверки
+
+```sh
+python3 tools/check_project.py
+python3 tools/check_architecture.py
+python3 tools/check_swift_architecture.py
+python3 -m unittest discover -s tests/tools -v
+sh tools/dotnet.sh format --no-restore --verify-no-changes
+sh tools/format_swift.sh lint
+python3 tools/test_backend.py unit --coverage --output var/quality/unit
+python3 tools/check_coverage.py unit var/quality/unit
+python3 tools/test_backend.py integration --coverage --output var/quality/integration
+python3 tools/check_coverage.py integration var/quality/integration
+python3 tools/test_backend.py architecture
+python3 tools/test_swift.py unit --output var/quality/swift-unit
+python3 tools/check_swift_coverage.py unit var/quality/swift-unit
+```
+
+Для повторного прогона нужен новый каталог результатов. [Все команды integration/E2E и пороги каждого модуля](docs/quality/coverage-policy.md). Ruff устанавливается из tools/requirements-quality.txt, validators — tools/requirements-design.txt; JavaScript dependencies — `npm ci --prefix tools --ignore-scripts`.
+
+[Проектирование](docs/DESIGN.md) · [Очередь разработки](docs/delivery/development-plan.md) · [Состояние](docs/delivery/current-status.md) · [Правила публикации](docs/delivery/publication-policy.md)
+
+Личные профили, разговоры, токены, модели и копии хранятся в игнорируемых локальных каталогах. В тестах только синтетические данные. В Git нет AGENTS.md и пользовательских credentials.

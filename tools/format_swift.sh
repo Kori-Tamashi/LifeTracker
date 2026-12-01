@@ -8,4 +8,10 @@ case "$mode" in
 esac
 # Explicit paths exclude SwiftPM generated sources and build caches.
 xcrun swift-format $action --configuration configs/swift-format.json --recursive \
-  src/presentation/macos/Package.swift src/presentation/macos/Sources src/presentation/macos/Tests
+  src/domain/macos/LifeTrackerDomain/Package.swift src/domain/macos/LifeTrackerDomain/Sources \
+  src/application/macos/LifeTrackerApplication/Package.swift src/application/macos/LifeTrackerApplication/Sources \
+  src/infrastructure/macos/LifeTrackerInfrastructure/Package.swift src/infrastructure/macos/LifeTrackerInfrastructure/Sources \
+  src/presentation/macos/LifeTrackerPresentation/Package.swift src/presentation/macos/LifeTrackerPresentation/Sources \
+  src/bootstrap/macos/LifeTrackerDesktop/Package.swift src/bootstrap/macos/LifeTrackerDesktop/Sources \
+  tests/unit/macos/Package.swift tests/unit/macos/Tests \
+  tests/integration/macos/Package.swift tests/integration/macos/Tests

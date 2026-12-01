@@ -1,43 +1,37 @@
-# CI и выпуск
+# 🌿 CI и доставка
 
-> Baseline 1.0: нормативные значения и закрытые решения — [BR-01–10](../requirements/baseline-rules.md). Этот документ — вспомогательное представление; прежние пометки «предложено/уточнить» не отменяют зафиксированный baseline. Реализуемость интеграций подтверждается отдельными gates.
+В engineering-дереве ровно два workflow: `.github/workflows/ci.yml` и `cd.yml`. Реализация цикла после beta.2 описана ниже; фактическое прохождение нового удалённого CI фиксируется отдельно, наличие YAML не считается успешным прогоном.
 
-Статус: начата реализация. Project checks опубликован и прошёл в PR #1. Product checks добавляет Linux build/analyzers/format/domain/application/architecture и macOS Swift tests; release/E2E/persistence gates подключаются с соответствующим кодом.
+## CI
 
-## Pipeline
+| Job | Проверки |
+| --- | --- |
+| lint | Структура, .NET/Swift зависимости, Ruff, .NET format, actionlint, tooling tests, OpenAPI, BPMN, публикационный allowlist |
+| lint-macos | Строгий swift-format |
+| build × Linux/macOS | Locked restore, одна общая Debug-сборка backend для тестов; на Mac — Release native продукт, self-contained Core и два coverage harness |
+| unit × Linux/macOS | Готовые .NET DLL, ≥90% Domain/Application каждого модуля, architecture; на Mac — Swift unit без I/O и свой coverage gate |
+| integration × Linux/macOS | Реальные SQLite/HTTP/transactions, ≥75% Infrastructure каждого модуля и валидация захваченных HTTP responses; Swift live/файлы/процессы на Mac, без skips |
+| e2e × Linux/macOS | Внешний процесс: состояние и дневник → исправление → restart → replay; backup/restore, повторная установка .app, сценарии со встроенным native Core |
+| critical-mutations | Baseline и восемь reviewed mutants в одноразовых копиях; compiler/runner error — invalid |
+| ci-gate | Все перечисленные обязательные jobs должны завершиться success, включая обе платформы |
+| release-candidate | После gate запечатывает уже проверенный .app в пользовательский ZIP, добавляет отдельное CI provenance; ничего не компилирует |
 
-| Gate | Когда | Что блокирует |
-| --- | --- | --- |
-| project-checks | PR и push | Неработающие локальные ссылки, неверная оболочка схем, запрещённые файлы в Git, явные персональные пути; целостность графов BPMN и синхронность XML/SVG с каталогом |
-| architecture + format + static + unit | После появления кода, каждый PR | Нарушение слоёв, анализаторы, доменные/прикладные ошибки |
-| contracts + persistence integration | PR с кодом и интеграция develop | Несовместимость адаптеров, транзакции/очередь/миграции |
-| build + E2E smoke | PR с готовой вертикалью и develop | Неустанавливаемая сборка, основной путь пользователя |
-| full-release-acceptance | release/hotfix перед main | Полный набор этапа, восстановление, UI на macOS, локальный AI benchmark, лицензии и состав архива |
+Общая сборка и runtime-specific Release-поставка — разные конфигурации. Debug нужен для полного измерения строк без Release-оптимизаций; Swift test harnesses также Debug с coverage. Компиляция происходит только в build job (и отдельно в mutation job по определению эксперимента). Unit/integration/e2e/CD не вызывают build/restore. Production Release Core отдельно проходит E2E из установленного пакета.
 
-Окончательный required check имеет стабильное имя и проверяет результаты всех нужных jobs; он не должен быть зелёным, если критическая job пропущена или отменена. После появления кода gates добавляются в workflow вместе с первой вертикалью, а не после разработки всего продукта. Не делать фиктивные jobs `echo tests passed`.
+`tools/ci_artifacts.py` передаёт бинарники и SwiftPM outputs в tar: source SHA, ОС, архитектура и SHA-256 проверяются при распаковке. NuGet cache привязан к OS и lockfiles; cache экономит скачивание, не заменяет проверку зависимостей. Файлы внутри ZIP и подпись .app проверяются отдельно. Docker не добавлен: текущие интеграции используют настоящие SQLite/loopback-процессы, а macOS/Swift всё равно требуют native runner. Замеры runner durations и размеров артефактов следует использовать для дальнейшей оптимизации, а не обещать выигрыш без измерений.
 
-Linux подходит для переносимого ядра и контейнерных интеграций; macOS — для сборки/интерфейса/системных API. Целевой Apple Silicon Mac необходим для итоговых замеров моделей; hosted runner другой архитектуры не доказывает целевую производительность. Бесплатные лимиты и доступность runner уточняются перед включением; платные ресурсы не активируются.
+## CD
 
-Для обычных PR использовать синтетические данные и inference fake; реальная локальная модель — отдельный контролируемый прогон до R2 и при её изменениях. Нельзя подключать публичные PR к self-hosted runner с реальным профилем или ключами. Выделенный чистый локальный стенд запускается только для проверенного кода, без mounted private/var пользователя.
+Запуск вручную, с номером успешного CI run **на develop**. `showcase` публикует продуктовое дерево main без релиза. `release` дополнительно создаёт редкий значимый релиз. Оба режима используют один и тот же проверенный ZIP: восстановление зависимостей, компиляция и модификация .app в CD запрещены.
 
-## Workflow сейчас
+Проверяются repository, workflow path, head SHA/ветка/событие, attempt, результаты каждой matrix job, непрерывность develop, source tree, product digest, SHA-256 ZIP и подпись извлечённого .app. Недоступный/просроченный артефакт означает повторный CI, а не пересборку внутри CD. Для release также нужны актуальная ручная GUI/OS-приёмка, новая версия и краткие notes ≤1200 символов. Существующий тег не заменяется. beta.2 остаётся неизменной.
 
-`.github/workflows/project-checks.yml` вызывает `python3 tools/check_project.py` и регрессионные тесты проверяющего инструмента (`python3 -m unittest discover -s tests/tools -v`). Checkout зафиксирован SHA официального action; права `contents: read`, без сохранения credentials, с таймаутом. Workflow не публикует файлы и не делает push. Тесты продукта в нём не заявлены. Скрипт проверяет текущие Git-visible файлы; он не читает private/var и не является полноценным secret scanner.
+Релиз получает **один ZIP**: LifeTracker.app и пользовательский README. Provenance, тестовые логи, coverage и инженерные SBOM/evidence остаются артефактами CI; необходимые лицензии находятся внутри приложения. GitHub автоматически предоставляет source archives из продуктового тега. Release notes описывают пользовательские изменения, не внутренний перечень jobs.
 
-При выборе стека добавить специализированный secret scanner, formatter, dependency/license checks, архитектурные и тестовые инструменты с фиксированными версиями. Секреты банка/бота не нужны для тестов PR. CI не собирает личные логи и не отправляет код/профиль внешнему ИИ.
+После успешного CD очищаются только завершённые ветки с exact-head lease через существующий pruning tool. Отдельного cleanup workflow нет. Автоматические merge/release разрешены владельцем, однако failed/queued/cancelled/skipped checks не дают разрешения на продвижение.
 
-## GitFlow
+## Main и GitFlow
 
-Feature → develop после checks. Release отделяется для стабилизации целого этапа; main получает только проверенный релиз с тегом и заметками. Hotfix от main проходит обязательные проверки затронутой области и сквозной smoke, затем возвращается в develop/активную release. ИИ уполномочен выполнять слияния/релизы, но отсутствие зелёных проверок блокирует действие.
+[ADR-013](../architecture/decisions/ADR-013-product-publication.md) заменяет обычный merge develop → main детерминированной публикацией. Разработка/PR/стабилизация остаются в develop и codex/release/hotfix; исправления продукта начинаются с соответствующего engineering source, а не из обрезанного main. В main два маленьких Actions entrypoints вызывают проверяемые reusable CI/CD **по неизменному SHA** инженерного коммита. Поэтому тесты/инструменты не надо копировать в продуктовую витрину.
 
-GitHub branch protection/rulesets и required checks должны быть настроены после первого успешного запуска workflow. Удалённые rulesets пока не настроены; успешные запуски и незакрытые gates фиксируются в progress.md. CI и автоматическая публикация — отдельные процессы; первый не выпускает новую версию при каждом push.
-
-## Основания
-
-В учебном примере просмотрены категории Unit/Integration/E2E, сборочные jobs и запуск Docker-стенда. Для Life Tracker тестовая среда создаётся независимо в каждой job: `needs` задаёт порядок, но не переносит контейнеры между hosted jobs. Общие артефакты передаются явно либо стенд поднимается заново.
-
-Синтаксис, события и права сверены с [официальной документацией GitHub Actions](https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax); checkout — [официальный репозиторий](https://github.com/actions/checkout). Дата проверки: 19 ноября 2026 года. Фиксация SHA требует регулярного контролируемого обновления.
-
-Стек продуктового CI выбран в [ADR-005](../architecture/decisions/ADR-005-component-selection.md). Дополнительно текущий workflow проверяет `python3 tools/build_processes.py --check`; XSD OMG валидирована локально, автоматический CI сейчас проверяет модель/ссылки/DI без сетевой загрузки XSD.
-
-Текущий продуктовый workflow: `.github/workflows/product-checks.yml`. Stable gate `product-checks` требует успешного завершения обеих jobs, включая случай skip/cancel. Используются стандартные hosted runners без платных large/xlarge labels. Dependencies восстанавливаются в locked mode; actions закреплены SHA. Microsoft.Testing.Platform выбран по [документации .NET](https://learn.microsoft.com/en-us/dotnet/core/testing/unit-testing-with-dotnet-test).
+Required check новой схемы — `ci-gate`; наличие проверки не доказывает настроенную GitHub branch protection. Серверные правила и текущая доступность прав проверяются отдельно; старый датированный [audit](ci-gate-audit.md) не переписывается задним числом. Платные runners/сервисы не подключаются.

@@ -1,6 +1,8 @@
 # Нативный клиент
 
-Swift 6 package для macOS 26+. Содержит библиотеку контракта/локального API и запускаемый SwiftUI executable LifeTrackerDesktop (D-006.1). Экран показывает серверный баланс, четыре показателя, источник, время и подробности. Есть нейтральный векторный силуэт человека, без выдуманных бафов/медицинских выводов. Есть частичный ввод самооценок, история и исправления с optimistic concurrency (D-006.2). Локальный `.app` собирается и устанавливается tools/package_macos.py; визуальная приёмка ещё открыта.
+Swift 6 / macOS 26+. Клиент разделён на локальные пакеты: Domain (`src/domain/macos/LifeTrackerDomain`), Application (`src/application/macos/LifeTrackerApplication`), Infrastructure (`src/infrastructure/macos/LifeTrackerInfrastructure`), Presentation/UI (`src/presentation/macos/LifeTrackerPresentation`) и composition root (`src/bootstrap/macos/LifeTrackerDesktop`). Внешние адаптеры реализуют порты Application; UI не импортирует Infrastructure. Контроль: `python3 tools/check_swift_architecture.py`.
+
+Unit-тесты находятся в `tests/unit/macos`, реальные файловые/процессные/HTTP-сценарии — в `tests/integration/macos`. Обычный unit-запуск не обнаруживает и не пропускает live-тесты:
 
 ```sh
 sh tools/test_macos.sh
@@ -34,7 +36,7 @@ LIFETRACKER_RUNTIME_ROOT="$PWD/var/profile" sh tools/run_macos.sh
 python3 tools/smoke_macos_client.py src/bootstrap/host/LifeTracker.Host/bin/Debug/net10.0/LifeTracker.Host.dll
 ```
 
-Она запускает LiveAssessmentTests и сериализованные LiveRuntimeTests; обычные Swift-тесты пропускают live cases без адреса тестового host. В CI отдельный шаг поднимает host и выполняет live cases. Это HTTP/presentation integration, не автоматизация кликов SwiftUI.
+Команда запускает весь integration-набор, включая LiveAssessmentTests и сериализованные LiveRuntimeTests, с временными синтетическими профилями. Строгий runner `tools/test_swift.py integration --host <DLL> --output <новый-каталог>` дополнительно запрещает skips и сохраняет coverage. Это HTTP/presentation integration, не автоматизация кликов SwiftUI. Unit и integration отчёты проверяются отдельно; [порог и команды](../../../docs/quality/coverage-policy.md#swift).
 
 ## Локальный пакет и установка
 
@@ -46,17 +48,17 @@ python3 tools/package_macos.py verify var/build/LifeTracker.app
 python3 tools/package_macos.py install var/build/LifeTracker.app --destination "$HOME/Applications/LifeTracker.app"
 ```
 
-Получается Release build для архитектуры текущего Mac, macOS 26+. Пакет имеет локальную ad-hoc подпись, не notarized release для распространения. Платная учётная запись не нужна; системные защиты не отключаются. Процедура повторяема; побайтовая воспроизводимость сборки не заявляется. Манифест содержит исходный commit и признак незакоммиченных изменений, а целостность sealed bundle проверяет codesign. Внутри клиент, опубликованный Core (managed DLL/deps/runtimeconfig и SQLite dylib для текущей архитектуры), Info.plist, манифест и подпись. Core-файлы перечислены с SHA-256; произвольные файлы, PDB, web.config и native assets других платформ не включаются. Личный runtime-root, credential, модели и БД не копируются; .NET runtime в пакет не включён.
+Получается Release build для архитектуры текущего Mac, macOS 26+. Пакет имеет локальную ad-hoc подпись, не notarized release для распространения. Платная учётная запись не нужна; системные защиты не отключаются. Процедура повторяема; побайтовая воспроизводимость сборки не заявляется. Манифест содержит исходный commit и признак незакоммиченных изменений, а целостность sealed bundle проверяет codesign. Внутри клиент, self-contained Core для Apple Silicon (apphost, managed DLL/deps/runtimeconfig, .NET/ASP.NET Core runtime и SQLite dylib), Info.plist, манифест и подпись. Core-файлы перечислены с SHA-256; PDB, diagnostics helper createdump, web.config и native assets других платформ не включаются. Личный профиль, credential, модели и БД не копируются. Runtime и его лицензии включены в новые пакеты format4; опубликованная beta.2 format3 остаётся framework-dependent.
 
 Перед обновлением закройте LifeTracker. Установщик отказывается заменять неизвестный `.app`, пакет с лишними файлами/ссылками и запущенный desktop/Core из целевого bundle. Сначала проверяет staged copy, затем заменяет bundle; при ошибке rename восстанавливает предыдущий, а при невозможности rollback сохраняет предыдущую копию рядом с целью. Папка профиля остаётся отдельно. Первая установка не создаёт и не мигрирует профиль.
 
-Откройте LifeTracker.app через Finder → Программы. Без developer environment появится выбор папки профиля и порта локального сервиса. Выберите папку данных; порт по умолчанию 17841. Клиент запустит встроенный framework-dependent host либо подключится к совместимому уже работающему сервису с credential выбранного профиля. Для запуска требуется установленный .NET 10 / Microsoft.AspNetCore.App 10.0 (на машине разработки это обеспечивает SDK). Путь профиля/порт запоминаются только в локальном UserDefaults приложения, без копирования ключа доступа. При следующем старте используются повторно.
+Откройте LifeTracker.app через Finder → Программы. Без developer environment появится выбор папки профиля и порта локального сервиса. Выберите папку данных; порт по умолчанию 17841. Клиент запустит встроенный native host либо подключится к совместимому уже работающему сервису с credential выбранного профиля. В новой поставке format4 отдельная установка .NET не нужна. Framework-dependent developer launch и уже опубликованная beta.2 по-прежнему используют внешний .NET 10. Путь профиля/порт запоминаются только в локальном UserDefaults приложения, без копирования ключа доступа. При следующем старте используются повторно.
 
-CI собирает и проверяет подпись настоящего пакета, выполняет установку и повторную замену в отдельном временном каталоге. Tooling-тесты проверяют rollback, сохранение предыдущей копии при ошибке восстановления, отказ от постороннего содержимого/ссылок и запущенного приложения. Это не UI E2E: Computer Use не имеет доступа к интерфейсу, поэтому визуальный сценарий «открыть → записать → исправить» остаётся открытым, M2 не объявляется принятой.
+CI собирает и проверяет подпись настоящего пакета, выполняет установку и повторную замену в отдельном временном каталоге. Tooling-тесты проверяют rollback, сохранение предыдущей копии при ошибке восстановления, отказ от постороннего содержимого/ссылок и запущенного приложения. Это не UI E2E: автоматизированная проверка HTTP/процессов не заменяет отдельную визуальную GUI/OS-приёмку.
 
 ## Управление сервисом (D-007.1)
 
-После выбора профиля NativeRuntime сначала проверяет доступность совместимого API. При успешном подключении внешний процесс остаётся вне его владения. Иначе запускается один дочерний dotnet с DLL из bundle, readiness проверяется до 15 секунд; ранний выход/ошибка/тайм-аут не оставляют управляемый процесс. Повторный старт во время starting/ready/stopping блокируется.
+После выбора профиля NativeRuntime сначала проверяет доступность совместимого API. При успешном подключении внешний процесс остаётся вне его владения. Иначе запускается один дочерний native apphost из bundle; при явных developer overrides сохраняется запуск dotnet с DLL, readiness проверяется до 15 секунд; ранний выход/ошибка/тайм-аут не оставляют управляемый процесс. Повторный старт во время starting/ready/stopping блокируется.
 
 Закрытие окна оставляет приложение и сервис работать; menu bar позволяет открыть окно снова. Command-Q / «Полностью остановить LifeTracker» запрашивает SIGTERM только для собственного Process, ждёт до 10 секунд, затем при необходимости завершает тот же дочерний процесс принудительно. Никаких сигналов по сохранённым PID или имени чужого процесса. При подключении к внешнему сервису команда называется «Завершить LifeTracker» и останавливает только клиент. Неожиданный выход собственного сервиса переводит UI в failed; автоматический restart после crash пока не реализован.
 
@@ -64,7 +66,7 @@ CI собирает и проверяет подпись настоящего п
 
 Фоновая работа здесь означает живой native host после закрытия окна. Telegram, общий notification/job scheduler, inference, полная sleep/wake reconciliation, восстановление владения после падения desktop и полная R1 lifecycle-приёмка остаются отдельными задачами. Для developer launch можно задать LIFETRACKER_HOST_DLL / LIFETRACKER_DOTNET; tools/run_macos.sh выбирает построенный Debug host. Эти пути не встраиваются в пакет.
 
-LiveRuntimeTests проверяет собственный start → record → stop → restart → retry на настоящем Core из установленного пакета; unit/process tests — присоединение без остановки внешнего процесса, запрет повторного старта, тайм-аут и гонку stop во время probe. Это не UI-клики и не проверка macOS Login Items.
+LiveRuntimeTests проверяет собственный start → record → stop → restart → retry на настоящем Core из установленного пакета; integration/process tests — присоединение без остановки внешнего процесса, запрет повторного старта, тайм-аут и гонку stop во время probe. Это не UI-клики и не проверка macOS Login Items.
 
 ## Следующий срез в develop: wake connection revalidation
 

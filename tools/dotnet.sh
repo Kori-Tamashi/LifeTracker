@@ -11,6 +11,9 @@ case "$command" in
   restore|build|format)
     exec dotnet "$command" "$project_root/configs/dotnet/LifeTracker.slnx" "$@"
     ;;
+  restore-host)
+    exec dotnet restore "$project_root/src/bootstrap/host/LifeTracker.Host" "$@"
+    ;;
   publish-host)
     exec dotnet publish "$project_root/src/bootstrap/host/LifeTracker.Host" "$@"
     ;;
@@ -24,7 +27,7 @@ case "$command" in
     exec dotnet "$command" "$@"
     ;;
   *)
-    echo 'Usage: sh tools/dotnet.sh {restore|build|format|test|run|publish-host|--version|--info} [options]' >&2
+    echo 'Usage: sh tools/dotnet.sh {restore|build|format|test|run|restore-host|publish-host|--version|--info} [options]' >&2
     exit 2
     ;;
 esac

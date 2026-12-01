@@ -1,3 +1,5 @@
+> После beta.2 правило main изменено владельцем: [ADR-013](../architecture/decisions/ADR-013-product-publication.md). Обычные merge develop → main и backmerge main → develop больше не применяются к продуктовому дереву. Остальные правила работы инженерных веток действуют; доставка — через [CI/CD](ci-design.md).
+
 # Репозиторий и выпуск версий
 
 Статус: полный GitFlow используется; ранний B0 prerelease имеет отдельные gates в beta-plan.md. Код разрабатывает ИИ. Материалы проходят [проверку публикации](publication-policy.md) независимо от видимости GitHub-репозитория.

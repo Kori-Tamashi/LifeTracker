@@ -1,0 +1,109 @@
+name: CD
+
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: Successful CI run on develop
+        required: true
+        type: string
+      mode:
+        description: Product showcase or a significant release
+        default: showcase
+        required: true
+        type: choice
+        options: [showcase, release]
+  workflow_call:
+    inputs:
+      run_id:
+        required: true
+        type: string
+      mode:
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: product-promotion
+  cancel-in-progress: false
+
+jobs:
+  provenance:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      source: ${{ steps.source.outputs.sha }}
+    steps:
+      - id: source
+        name: Require successful CI on this repository develop branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ inputs.run_id }}
+          REPOSITORY: ${{ github.repository }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$RUN_ID" =~ ^[0-9]+$ ]]
+          gh api "repos/$REPOSITORY/actions/runs/$RUN_ID" > "$RUNNER_TEMP/run.json"
+          python3 - <<'PY'
+          import json, os, re
+          from pathlib import Path
+          run = json.loads((Path(os.environ['RUNNER_TEMP']) / 'run.json').read_text())
+          assert run['conclusion'] == 'success' and run['status'] == 'completed'
+          assert run['head_branch'] == 'develop' and run['event'] in {'push', 'workflow_dispatch'}
+          assert run['head_repository']['full_name'] == os.environ['REPOSITORY']
+          assert run['path'] == '.github/workflows/ci.yml' and run['name'] == 'CI'
+          assert re.fullmatch('[0-9a-f]{40}', run['head_sha'])
+          with open(os.environ['GITHUB_OUTPUT'], 'a') as output: output.write('sha=' + run['head_sha'] + '\n')
+          PY
+
+  promote:
+    needs: provenance
+    runs-on: macos-26
+    timeout-minutes: 12
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@1af3b93b6815bc44a9784bd300feb67ff0d1eeb3
+        with:
+          ref: ${{ needs.provenance.outputs.source }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.13'
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ inputs.run_id }}
+          name: release-candidate-${{ needs.provenance.outputs.source }}
+          path: ${{ runner.temp }}/candidate
+      - name: Verify and promote tested bytes, no compiler or dependency restore
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CI_RUN_ID: ${{ inputs.run_id }}
+          PROMOTION_MODE: ${{ inputs.mode }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+        run: python3 tools/delivery.py promote --candidate "$RUNNER_TEMP/candidate" --mode "$PROMOTION_MODE"
+
+  cleanup:
+    needs: [provenance, promote]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      pull-requests: read
+    steps:
+      - uses: actions/checkout@1af3b93b6815bc44a9784bd300feb67ff0d1eeb3
+        with:
+          ref: ${{ needs.provenance.outputs.source }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Remove only completed branches with exact head leases
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python3 tools/prune_merged_branches.py

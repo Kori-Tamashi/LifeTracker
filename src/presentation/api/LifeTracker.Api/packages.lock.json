@@ -8,6 +8,7 @@
       "lifetracker.state.contracts": {
         "type": "Project"
       }
-    }
+    },
+    "net10.0/osx-arm64": {}
   }
 }

@@ -1,0 +1,15 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  product:
+    uses: Kori-Tamashi/LifeTracker/.github/workflows/ci.yml@__ENGINEERING_SHA__
+    with:
+      source_revision: __ENGINEERING_SHA__
+      product_ref: ${{ github.sha }}

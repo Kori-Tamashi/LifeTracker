@@ -36,3 +36,10 @@
 - F3 backend: сохранены все 251 прежних сценария; новые наборы дают 121 unit + 160 integration + 6 architecture = 287 tests. Введены passive port doubles, общий object mother и builder. Coverlet MTP запускается по готовым DLL; runner проверяет отсутствие skips/failed и восстановление бинарников. Все backend-модули проходят 90% unit / 75% integration; [точные замеры и команды](../quality/coverage-policy.md). Mutation, Swift и E2E остаются открытыми, новый CI ещё не подключён.
 
 - F3 critical mutations: восемь reviewed выражений проверены в чистой временной копии, baseline проходит; 8/8 компилируются и убиваются unit-тестами. Компиляционные/инфраструктурные ошибки не засчитываются как killed. Рабочее дерево продукта не менялось. Это закрывает выбранные критические мутации backend, но не Swift/mutation coverage всего проекта.
+
+
+- F2/F3 Swift: пять локальных package по слоям, шесть модулей; UI без ссылки на Infrastructure, BackupSession-порт реализуется composition root. DeliveryCoordinator принимает семантические ошибки, не HTTP-коды; HTTP-классификация только в адаптере, observable projection и русские сообщения — в Presentation. Сохранены все 57 прежних сценариев, 25 unit + 45 integration проходят; измерены независимые 100% Domain / 99,35% Application / 94,81% Infrastructure. Строгий runner запрещает skips/старые coverage; negative fixtures проверяют граф. CI/CD, публикация main и оформление поставки ещё впереди.
+
+
+- F4/F5 подготовлены: два workflow CI/CD с явными jobs, передачей готовых outputs и provenance, отдельные API E2E owner journeys, semantic publication allowlist и минимальные main entrypoints по immutable engineering SHA. Ruff/Prettier/actionlint подключены. Remote CI и фактическая публикация main ещё не подтверждены.
+- F6 в квалификации: product README/инструкции/векторный логотип и стиль 🌿; self-contained Core 10.0.11 для osx-arm64, RID locks без изменения прежних net10.0 зависимостей, runtime notices. Реальные скриншоты, финальная проверка пакета/архива и итоговый аудит ещё открыты. Новый релиз в этом цикле не создаётся.
