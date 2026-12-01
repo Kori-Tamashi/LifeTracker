@@ -72,7 +72,9 @@ class ProductPublicationTests(unittest.TestCase):
 
     def test_ordinary_publication_keeps_workflow_bytes_pinned(self):
         source = dict(self.source)
-        source["configs/delivery/bootstrap.json"] = json.dumps({"workflow_revision": "c" * 40}).encode()
+        source["configs/delivery/bootstrap.json"] = json.dumps(
+            {"format": 1, "workflow_revision": "c" * 40}
+        ).encode()
         first = PRODUCT.product(source, "a" * 40, "b" * 40)
         second = PRODUCT.product(source, "d" * 40, "e" * 40)
         for name in ["ci", "cd"]:
@@ -82,8 +84,66 @@ class ProductPublicationTests(unittest.TestCase):
         self.assertNotEqual(first["configs/product.json"], second["configs/product.json"])
         self.assertIn(b"needs.source.outputs.revision", first[".github/workflows/ci.yml"])
 
+    def test_pipeline_changes_require_explicit_bootstrap_upgrade(self):
+        source = dict(self.source)
+        source["configs/delivery/bootstrap.json"] = json.dumps(
+            {"format": 1, "workflow_revision": "c" * 40}
+        ).encode()
+
+        def pinned(*args, **kwargs):
+            if args[0] == "cat-file":
+                return "commit"
+            return self.source[args[1].split(":", 1)[1]]
+
+        with patch.object(PRODUCT, "git", side_effect=pinned):
+            PRODUCT.verify_bootstrap(source)
+            source[".github/workflows/ci.yml"] += b"\n# changed\n"
+            with self.assertRaisesRegex(ValueError, "upgrading"):
+                PRODUCT.verify_bootstrap(source)
+
 
 class DeliveryProvenanceTests(unittest.TestCase):
+    def test_main_advance_never_overwrites_concurrent_publication(self):
+        responses = [
+            {"object": {"sha": "old"}},
+            {"tree": {"sha": "old-tree"}},
+            {"tree": [], "truncated": False},
+            {"sha": "new-tree"},
+            {"sha": "candidate"},
+            {"object": {"sha": "concurrent"}},
+        ]
+        with (
+            patch.object(DELIVERY, "gh", side_effect=responses) as remote,
+            patch.object(DELIVERY, "git", return_value=""),
+            self.assertRaisesRegex(ValueError, "main changed"),
+        ):
+            DELIVERY.publish_tree({"README.md": b"product"}, "a" * 40)
+        self.assertFalse(any("PATCH" in call.args for call in remote.call_args_list))
+
+    def test_standard_publication_updates_only_verified_nonforce_head(self):
+        responses = [
+            {"object": {"sha": "old"}},
+            {"tree": {"sha": "old-tree"}},
+            {"tree": [], "truncated": False},
+            {"sha": "new-tree"},
+            {"sha": "candidate"},
+            {"object": {"sha": "old"}},
+            {},
+        ]
+        with (
+            patch.object(DELIVERY, "gh", side_effect=responses) as remote,
+            patch.object(DELIVERY, "git", return_value=""),
+        ):
+            self.assertEqual("candidate", DELIVERY.publish_tree({"README.md": b"product"}, "a" * 40))
+        self.assertEqual(
+            (
+                f"repos/{DELIVERY.REPOSITORY}/git/refs/heads/main",
+                "PATCH",
+                {"sha": "candidate", "force": False},
+            ),
+            remote.call_args_list[-1].args,
+        )
+
     def test_standard_cd_refuses_workflow_creation_or_updates(self):
         import hashlib
 

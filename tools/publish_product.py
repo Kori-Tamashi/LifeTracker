@@ -86,6 +86,8 @@ def product(files, revision, tree):
     output[".gitignore"] = b"var/\n**/bin/\n**/obj/\n**/.build/\n.DS_Store\n"
     # A pipeline upgrade is explicit; ordinary product publications keep entrypoints stable.
     bootstrap = json.loads(files.get("configs/delivery/bootstrap.json", b"{}"))
+    if bootstrap and bootstrap.get("format") != 1:
+        raise ValueError("Unsupported workflow bootstrap format")
     workflow_revision = bootstrap.get("workflow_revision", revision)
     if not re.fullmatch("[0-9a-f]{40}", workflow_revision):
         raise ValueError("Immutable workflow revision is required")
@@ -160,7 +162,28 @@ def validate(files):
 def generate(ref=None):
     revision = git("rev-parse", ref or "HEAD").strip()
     tree = git("rev-parse", f"{revision}^{{tree}}").strip()
-    return product(snapshot(ref), revision, tree)
+    files = snapshot(ref)
+    verify_bootstrap(files)
+    return product(files, revision, tree)
+
+
+def verify_bootstrap(files):
+    if "configs/delivery/bootstrap.json" not in files:
+        return  # Seed commit, never operational promotion.
+    bootstrap = json.loads(files["configs/delivery/bootstrap.json"])
+    revision = bootstrap.get("workflow_revision", "")
+    if bootstrap.get("format") != 1 or not re.fullmatch("[0-9a-f]{40}", revision):
+        raise ValueError("Invalid immutable workflow bootstrap")
+    if git("cat-file", "-t", revision).strip() != "commit":
+        raise ValueError("Workflow bootstrap must name a commit")
+    for name in (
+        ".github/workflows/ci.yml",
+        ".github/workflows/cd.yml",
+        "configs/delivery/main-ci.yml",
+        "configs/delivery/main-cd.yml",
+    ):
+        if files[name] != git("show", f"{revision}:{name}", binary=True):
+            raise ValueError("Pipeline changed without upgrading workflow_revision: " + name)
 
 
 def main():
