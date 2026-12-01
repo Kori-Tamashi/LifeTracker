@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <IsTestProject>true</IsTestProject>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="coverlet.MTP" PrivateAssets="all" />
+    <ProjectReference Include="../../../../src/application/journal/LifeTracker.Journal.Application/LifeTracker.Journal.Application.csproj" />
+    <ProjectReference Include="../../../support/backend/LifeTracker.Testing/LifeTracker.Testing.csproj" />
+  </ItemGroup>
+</Project>

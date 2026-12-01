@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <ProjectReference Include="../../../application/state/LifeTracker.State.Contracts/LifeTracker.State.Contracts.csproj" />
+    <ProjectReference Include="../../../application/journal/LifeTracker.Journal.Contracts/LifeTracker.Journal.Contracts.csproj" />
+    <EmbeddedResource Include="../../../../configs/api/routes.json" LogicalName="LifeTracker.Api.Routes.json" />
+  </ItemGroup>
+</Project>

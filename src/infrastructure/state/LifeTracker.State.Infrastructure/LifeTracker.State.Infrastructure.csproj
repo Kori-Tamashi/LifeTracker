@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="../../../application/state/LifeTracker.State.Application/LifeTracker.State.Application.csproj" />
+    <ProjectReference Include="../../shared/LifeTracker.Infrastructure.Shared/LifeTracker.Infrastructure.Shared.csproj" />
+  </ItemGroup>
+</Project>

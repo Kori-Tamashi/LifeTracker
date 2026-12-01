@@ -1,0 +1,36 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  source:
+    runs-on: ubuntu-24.04
+    outputs:
+      revision: ${{ steps.metadata.outputs.revision }}
+    steps:
+      - uses: actions/checkout@1af3b93b6815bc44a9784bd300feb67ff0d1eeb3
+        with:
+          persist-credentials: false
+      - id: metadata
+        name: Read immutable engineering source from product metadata
+        run: |
+          python3 - <<'PY'
+          import json, os, re
+          with open('configs/product.json') as source:
+              revision = json.load(source)['source_revision']
+          if not isinstance(revision, str) or not re.fullmatch('[0-9a-f]{40}', revision):
+              raise SystemExit('Invalid engineering source revision')
+          with open(os.environ['GITHUB_OUTPUT'], 'a') as output:
+              output.write('revision=' + revision + '\n')
+          PY
+  product:
+    needs: source
+    uses: Kori-Tamashi/LifeTracker/.github/workflows/ci.yml@__ENGINEERING_SHA__
+    with:
+      source_revision: ${{ needs.source.outputs.revision }}
+      product_ref: ${{ github.sha }}

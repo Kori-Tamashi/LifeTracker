@@ -7,7 +7,7 @@ D-009.1.3a/b, develop. Реализованы запусковой сценар�
 В macOS: «Профиль → Резервные копии → Выбрать каталог и включить…». Выбрать существующий локальный каталог, например ignored `var/backups` проекта, отдельно от папки профиля. Настройка запоминается локально, отдельно для beta/development preferences. Отключение не удаляет существующие копии. Вне UI:
 
 ```sh
-LIFETRACKER_RUNTIME_ROOT="$PWD/var/beta-1" dotnet src/core/LifeTracker.Host/bin/Debug/net10.0/LifeTracker.Host.dll backup-daily "$PWD/var/backups"
+LIFETRACKER_RUNTIME_ROOT="$PWD/var/beta-1" dotnet src/bootstrap/host/LifeTracker.Host/bin/Debug/net10.0/LifeTracker.Host.dll backup-daily "$PWD/var/backups"
 ```
 
 При запуске существующего профиля desktop вызывает команду до запуска/подключения Core и до получения desktop journal lease. Пока идёт проверка, виден progress, запуск/повтор maintenance и обычный выход заблокированы. При отказе показано предупреждение, затем обычный запуск разрешён. Чужой Core или клиент не останавливается: offline lock откажет. Первое создание пустого профиля копию не создаёт; следующий запуск уже существующего профиля проверяет расписание.

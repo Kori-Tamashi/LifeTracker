@@ -8,9 +8,9 @@
 
 ```sh
 sh tools/dotnet.sh build --no-restore
-LIFETRACKER_RUNTIME_ROOT="$PWD/var/beta-1" dotnet src/core/LifeTracker.Host/bin/Debug/net10.0/LifeTracker.Host.dll backup "$PWD/var/backups/snapshot-001"
-dotnet src/core/LifeTracker.Host/bin/Debug/net10.0/LifeTracker.Host.dll verify-backup "$PWD/var/backups/snapshot-001"
-dotnet src/core/LifeTracker.Host/bin/Debug/net10.0/LifeTracker.Host.dll restore "$PWD/var/backups/snapshot-001" "$PWD/var/restored-001"
+LIFETRACKER_RUNTIME_ROOT="$PWD/var/beta-1" dotnet src/bootstrap/host/LifeTracker.Host/bin/Debug/net10.0/LifeTracker.Host.dll backup "$PWD/var/backups/snapshot-001"
+dotnet src/bootstrap/host/LifeTracker.Host/bin/Debug/net10.0/LifeTracker.Host.dll verify-backup "$PWD/var/backups/snapshot-001"
+dotnet src/bootstrap/host/LifeTracker.Host/bin/Debug/net10.0/LifeTracker.Host.dll restore "$PWD/var/backups/snapshot-001" "$PWD/var/restored-001"
 ```
 
 Все пути абсолютные. Каталог назначения обязан отсутствовать; исходный и целевой каталоги не могут содержать друг друга. Для проверки результата запустить приложение с новым восстановленным профилем. Исходный профиль не заменяется. Примеры не создают копию автоматически: команды выполняет оператор.
@@ -31,4 +31,4 @@ Verify сверяет полный inventory и hashes, затем провер�
 
 HTTP/infrastructure tests и `tools/smoke_profile_backup.py` используют только синтетику: живые блокировки, roundtrip, неизменность backup при verify/restore, повтор receipt без дубликата, отказ на повреждении, существующем назначении, неизвестном содержимом и несовместимой схеме. Process smoke включён в Linux CI и macOS CI с упакованным Core. Это не GUI-приёмка.
 
-Пользовательский путь macOS: [резервные копии](../../../src/macos/README.md#offline-резервные-копии-develop). Экран вызывает те же CLI-команды; не реализует альтернативное копирование файлов.
+Пользовательский путь macOS: [резервные копии](../../../src/presentation/macos/README.md#offline-резервные-копии-develop). Экран вызывает те же CLI-команды; не реализует альтернативное копирование файлов.
