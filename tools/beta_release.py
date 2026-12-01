@@ -13,6 +13,47 @@ import tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
 REPOSITORY = 'Kori-Tamashi/LifeTracker'
+ACCEPTANCE = 'configs/releases/beta-acceptance.json'
+MANUAL_CASES = {'state_restart', 'state_revision', 'menu_reopen', 'backup_restore',
+                'automatic_backup', 'draft_during_backup', 'journal_source_history'}
+
+
+def product_fingerprint():
+    """Bind UI qualification to source/configuration, excluding its own record and build outputs."""
+    files = []
+    excluded = {'bin', 'obj', '.build', '.swiftpm', 'node_modules', '__pycache__', '.git'}
+    for name in ['src', 'configs']:
+        for directory, children, names in os.walk(ROOT / name):
+            children[:] = sorted(p for p in children if p not in excluded)
+            for filename in sorted(names):
+                path = Path(directory) / filename
+                if filename == '.DS_Store' or path.relative_to(ROOT).as_posix() == ACCEPTANCE:
+                    continue
+                if not path.resolve().is_relative_to(ROOT.resolve()):
+                    raise ValueError('Qualification input escapes repository')
+                files.append(path)
+    files.extend(ROOT / 'tools' / name for name in ['package_macos.py', 'collect_notices.py', 'dotnet.sh'])
+    digest = hashlib.sha256()
+    for path in sorted(files):
+        digest.update(path.relative_to(ROOT).as_posix().encode() + b'\0')
+        digest.update(hashlib.sha256(path.read_bytes()).digest())
+    return digest.hexdigest()
+
+
+def manual_acceptance(required=False):
+    record = json.loads((ROOT / ACCEPTANCE).read_text())
+    if record.get('format') != 1 or record.get('version') != config()['version']:
+        raise ValueError('Manual acceptance version/format mismatch')
+    cases = record.get('cases')
+    if not isinstance(cases, dict) or set(cases) != MANUAL_CASES or any(v not in ['pending', 'pass', 'fail'] for v in cases.values()):
+        raise ValueError('Incomplete or invalid manual acceptance cases')
+    passed = all(v == 'pass' for v in cases.values())
+    if passed and (record.get('product_fingerprint') != product_fingerprint()
+                   or not record.get('qualified_at') or not record.get('tester') or not record.get('evidence')):
+        raise ValueError('Manual acceptance is stale or missing provenance')
+    if required and not passed:
+        raise ValueError('Publication requires completed beta UI acceptance')
+    return record
 
 
 def run(*args, **kwargs):
@@ -59,6 +100,7 @@ def test_evidence(logs):
         raise ValueError('Live integration must not be skipped')
     required = {
         'recordRetryHistoryCorrectionAgainstRealHost',
+        'diaryTextSaveReadAndReplayAgainstRealHost',
         'managedHostStopAndRestartPreserveState',
         'killedCorePreservesPendingReceiptOnRestart',
         'stoppingAttachedRuntimeLeavesExternalCoreRunning',
@@ -90,6 +132,8 @@ def assemble(app, logs, output):
     if output.exists() and any(output.iterdir()):
         raise ValueError('Release output directory must be empty')
     evidence = test_evidence(logs)
+    acceptance = manual_acceptance(required=os.environ.get('GITHUB_REF') == 'refs/heads/main'
+                                   or os.environ.get('GITHUB_BASE_REF') == 'main')
     output.mkdir(parents=True, exist_ok=True)
     stem = f"LifeTracker-{value['version']}-macos-arm64"
     archive = output / f'{stem}.zip'
@@ -100,10 +144,10 @@ def assemble(app, logs, output):
     shutil.copy2(app / 'Contents/Resources/ThirdParty/components.json', output / 'components.json')
     shutil.copy2(ROOT / value['notes'], output / 'TESTING.md')
     evidence.update({'format': 2, 'version': value['version'], 'source_revision': revision,
-                     'scope': 'B1 State/lifecycle/backup manual-test candidate; not full R1 acceptance',
+                     'scope': 'B1 State/lifecycle/backup and owner text diary; not full R1/R2 acceptance',
                      'delivery': 'main prerelease' if os.environ.get('GITHUB_REF') == 'refs/heads/main' else 'candidate artifact only',
                      'rpo_rto': 'not target-qualified', 'total_disk_budget': 'not qualified',
-                     'ui_acceptance': 'pending manual tester', 'login_items': 'not OS-qualified',
+                     'ui_acceptance': acceptance, 'login_items': 'not OS-qualified',
                      'runtime': manifest['requires_runtime'], 'architecture': value['architecture'],
                      'minimum_macos': value['minimum_macos'],
                      'swift_compiler': run('swift', '--version', capture_output=True, text=True).stdout.strip(),
@@ -128,6 +172,8 @@ def publish(output):
     if (evidence.get('format') != 2 or evidence.get('delivery') != 'main prerelease'
             or evidence.get('offline_backup', {}).get('passed') is not True):
         raise ValueError('Candidate assets cannot be published; exact-main backup evidence required')
+    if evidence.get('ui_acceptance') != manual_acceptance(required=True):
+        raise ValueError('Release UI evidence does not match qualified source')
     expected = {f"LifeTracker-{value['version']}-macos-arm64.zip", 'components.json', 'TESTING.md', 'evidence.json', 'SHA256SUMS.txt'}
     if {p.name for p in output.iterdir()} != expected or any(p.is_symlink() or not p.is_file() for p in output.iterdir()):
         raise ValueError('Unexpected release assets')

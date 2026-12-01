@@ -4,11 +4,11 @@
 
 **Стадия:** проектный baseline1.0 завершён; [вход в пакет проектирования](docs/DESIGN.md). Начата реализация; [текущее состояние и очередь](docs/delivery/current-status.md). Реализованы [локальный State API](src/core/LifeTracker.Host/README.md) и [macOS-клиент](src/macos/README.md): персонаж, ввод, история и исправления оценок, локальная упаковка `.app`, управление собственным сервисом и menu bar. Визуальная приёмка и M2 остаются открытыми. Qualification интеграций ещё не выполнена.
 
-## Первая тестовая версия
+## Тестовые версии
 
 Тестовая линия — `0.1.0-beta.1`: [установка и первые 10 минут](docs/releases/v0.1.0-beta.1.md), [границы B0](docs/delivery/beta-plan.md). Архив, контрольные суммы и evidence публикуются в [GitHub prerelease](https://github.com/Kori-Tamashi/LifeTracker/releases/tag/v0.1.0-beta.1) только после main release checks. Docker доступен как отдельное размещение в будущем; эта бета использует native Core.
 
-В develop подготовлен [кандидат beta.2](docs/releases/v0.1.0-beta.2.md) с wake/backup и отдельными настройками профиля. Это кандидат для ручной проверки; ссылка выше остаётся опубликованным beta.1 release.
+Следующая версия — [beta.2](docs/releases/v0.1.0-beta.2.md): текстовый дневник с историей, wake/backup и отдельные настройки профиля. [Результаты приёмки](docs/releases/beta.2-acceptance.md); готовые архивы появляются в [релизах](https://github.com/Kori-Tamashi/LifeTracker/releases) только после успешной main-публикации.
 
 ## Документация
 

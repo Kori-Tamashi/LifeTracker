@@ -366,7 +366,7 @@ private struct ConnectionView: View {
             Text(Bundle.main.infoDictionary?["LifeTrackerReleaseVersion"] as? String ?? "Development build").font(
                 .headline)
             Text(
-                "Ранняя бета: используйте отдельную папку для тестирования. Резервное копирование ещё не автоматизировано."
+                "Ранняя бета: используйте отдельную папку для тестирования. Автокопии можно включить в меню «Профиль → Резервные копии»."
             )
             .font(.callout).foregroundStyle(.secondary).multilineTextAlignment(.center)
             Text("Выберите папку данных. Приложение запустит локальный сервис или подключится к уже работающему.")
