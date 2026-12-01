@@ -1,0 +1,24 @@
+name: CD
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: Successful CI run on develop, release/* or hotfix/*
+        required: true
+        type: string
+      mode:
+        description: Product showcase or a significant release
+        required: true
+        default: showcase
+        type: choice
+        options: [showcase, release]
+permissions:
+  contents: write
+  actions: read
+  pull-requests: read
+jobs:
+  promote:
+    uses: Kori-Tamashi/LifeTracker/.github/workflows/cd.yml@4f0640d6e5a82b975e6f9480a363035290784d00
+    with:
+      run_id: ${{ inputs.run_id }}
+      mode: ${{ inputs.mode }}

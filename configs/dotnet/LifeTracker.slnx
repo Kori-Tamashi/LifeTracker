@@ -1,0 +1,28 @@
+<Solution>
+  <Folder Name="/domain/">
+    <Project Path="../../src/domain/journal/LifeTracker.Journal.Domain/LifeTracker.Journal.Domain.csproj" />
+    <Project Path="../../src/domain/operations/LifeTracker.Operations.Domain/LifeTracker.Operations.Domain.csproj" />
+    <Project Path="../../src/domain/shared/LifeTracker.Kernel/LifeTracker.Kernel.csproj" />
+    <Project Path="../../src/domain/state/LifeTracker.State.Domain/LifeTracker.State.Domain.csproj" />
+  </Folder>
+  <Folder Name="/application/">
+    <Project Path="../../src/application/journal/LifeTracker.Journal.Application/LifeTracker.Journal.Application.csproj" />
+    <Project Path="../../src/application/journal/LifeTracker.Journal.Contracts/LifeTracker.Journal.Contracts.csproj" />
+    <Project Path="../../src/application/operations/LifeTracker.Operations.Application/LifeTracker.Operations.Application.csproj" />
+    <Project Path="../../src/application/shared/LifeTracker.Application.Abstractions/LifeTracker.Application.Abstractions.csproj" />
+    <Project Path="../../src/application/state/LifeTracker.State.Application/LifeTracker.State.Application.csproj" />
+    <Project Path="../../src/application/state/LifeTracker.State.Contracts/LifeTracker.State.Contracts.csproj" />
+  </Folder>
+  <Folder Name="/infrastructure/">
+    <Project Path="../../src/infrastructure/journal/LifeTracker.Journal.Infrastructure/LifeTracker.Journal.Infrastructure.csproj" />
+    <Project Path="../../src/infrastructure/operations/LifeTracker.Operations.Infrastructure/LifeTracker.Operations.Infrastructure.csproj" />
+    <Project Path="../../src/infrastructure/shared/LifeTracker.Infrastructure.Shared/LifeTracker.Infrastructure.Shared.csproj" />
+    <Project Path="../../src/infrastructure/state/LifeTracker.State.Infrastructure/LifeTracker.State.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/presentation/">
+    <Project Path="../../src/presentation/api/LifeTracker.Api/LifeTracker.Api.csproj" />
+  </Folder>
+  <Folder Name="/bootstrap/">
+    <Project Path="../../src/bootstrap/host/LifeTracker.Host/LifeTracker.Host.csproj" />
+  </Folder>
+</Solution>
