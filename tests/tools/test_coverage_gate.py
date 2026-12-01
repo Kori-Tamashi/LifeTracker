@@ -3,6 +3,9 @@ import importlib.util
 import json
 from pathlib import Path
 import tempfile
+import subprocess
+import sys
+from unittest.mock import patch
 import unittest
 import xml.etree.ElementTree as ET
 
@@ -87,3 +90,16 @@ class CoverageGateTests(unittest.TestCase):
                         summary.replace('total: 4', 'total: 0'), summary.replace('succeeded: 4\n', '')]:
             with self.assertRaises(ValueError):
                 RUNNER.test_count(invalid)
+
+
+class CriticalMutationTests(unittest.TestCase):
+    def test_compilation_errors_and_runner_crashes_are_not_killed_mutants(self):
+        with patch.dict(sys.modules, {'test_backend': RUNNER}):
+            mutations = load('check_mutations')
+        passing = 'total: 4\nfailed: 0\nsucceeded: 4\nskipped: 0\n'
+        failing = 'total: 4\nfailed: 1\nsucceeded: 3\nskipped: 0\n'
+        self.assertEqual('survived', mutations.classify(subprocess.CompletedProcess([], 0, passing)))
+        self.assertEqual('killed', mutations.classify(subprocess.CompletedProcess([], 2, failing)))
+        self.assertEqual('invalid', mutations.classify(subprocess.CompletedProcess([], 1, 'compiler failed')))
+        self.assertEqual('invalid', mutations.classify(subprocess.CompletedProcess([], 1, passing)))
+        self.assertEqual('invalid', mutations.classify(subprocess.CompletedProcess([], 2, failing.replace('skipped: 0', 'skipped: 1'))))

@@ -34,3 +34,5 @@
 - Приёмка нового engineering source сброшена в pending: прежнее evidence beta.2 остаётся в неизменном опубликованном теге. Рефакторинг не может переиспользовать его как разрешение на новый релиз.
 
 - F3 backend: сохранены все 251 прежних сценария; новые наборы дают 121 unit + 160 integration + 6 architecture = 287 tests. Введены passive port doubles, общий object mother и builder. Coverlet MTP запускается по готовым DLL; runner проверяет отсутствие skips/failed и восстановление бинарников. Все backend-модули проходят 90% unit / 75% integration; [точные замеры и команды](../quality/coverage-policy.md). Mutation, Swift и E2E остаются открытыми, новый CI ещё не подключён.
+
+- F3 critical mutations: восемь reviewed выражений проверены в чистой временной копии, baseline проходит; 8/8 компилируются и убиваются unit-тестами. Компиляционные/инфраструктурные ошибки не засчитываются как killed. Рабочее дерево продукта не менялось. Это закрывает выбранные критические мутации backend, но не Swift/mutation coverage всего проекта.

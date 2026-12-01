@@ -1,0 +1,13 @@
+{
+  "format": 1,
+  "mutations": [
+    {"name": "balance-minimum-to-maximum", "source": "src/domain/state/LifeTracker.State.Domain/BalancePolicy.cs", "before": "normalized.Min()", "after": "normalized.Max()", "tests": "LifeTracker.State.Domain.Tests"},
+    {"name": "freshness-inclusive-end", "source": "src/domain/state/LifeTracker.State.Domain/BalancePolicy.cs", "before": "now - chosen.ObservedAt < Lifetime", "after": "now - chosen.ObservedAt <= Lifetime", "tests": "LifeTracker.State.Domain.Tests"},
+    {"name": "anxiety-not-inverted", "source": "src/domain/state/LifeTracker.State.Domain/BalancePolicy.cs", "before": "m.Assessment!.Score.Invert().Value", "after": "m.Assessment!.Score.Value", "tests": "LifeTracker.State.Domain.Tests"},
+    {"name": "good-threshold-shift", "source": "src/domain/state/LifeTracker.State.Domain/BalancePolicy.cs", "before": ">= 7.5m", "after": ">= 7m", "tests": "LifeTracker.State.Domain.Tests"},
+    {"name": "half-point-scale-lost", "source": "src/domain/state/LifeTracker.State.Domain/Score.cs", "before": "HalfUnits / 2m", "after": "HalfUnits / 1m", "tests": "LifeTracker.State.Domain.Tests"},
+    {"name": "extra-retry-attempt", "source": "src/domain/operations/LifeTracker.Operations.Domain/Jobs.cs", "before": "MaximumAttempts = 5", "after": "MaximumAttempts = 6", "tests": "LifeTracker.Operations.Unit.Tests"},
+    {"name": "intention-becomes-action", "source": "src/domain/journal/LifeTracker.Journal.Domain/OwnerActionPolicy.cs", "before": "_ => OwnerActionDisposition.NotAnOccurrence", "after": "_ => OwnerActionDisposition.MaySupportReportedAction", "tests": "LifeTracker.Journal.Unit.Tests"},
+    {"name": "history-expiry-inclusive", "source": "src/application/state/LifeTracker.State.Application/AssessmentHistoryQuery.cs", "before": "continuation.ExpiresUnixSeconds <= clock.UtcNow.ToUnixTimeSeconds()", "after": "continuation.ExpiresUnixSeconds < clock.UtcNow.ToUnixTimeSeconds()", "tests": "LifeTracker.State.Application.Tests"}
+  ]
+}
