@@ -5,7 +5,7 @@ on:
   push:
     branches: [main, develop]
     paths:
-      - configs/releases/beta.json
+      - configs/releases/**
       - configs/macos/Info.plist
       - tools/beta_release.py
       - .github/workflows/beta-release.yml

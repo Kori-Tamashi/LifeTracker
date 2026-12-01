@@ -16,6 +16,10 @@ SPEC.loader.exec_module(BETA)
 
 class BetaEvidenceTests(unittest.TestCase):
     def setUp(self):
+        self.acceptance = {'format': 1, 'version': BETA.config()['version'], 'cases': {k: 'pass' for k in BETA.MANUAL_CASES}}
+        guard = patch.object(BETA, 'manual_acceptance', return_value=self.acceptance)
+        guard.start()
+        self.addCleanup(guard.stop)
         self.temporary = tempfile.TemporaryDirectory()
         self.addCleanup(self.temporary.cleanup)
         self.root = Path(self.temporary.name)
@@ -25,10 +29,11 @@ class BetaEvidenceTests(unittest.TestCase):
         self.write('dotnet', 'Test run summary: Passed!\n  total: 121\n  failed: 0\n  succeeded: 121\n')
         self.write('swift', '\x1b[32m✔\x1b[0m Test sample() passed after 0.1 seconds.\n➜ Test live() skipped.\n✔ Suite Example passed after 1s.\n✔ Test run with 2 tests passed after 1s.\n')
         self.integration = ''.join('✔ Test ' + name + '() passed after 1s.\n' for name in [
-            'recordRetryHistoryCorrectionAgainstRealHost', 'managedHostStopAndRestartPreserveState',
+            'recordRetryHistoryCorrectionAgainstRealHost', 'diaryTextSaveReadAndReplayAgainstRealHost',
+            'managedHostStopAndRestartPreserveState',
             'killedCorePreservesPendingReceiptOnRestart', 'stoppingAttachedRuntimeLeavesExternalCoreRunning',
             'offlineMaintenanceRunnerRestoresProfileAndRefusesLiveWriter',
-            'coordinatedOfflinePausePreservesWorkspacePendingAndRestartsOnFailure']) + '✔ Test run with 6 tests passed after 1s.\n'
+            'coordinatedOfflinePausePreservesWorkspacePendingAndRestartsOnFailure']) + '✔ Test run with 7 tests passed after 1s.\n'
         self.write('integration', self.integration)
         self.write('backup', 'Offline backup smoke passed: writer/desktop locks, snapshot/verify/restore, receipt replay and corruption refusal.\n')
 
@@ -39,7 +44,7 @@ class BetaEvidenceTests(unittest.TestCase):
         result = BETA.test_evidence(self.logs)
         self.assertEqual(result['dotnet']['passed'], 121)
         self.assertEqual(result['swift'], {'passed': 1, 'skipped': 1})
-        self.assertEqual(result['live_integration'], {'passed': 6, 'skipped': 0})
+        self.assertEqual(result['live_integration'], {'passed': 7, 'skipped': 0})
 
     def test_skipped_live_or_failed_core_cannot_be_release_evidence(self):
         self.write('integration', '➜ Test live() skipped.\n✔ Test run with 1 test passed after 1s.\n')
@@ -56,6 +61,12 @@ class BetaEvidenceTests(unittest.TestCase):
             BETA.test_evidence(self.logs)
         self.write('backup', 'Offline backup smoke passed: writer/desktop locks, snapshot/verify/restore, receipt replay and corruption refusal.\n')
         self.write('integration', self.integration.replace('✔ Test coordinatedOfflinePausePreservesWorkspacePendingAndRestartsOnFailure() passed after 1s.\n', ''))
+        with self.assertRaises(ValueError):
+            BETA.test_evidence(self.logs)
+
+    def test_missing_diary_integration_cannot_qualify_beta_two(self):
+        self.write('integration', self.integration.replace(
+            '✔ Test diaryTextSaveReadAndReplayAgainstRealHost() passed after 1s.\n', ''))
         with self.assertRaises(ValueError):
             BETA.test_evidence(self.logs)
 
@@ -81,7 +92,7 @@ class BetaEvidenceTests(unittest.TestCase):
         for name, content in {f'LifeTracker-{version}-macos-arm64.zip': b'synthetic archive',
                               'components.json': b'{}', 'TESTING.md': b'synthetic instructions',
                               'evidence.json': json.dumps({'format': 2, 'delivery': 'main prerelease', 'offline_backup': {'passed': True},
-                                                         'version': version, 'source_revision': 'a' * 40}).encode()}.items():
+                                                         'version': version, 'source_revision': 'a' * 40, 'ui_acceptance': self.acceptance}).encode()}.items():
             (self.output / name).write_bytes(content)
         (self.output / 'SHA256SUMS.txt').write_text(''.join(
             hashlib.sha256(p.read_bytes()).hexdigest() + '  ' + p.name + '\n'
@@ -132,6 +143,42 @@ class BetaEvidenceTests(unittest.TestCase):
 
     def test_version_matches_the_application_and_has_notes(self):
         self.assertRegex(BETA.config()['version'], r'^\d+\.\d+\.\d+-beta\.[1-9]\d*$')
+
+
+
+class ManualAcceptanceTests(unittest.TestCase):
+    def test_pending_or_failed_cases_cannot_publish(self):
+        for state in ['pending', 'fail']:
+            value = {'format': 1, 'version': BETA.config()['version'],
+                     'cases': {key: state for key in BETA.MANUAL_CASES}}
+            with patch.object(Path, 'read_text', return_value=json.dumps(value)), \
+                    patch.object(BETA, 'config', return_value={'version': value['version']}):
+                with self.assertRaises(ValueError):
+                    BETA.manual_acceptance(required=True)
+
+    def test_pass_requires_current_fingerprint_and_provenance(self):
+        value = {'format': 1, 'version': '0.1.0-beta.2', 'cases': {key: 'pass' for key in BETA.MANUAL_CASES},
+                 'product_fingerprint': 'old', 'qualified_at': '2026-12-01', 'tester': 'synthetic', 'evidence': 'synthetic'}
+        with patch.object(Path, 'read_text', return_value=json.dumps(value)), \
+                patch.object(BETA, 'config', return_value={'version': value['version']}), \
+                patch.object(BETA, 'product_fingerprint', return_value='new'):
+            with self.assertRaises(ValueError):
+                BETA.manual_acceptance(required=True)
+
+    def test_release_record_itself_does_not_change_product_fingerprint(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            (root / 'src').mkdir(); (root / 'configs/releases').mkdir(parents=True); (root / 'tools').mkdir()
+            source = root / 'src/source.swift'; source.write_text('synthetic source')
+            record = root / BETA.ACCEPTANCE; record.write_text('pending')
+            for name in ['package_macos.py', 'collect_notices.py', 'dotnet.sh']:
+                (root / 'tools' / name).write_text('synthetic tool')
+            with patch.object(BETA, 'ROOT', root):
+                first = BETA.product_fingerprint()
+                record.write_text('pass')
+                self.assertEqual(first, BETA.product_fingerprint())
+                source.write_text('changed source')
+                self.assertNotEqual(first, BETA.product_fingerprint())
 
 
 if __name__ == '__main__':

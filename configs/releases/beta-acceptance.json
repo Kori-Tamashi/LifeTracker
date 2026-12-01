@@ -1,0 +1,17 @@
+{
+  "format": 1,
+  "version": "0.1.0-beta.2",
+  "product_fingerprint": "ee88bf978bac0db3d6f46354ac12598ac6e090cbf1d97ad3bffecd46bd366675",
+  "qualified_at": null,
+  "tester": "Codex native GUI, isolated synthetic profile",
+  "evidence": "docs/releases/beta.2-acceptance.md",
+  "cases": {
+    "state_restart": "pass",
+    "state_revision": "pass",
+    "menu_reopen": "pending",
+    "backup_restore": "pending",
+    "automatic_backup": "pending",
+    "draft_during_backup": "pending",
+    "journal_source_history": "pass"
+  }
+}
