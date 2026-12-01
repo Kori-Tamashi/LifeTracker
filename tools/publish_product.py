@@ -83,7 +83,7 @@ def product(files, revision, tree):
     sdk = json.loads(files["configs/dotnet/global.json"])
     sdk.pop("test", None)
     output["configs/dotnet/global.json"] = (json.dumps(sdk, indent=2) + "\n").encode()
-    output[".gitignore"] = b"var/\n**/bin/\n**/obj/\n**/.build/\n.DS_Store\n"
+    output[".gitignore"] = files[".gitignore"]
     # A pipeline upgrade is explicit; ordinary product publications keep entrypoints stable.
     bootstrap = json.loads(files.get("configs/delivery/bootstrap.json", b"{}"))
     if bootstrap and bootstrap.get("format") != 1:
