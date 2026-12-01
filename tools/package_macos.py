@@ -113,7 +113,7 @@ def replace_bundle(source, destination):
 
 def build(destination):
     run('sh', str(ROOT / 'tools/dotnet.sh'), 'restore', '--locked-mode', '--disable-parallel')
-    package = str(ROOT / 'src/macos')
+    package = str(ROOT / 'src/presentation/macos')
     run('swift', 'build', '--package-path', package, '--configuration', 'release', '--product', 'LifeTrackerDesktop')
     output = run('swift', 'build', '--package-path', package, '--configuration', 'release', '--show-bin-path',
                  capture_output=True, text=True).stdout.strip()

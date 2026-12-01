@@ -73,7 +73,7 @@ if __name__ == '__main__':
 
 class RepositoryLayoutTests(unittest.TestCase):
     def test_product_documentation_and_configuration_roots(self):
-        self.assertEqual([], checker.validate_layout([Path('src/core/Example.cs'),
+        self.assertEqual([], checker.validate_layout([Path('src/domain/Example.cs'),
             Path('docs/design.md'), Path('configs/swift-format.json'), Path('tests/core/Contract.cs'),
             Path('tools/check_project.py'), Path('.github/workflows/check.yml')]))
 

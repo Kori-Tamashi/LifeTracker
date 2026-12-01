@@ -1,7 +1,0 @@
-<Project Sdk="Microsoft.NET.Sdk">
-  <ItemGroup>
-    <ProjectReference Include="../LifeTracker.Journal.Contracts/LifeTracker.Journal.Contracts.csproj" />
-    <ProjectReference Include="../LifeTracker.Journal.Domain/LifeTracker.Journal.Domain.csproj" />
-    <ProjectReference Include="../../../LifeTracker.Application.Abstractions/LifeTracker.Application.Abstractions.csproj" />
-  </ItemGroup>
-</Project>

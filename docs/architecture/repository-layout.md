@@ -1,38 +1,24 @@
 # Структура репозитория
 
-Рабочая структура принята при реализации D-004.2. Каталоги создаются только с реальными файлами; отдельные верхнеуровневые `apps`, `services`, `adapters`, `contracts`, `migrations`, `infra` не нужны.
+Текущая миграция после beta.2 делает Clean Architecture видимой в дереве каталогов. [Полный план и критерии](../delivery/refactoring-plan.md). Названия слоёв дополняют проверки зависимостей, а не заменяют их.
 
 ```text
 LifeTracker/
-  docs/                         # ТЗ, baseline, ADR, диаграммы, схемы, исследования, процесс
   src/
-    core/
-      LifeTracker.slnx
-      LifeTracker.Kernel/
-      LifeTracker.Application.Abstractions/
-      LifeTracker.Infrastructure.Shared/ # SQLite store и общие миграции
-      LifeTracker.Host/             # local HTTP composition/transport
-      Modules/State/
-        LifeTracker.State.Domain/
-        LifeTracker.State.Contracts/
-        LifeTracker.State.Application/
-        LifeTracker.State.Infrastructure/
-      Modules/Operations/          # Domain/Application/Infrastructure
-    macos/
-      Package.swift
-      Sources/LifeTrackerClient/
-      Tests/LifeTrackerClientTests/
-  configs/
-    dotnet/                     # общие build/package properties
-    swift-format.json           # полный профиль форматирования Swift
-  tests/
-    core/                       # .NET unit, architecture, integration и shared contracts
-    tools/                      # проверки проектных материалов
-  tools/                        # скрипты сборки/форматирования/проверок и их package manifests
-  .github/workflows/            # обязательное место GitHub Actions
+    domain/{shared,state,journal,operations}/
+    application/{shared,state,journal,operations}/
+    infrastructure/{shared,state,journal,operations}/
+    presentation/macos/
+    bootstrap/host/
+  tests/{unit,integration,architecture}/backend/
+  tests/support/backend/
+  configs/dotnet/LifeTracker.slnx # solution и общие настройки .NET
+  docs/                          # требования, ADR, схемы, инструкции
+  tools/                         # инженерные команды
+  .github/workflows/             # миграция к двум CI/CD workflow впереди
 ```
 
-SwiftPM `Tests` остаётся внутри Swift package по его стандартному соглашению. Будущие iPhone/inference/host/канальные компоненты добавляются внутри `src` при реализации; общие миграции находятся в Infrastructure.Shared; модульные persistence adapters остаются в Infrastructure своего модуля. Transport contracts располагаются в Contracts или в проектной документации, а не в дополнительном корневом каталоге. Границы Clean Architecture определяются зависимостями сборок и тестами, а не названием верхнего каталога.
+Contracts располагаются в application соответствующего предметного модуля. Миграции и общий SqliteStore — в infrastructure/shared. Domain не зависит от Application или адаптеров; Application использует собственные порты; bootstrap собирает реализации. HTTP composition/transport и Swift-библиотека ещё требуют внутреннего разделения; текущий перенос не объявляет эту работу завершённой. SwiftPM Tests пока внутри macOS-пакета и будут выделены при разделении клиентских слоёв.
 
 В корне из файлов остаются README.md и .gitignore. SDK/test runner — configs/dotnet/global.json; build/package properties — configs/dotnet; профиль Roslyn — configs/.editorconfig. tools/dotnet.sh выбирает cwd для SDK и экспортирует DirectoryBuildPropsPath/DirectoryPackagesPropsPath, поэтому автоматические корневые файлы не нужны. Все команды сборки/тестов/форматирования в CI и документации используют этот wrapper. EditorConfig обнаруживается через относительные ссылки src/.editorconfig и tests/.editorconfig; единственный файл настроек находится в configs. Нативный IDE при ручной работе должен наследовать те же MSBuild paths; обычный dotnet из корня не является поддерживаемым входом сборки.
 

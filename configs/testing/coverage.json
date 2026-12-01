@@ -1,0 +1,17 @@
+{
+  "format": 1,
+  "unit": {
+    "line_percent": 90,
+    "layers": [
+      "domain",
+      "application"
+    ]
+  },
+  "integration": {
+    "line_percent": 75,
+    "layers": [
+      "infrastructure"
+    ]
+  },
+  "policy": "Separate per-module line coverage; missing reports or assemblies fail. No unit/integration merging."
+}

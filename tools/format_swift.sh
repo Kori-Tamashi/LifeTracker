@@ -8,4 +8,4 @@ case "$mode" in
 esac
 # Explicit paths exclude SwiftPM generated sources and build caches.
 xcrun swift-format $action --configuration configs/swift-format.json --recursive \
-  src/macos/Package.swift src/macos/Sources src/macos/Tests
+  src/presentation/macos/Package.swift src/presentation/macos/Sources src/presentation/macos/Tests

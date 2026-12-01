@@ -77,9 +77,14 @@ def validate(paths):
 def validate_layout(paths):
     roots = {'docs', 'src', 'configs', 'tests', 'tools', '.github'}
     entrypoints = {'README.md', '.gitignore'}
-    return [f'{rel}: unsupported top-level location; use docs/src/configs/tests/tools'
-            for rel in paths if rel.name == 'AGENTS.md' or (len(rel.parts) == 1 and rel.name not in entrypoints)
-            or (len(rel.parts) > 1 and rel.parts[0] not in roots)]
+    errors = [f'{rel}: unsupported top-level location; use docs/src/configs/tests/tools'
+              for rel in paths if rel.name == 'AGENTS.md' or (len(rel.parts) == 1 and rel.name not in entrypoints)
+              or (len(rel.parts) > 1 and rel.parts[0] not in roots)]
+    layers = {'domain', 'application', 'infrastructure', 'presentation', 'bootstrap'}
+    errors.extend(f'{rel}: source must be inside an explicit architecture layer'
+                  for rel in paths if rel.parts[0] == 'src' and len(rel.parts) > 1
+                  and rel.parts[1] not in layers and rel not in {Path('src/README.md'), Path('src/.editorconfig')})
+    return errors
 
 
 def main():

@@ -2,7 +2,7 @@
 
 Личное приложение для контроля расходов, наблюдения за состоянием и отслеживания привычек. Интерфейсы — macOS и Telegram с поэтапным вводом функций. Расширение на других пользователей возможно в будущем.
 
-**Стадия:** проектный baseline1.0 завершён; [вход в пакет проектирования](docs/DESIGN.md). Начата реализация; [текущее состояние и очередь](docs/delivery/current-status.md). Реализованы [локальный State API](src/core/LifeTracker.Host/README.md) и [macOS-клиент](src/macos/README.md): персонаж, ввод, история и исправления оценок, локальная упаковка `.app`, управление собственным сервисом и menu bar. Визуальная приёмка и M2 остаются открытыми. Qualification интеграций ещё не выполнена.
+**Стадия:** проектный baseline1.0 завершён; [вход в пакет проектирования](docs/DESIGN.md). Начата реализация; [текущее состояние и очередь](docs/delivery/current-status.md). Реализованы [локальный State API](src/bootstrap/host/LifeTracker.Host/README.md) и [macOS-клиент](src/presentation/macos/README.md): персонаж, ввод, история и исправления оценок, локальная упаковка `.app`, управление собственным сервисом и menu bar. Визуальная приёмка и M2 остаются открытыми. Qualification интеграций ещё не выполнена.
 
 ## Тестовые версии
 
@@ -29,4 +29,4 @@
 
 Правила размещения материалов: [политика публикации](docs/delivery/publication-policy.md). Личные данные и исходные интервью хранятся локально вне Git.
 
-Локальные проверки проектных материалов: `python3 tools/check_project.py` и `python3 -m unittest discover -s tests/tools -v`. Продуктовые тесты запускаются отдельно: [ядро](src/core/README.md), [Swift-клиент](src/macos/README.md).
+Локальные проверки проектных материалов: `python3 tools/check_project.py` и `python3 -m unittest discover -s tests/tools -v`. Продуктовые тесты запускаются отдельно: [ядро](src/README.md), [Swift-клиент](src/presentation/macos/README.md).

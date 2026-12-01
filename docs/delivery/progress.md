@@ -30,7 +30,7 @@ D-004: реальный SQLite adapter и транзакционные contract 
 
 ## D-004.2/004.3 и единая структура
 
-Код перенесён в src/core и src/macos, .NET-тесты — tests/core, общие настройки — configs; baseline entry — docs/DESIGN.md. Сборочные пути и CI обновлены. EditorConfig, полный dotnet format и строгий swift-format закрепляют языковые стандарты; checker проверяет допустимые корневые группы. Исключения auto-discovery описаны в repository-layout.
+Код перенесён в src/core и src/presentation/macos, .NET-тесты — tests/core, общие настройки — configs; baseline entry — docs/DESIGN.md. Сборочные пути и CI обновлены. EditorConfig, полный dotnet format и строгий swift-format закрепляют языковые стандарты; checker проверяет допустимые корневые группы. Исключения auto-discovery описаны в repository-layout.
 
 Реализован SqliteStateRepository: atomic batch/revision/receipt, profile scope, история, optimistic conflicts и открытие известной существующей схемы без upgrade. Контрактные тесты общие для fake и SQLite; отдельные real-file тесты покрывают rollback/retry/reopen/concurrency и snapshot integrity. Локально пройдены 69 .NET tests, 5 Swift tests и 28 tooling/schema tests, locked restore и обе проверки стиля. Удалённые прогоны фиксируются на head PR; приёмка приложения целиком не объявляется выполненной.
 
@@ -46,7 +46,7 @@ D-004: реальный SQLite adapter и транзакционные contract 
 
 ## D-005: локальный API и внутренняя веха M1
 
-Реализован запускаемый [Host](../../src/core/LifeTracker.Host/README.md): loopback, machine owner credential, пять State/capabilities operations, строгий HTTP DTO и typed errors. Остальные 46 нормативных операций возвращают capability unavailable. Cursor history использует commit watermark/HMAC/24h TTL; новые записи и коррекции не меняют начатую выдачу. Общая migration дополнена технической commit sequence, без скрытого upgrade старых баз.
+Реализован запускаемый [Host](../../src/bootstrap/host/LifeTracker.Host/README.md): loopback, machine owner credential, пять State/capabilities operations, строгий HTTP DTO и typed errors. Остальные 46 нормативных операций возвращают capability unavailable. Cursor history использует commit watermark/HMAC/24h TTL; новые записи и коррекции не меняют начатую выдачу. Общая migration дополнена технической commit sequence, без скрытого upgrade старых баз.
 
 Локально пройдены 121 .NET test и process smoke с настоящим остановленным/повторно запущенным CLI: record → restart → read/retry → correction. Шесть реально полученных ответов соответствуют пяти OpenAPI schemas. Полный проектный набор и удалённый CI проверяются перед merge. Это M1 backend/demo scope, не R1 release и не UI acceptance.
 
@@ -58,7 +58,7 @@ D-004: реальный SQLite adapter и транзакционные contract 
 
 ## D-006.1: главное окно состояния
 
-Добавлен SwiftUI executable LifeTrackerDesktop: нейтральный 2D-силуэт, серверный баланс, карточки показателей и подробности с источником/временем. Обновление ручное, при активации и раз в минуту. При истечении серверного valid_until баланс скрывается до обновления; ошибка не стирает последний snapshot и не выдаёт его за текущий. Креденциал читается локально из runtime-root; настройки запуска — src/macos/README.md и tools/run_macos.sh.
+Добавлен SwiftUI executable LifeTrackerDesktop: нейтральный 2D-силуэт, серверный баланс, карточки показателей и подробности с источником/временем. Обновление ручное, при активации и раз в минуту. При истечении серверного valid_until баланс скрывается до обновления; ошибка не стирает последний snapshot и не выдаёт его за текущий. Креденциал читается локально из runtime-root; настройки запуска — src/presentation/macos/README.md и tools/run_macos.sh.
 
 Локально Swift executable собран, 8 Swift tests пройдены; presentation tests покрывают expiry boundary, failure со старым snapshot и cancellation. Это реализация D-006.1 без объявления визуальной/UI E2E-приёмки. D-006.2 (ввод/история/исправления), D-006.3 (.app/установка) и R1 gates остаются открытыми. Remote CI проверяется на head PR.
 

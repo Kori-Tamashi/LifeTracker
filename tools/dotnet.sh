@@ -9,16 +9,16 @@ export DirectoryPackagesPropsPath="$project_root/configs/dotnet/Directory.Packag
 cd "$project_root/configs/dotnet"
 case "$command" in
   restore|build|format)
-    exec dotnet "$command" "$project_root/src/core/LifeTracker.slnx" "$@"
+    exec dotnet "$command" "$project_root/configs/dotnet/LifeTracker.slnx" "$@"
     ;;
   publish-host)
-    exec dotnet publish "$project_root/src/core/LifeTracker.Host" "$@"
+    exec dotnet publish "$project_root/src/bootstrap/host/LifeTracker.Host" "$@"
     ;;
   test)
-    exec dotnet test --solution "$project_root/src/core/LifeTracker.slnx" "$@"
+    exec dotnet test --solution "$project_root/configs/dotnet/LifeTracker.slnx" "$@"
     ;;
   run)
-    exec dotnet run --project "$project_root/src/core/LifeTracker.Host" "$@"
+    exec dotnet run --project "$project_root/src/bootstrap/host/LifeTracker.Host" "$@"
     ;;
   --version|--info)
     exec dotnet "$command" "$@"

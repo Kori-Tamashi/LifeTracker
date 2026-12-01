@@ -45,10 +45,10 @@ jobs:
       - name: Validate actual HTTP responses against OpenAPI
         run: python3 tools/validate_runtime_contract.py "${{ runner.temp }}/lifetracker-api-contract.json"
       - name: Process restart smoke
-        run: python3 tools/smoke_local_api.py src/core/LifeTracker.Host/bin/Debug/net10.0/LifeTracker.Host.dll
+        run: python3 tools/smoke_local_api.py src/bootstrap/host/LifeTracker.Host/bin/Debug/net10.0/LifeTracker.Host.dll
 
       - name: Offline profile backup and restore smoke
-        run: python3 tools/smoke_profile_backup.py src/core/LifeTracker.Host/bin/Debug/net10.0/LifeTracker.Host.dll
+        run: python3 tools/smoke_profile_backup.py src/bootstrap/host/LifeTracker.Host/bin/Debug/net10.0/LifeTracker.Host.dll
 
   macos-client:
     runs-on: macos-26

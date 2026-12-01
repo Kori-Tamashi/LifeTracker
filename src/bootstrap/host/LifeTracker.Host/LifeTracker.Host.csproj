@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <ItemGroup>
+    <ProjectReference Include="../../../infrastructure/journal/LifeTracker.Journal.Infrastructure/LifeTracker.Journal.Infrastructure.csproj" />
+    <ProjectReference Include="../../../infrastructure/state/LifeTracker.State.Infrastructure/LifeTracker.State.Infrastructure.csproj" />
+    <ProjectReference Include="../../../presentation/api/LifeTracker.Api/LifeTracker.Api.csproj" />
+  </ItemGroup>
+</Project>

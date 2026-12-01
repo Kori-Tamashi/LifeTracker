@@ -9,7 +9,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def collect(destination):
-    assets = json.loads((ROOT / 'src/core/LifeTracker.Host/obj/project.assets.json').read_text())
+    assets = json.loads((ROOT / 'src/bootstrap/host/LifeTracker.Host/obj/project.assets.json').read_text())
     cache = Path(next(iter(assets['packageFolders'])))
     components = []
     destination.mkdir(parents=True)

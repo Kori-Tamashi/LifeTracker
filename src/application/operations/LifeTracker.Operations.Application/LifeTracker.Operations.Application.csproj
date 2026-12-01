@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="../../../domain/operations/LifeTracker.Operations.Domain/LifeTracker.Operations.Domain.csproj" />
+    <ProjectReference Include="../../shared/LifeTracker.Application.Abstractions/LifeTracker.Application.Abstractions.csproj" />
+  </ItemGroup>
+</Project>
