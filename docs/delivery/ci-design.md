@@ -18,7 +18,7 @@
 
 Общая сборка и runtime-specific Release-поставка — разные конфигурации. Debug нужен для полного измерения строк без Release-оптимизаций; Swift test harnesses также Debug с coverage. Компиляция происходит только в build job (и отдельно в mutation job по определению эксперимента). Unit/integration/e2e/CD не вызывают build/restore. Production Release Core отдельно проходит E2E из установленного пакета.
 
-`tools/ci_artifacts.py` передаёт бинарники и SwiftPM outputs в tar: source SHA, ОС, архитектура и SHA-256 проверяются при распаковке. NuGet cache привязан к OS и lockfiles; cache экономит скачивание, не заменяет проверку зависимостей. Файлы внутри ZIP и подпись .app проверяются отдельно. Docker не добавлен: текущие интеграции используют настоящие SQLite/loopback-процессы, а macOS/Swift всё равно требуют native runner. Замеры runner durations и размеров артефактов следует использовать для дальнейшей оптимизации, а не обещать выигрыш без измерений.
+`tools/ci_artifacts.py` передаёт бинарники и SwiftPM outputs в tar: source SHA, ОС, архитектура, одинаковый workspace path (SwiftPM metadata) и SHA-256 проверяются при распаковке. NuGet cache привязан к OS и lockfiles; cache экономит скачивание, не заменяет проверку зависимостей. Файлы внутри ZIP и подпись .app проверяются отдельно. Docker не добавлен: текущие интеграции используют настоящие SQLite/loopback-процессы, а macOS/Swift всё равно требуют native runner. Замеры runner durations и размеров артефактов следует использовать для дальнейшей оптимизации, а не обещать выигрыш без измерений.
 
 ## CD
 
@@ -35,3 +35,6 @@
 [ADR-013](../architecture/decisions/ADR-013-product-publication.md) заменяет обычный merge develop → main детерминированной публикацией. Разработка/PR/стабилизация остаются в develop и codex/release/hotfix; исправления продукта начинаются с соответствующего engineering source, а не из обрезанного main. В main два маленьких Actions entrypoints вызывают проверяемые reusable CI/CD **по неизменному SHA** инженерного коммита. Поэтому тесты/инструменты не надо копировать в продуктовую витрину.
 
 Required check новой схемы — `ci-gate`; наличие проверки не доказывает настроенную GitHub branch protection. Серверные правила и текущая доступность прав проверяются отдельно; старый датированный [audit](ci-gate-audit.md) не переписывается задним числом. Платные runners/сервисы не подключаются.
+
+
+Первый запуск нового workflow выявил порядок установки PyYAML: структурные/API tests должны идти после установки обоих requirements файлов. Этот fail сохранён как evidence квалификации, проверка не отключена.

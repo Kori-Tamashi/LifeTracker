@@ -59,6 +59,7 @@ class BuildProvenanceTests(unittest.TestCase):
                     "source_revision": "a" * 40,
                     "platform": platform.system(),
                     "architecture": platform.machine(),
+                    "workspace_path": str(root),
                     "archive_sha256": hashlib.sha256(
                         (artifacts / "binaries.tar.gz").read_bytes()
                     ).hexdigest(),
@@ -76,3 +77,33 @@ class BuildProvenanceTests(unittest.TestCase):
                 ):
                     ARTIFACTS.unpack(artifacts)
             self.assertFalse((root / "escaped").exists())
+
+    def test_valid_archive_requires_same_workspace_for_swift_build_metadata(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            artifacts = root / "artifacts"
+            artifacts.mkdir()
+            name = "src/domain/Fixture/bin/Debug/net10.0/Fixture.dll"
+            with tarfile.open(artifacts / "binaries.tar.gz", "w:gz") as tar:
+                member = tarfile.TarInfo(name)
+                member.size = 1
+                tar.addfile(member, io.BytesIO(b"x"))
+            record = {
+                "format": 1,
+                "source_revision": "a" * 40,
+                "platform": platform.system(),
+                "architecture": platform.machine(),
+                "workspace_path": str(root),
+                "archive_sha256": hashlib.sha256((artifacts / "binaries.tar.gz").read_bytes()).hexdigest(),
+            }
+            (artifacts / "build.json").write_text(json.dumps(record))
+            with (
+                patch.object(ARTIFACTS, "ROOT", root),
+                patch.object(ARTIFACTS, "revision", return_value="a" * 40),
+            ):
+                ARTIFACTS.unpack(artifacts)
+                self.assertEqual(b"x", (root / name).read_bytes())
+                record["workspace_path"] = "/different-workspace"
+                (artifacts / "build.json").write_text(json.dumps(record))
+                with self.assertRaisesRegex(ValueError, "workspace"):
+                    ARTIFACTS.unpack(artifacts)

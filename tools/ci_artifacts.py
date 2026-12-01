@@ -41,6 +41,7 @@ def pack(destination, native):
         "source_revision": revision(),
         "platform": platform.system(),
         "architecture": platform.machine(),
+        "workspace_path": str(ROOT),
         "archive_sha256": hashlib.sha256(archive.read_bytes()).hexdigest(),
     }
     (destination / "build.json").write_text(json.dumps(manifest, indent=2) + "\n")
@@ -54,9 +55,10 @@ def unpack(directory):
         "source_revision": revision(),
         "platform": platform.system(),
         "architecture": platform.machine(),
+        "workspace_path": str(ROOT),
         "archive_sha256": hashlib.sha256(archive.read_bytes()).hexdigest(),
     }:
-        raise ValueError("Build artifact does not match checked-out source, platform, or digest")
+        raise ValueError("Build artifact does not match checked-out source, platform, workspace, or digest")
     with tarfile.open(archive, "r:gz") as tar:
         for member in tar.getmembers():
             parts = Path(member.name).parts

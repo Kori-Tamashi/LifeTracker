@@ -47,7 +47,7 @@ jobs:
           key: nuget-${{ runner.os }}-${{ hashFiles('**/packages.lock.json', 'configs/dotnet/global.json') }}
       - name: Python style and static checks
         run: |
-          python3 -m pip install -r tools/requirements-quality.txt
+          python3 -m pip install -r tools/requirements-quality.txt -r tools/requirements-design.txt
           python3 -m ruff format --config configs/ruff.toml --check tools tests
           python3 -m ruff check --config configs/ruff.toml tools tests
       - name: Lint workflow syntax and expressions
@@ -73,7 +73,6 @@ jobs:
           node-version: '24'
       - name: Validate contracts and business process diagrams
         run: |
-          python3 -m pip install -r tools/requirements-design.txt
           npm ci --prefix tools --ignore-scripts --no-audit --no-fund
           tools/node_modules/.bin/prettier --config configs/prettier.json --check 'tools/*.mjs'
           for file in tools/*.mjs; do node --check "$file"; done
