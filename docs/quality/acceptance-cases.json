@@ -638,7 +638,7 @@
       "requirements": [
         "NFR-001"
       ],
-      "given": "Clean synthetic профиль и monitored network",
+      "given": "Clean synthetic профиль, выбран локальный ИИ и monitored network",
       "when": "Пройти сценарии state/AI/bot",
       "then": "ИИ не отправляет данные внешней модели; Telegram/source исключения явны; secret refs не в prompts/logs.",
       "status": "planned",
@@ -776,6 +776,21 @@
       "given": "Required job failed/cancelled/skipped и release SHA",
       "when": "Выполнитьrequired-gate",
       "then": "Gate fail и релиз blocked; valid stage evidence включает clean build/install/restore.",
+      "status": "planned",
+      "levels": [
+        "unit",
+        "integration",
+        "acceptance"
+      ]
+    },
+    {
+      "id": "TC-AI-PROVIDER",
+      "requirements": [
+        "NFR-001"
+      ],
+      "given": "Synthetic профиль, local default и квалифицируемый remote adapter",
+      "when": "Выбрать провайдера; изменить выбор во время queued/in-flight запроса; отозвать разрешение; исчерпать доступ/кредиты",
+      "then": "Без явного remote выбора нет отправки; job закреплён за provider/model/policy revision; ожидающие отправки отменены при отзыве, начатые результаты сохраняют provenance; payload ограничен выбранным контекстом; ошибок/лимитов недостаточно для скрытой смены провайдера или платного режима; общие review/evidence правила неизменны.",
       "status": "planned",
       "levels": [
         "unit",

@@ -1,0 +1,49 @@
+@startuml
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+title Journal claim eligibility — implemented Domain (ADR-011)
+hide empty methods
+class ExtractionRevision {
+ acceptance: Pending / Accepted / Rejected
+ isStale: bool
+ inputMessageRevision: int
+}
+class ExtractionCandidate {
+ id: Guid
+ kind: Event / PersonMention / Hypothesis
+ subject: Owner / OtherPerson
+ polarity: Affirmed / Negated / Uncertain
+ modality: ClaimModality
+}
+class EvidenceSpan {
+ profileId: Guid
+ conversationId: Guid
+ messageId: Guid
+ messageRevision: int
+ start / length: UTF-16 units
+ quote: actual source substring
+}
+enum ClaimModality {
+ Unspecified
+ ReportedOccurrence
+ Intention
+ Hypothetical
+ Question
+ Fiction
+}
+class OwnerActionPolicy <<pure policy>> {
+ Evaluate(currentExtraction, candidateId): disposition
+}
+ExtractionRevision "1" *-- "1..*" ExtractionCandidate
+ExtractionCandidate "1" *-- "1" EvidenceSpan
+ExtractionCandidate --> ClaimModality
+OwnerActionPolicy ..> ExtractionRevision
+note bottom of OwnerActionPolicy
+MaySupportReportedAction only if:
+accepted, non-stale, Event, Owner,
+Affirmed, ReportedOccurrence.
+Not proof of truth or a reward command.
+Caller must load current stored revision.
+end note
+@enduml

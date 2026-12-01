@@ -1,6 +1,8 @@
 # Управленческий план разработки
 
-Версия 1.0, 20 ноября 2026 года. Основание — [ТЗ](../requirements/specification.md), [backlog D-001–024](baseline/implementation-plan.md), [qualification register](../integrations/qualification.md) и [release acceptance](../quality/release-acceptance.md). План организует исполнение baseline1.0 и не меняет его scope. Новые даты, оценки и решения о scope версионируются отдельно от исходного baseline.
+Версия 1.2, 24 ноября 2026 года. Приоритет владельца: бизнес-логика дневника перед дальнейшими эксплуатационными улучшениями. Изменение PM-02: актуализация очереди и правил учёта; scope baseline1.0 сохранён. Основание — [ТЗ](../requirements/specification.md), [backlog D-001–024](baseline/implementation-plan.md), [qualification register](../integrations/qualification.md) и [release acceptance](../quality/release-acceptance.md). План организует исполнение baseline1.0 и не меняет его scope. Новые даты, оценки и решения о scope версионируются отдельно от исходного baseline.
+
+Оперативные статусы, evidence и текущая очередь: [текущее исполнение](current-status.md). Состояния в подробной WBS ниже — описания реализованных срезов; при расхождении текущая очередь определяется оперативным реестром.
 
 ## 1. Управленческая оценка
 
@@ -8,7 +10,7 @@
 
 Проектирование завершено как baseline; техническая осуществимость отдельных возможностей ещё не доказана. Количество диаграмм, коммитов или тестов не является процентом готовности продукта. Проверенный domain State не означает готовность пользовательского сценария или сохранность данных при сбое.
 
-Контрольная точка на начало плана: PR #1 и #2 слиты в develop; реализованы .NET State Domain/Application и Swift library; 34 .NET, 5 Swift и 25 tooling/schema tests пройдены. В PR #2 успешны оба workflow: [Product checks](https://github.com/Kori-Tamashi/LifeTracker/actions/runs/44623911931), [Project checks](https://github.com/Kori-Tamashi/LifeTracker/actions/runs/44623912015). UI, production storage, local host, restore и установочный пакет отсутствуют. D-002/D-003 закрыты только в пределах среза PR #2; полная матрица приёмки не объявляется выполненной.
+Историческая контрольная точка версии 1.0 (не текущее состояние): PR #1 и #2 слиты в develop; реализованы .NET State Domain/Application и Swift library; 34 .NET, 5 Swift и 25 tooling/schema tests пройдены. В PR #2 успешны оба workflow: [Product checks](https://github.com/Kori-Tamashi/LifeTracker/actions/runs/44623911931), [Project checks](https://github.com/Kori-Tamashi/LifeTracker/actions/runs/44623912015). UI, production storage, local host, restore и установочный пакет отсутствуют. D-002/D-003 закрыты только в пределах среза PR #2; полная матрица приёмки не объявляется выполненной.
 
 ## 2. Результаты и границы этапов
 
@@ -61,17 +63,17 @@ S/M/L — относительная инженерная сложность и 
 | D-006.2 | Быстрый частичный ввод и история/исправление; ошибки/повтор; первый synthetic UI test | D-006.1 | M | implemented; real host integration passed; UI E2E pending |
 | D-006.3 | Локальный `.app`, повторяемая установка/обновление, M2 smoke; анимация не заменяет обязательный путь | D-006.2 | M | packaging implemented; visual/M2 acceptance pending Computer Use access |
 | D-007.1 | Menu/autostart, закрытие окна, полная остановка, single instance/native service | M2 + D-004.4 | L | owned native lifecycle implemented; GUI/login approval and crash recovery qualification pending |
-| D-007.2 | Sleep/wake, restart, отложенная очередь, no reminder storm, offline state | D-007.1 | M | planned |
+| D-007.2 | Sleep/wake, restart, отложенная очередь, no reminder storm, offline state | D-007.1 | M | connection revalidation implemented in develop; real sleep/UI, jobs/quota/orphan recovery pending |
 | D-008.1 | Telegram pairing/owner, state read/write, offline/retry/dedup | D-005.3 + D-007.1 | M | planned |
 | D-008.2 | Общий notification scheduler: quota/quiet/dedup, macOS+Telegram delivery | D-007.2 + D-008.1 | M | planned |
-| D-009.1 | Consistent local snapshot, retention/disk, restore в чистый профиль; migration-failure recovery | D-004.4 + D-007.1 | L | planned |
+| D-009.1 | Consistent local snapshot, retention/disk, restore в чистый профиль; migration-failure recovery | D-004.4 + D-007.1 | L | partial: offline CLI; retention/disk/recovery open |
 | D-009.2 | Readable export/delete и backup handling; операторская инструкция с синтетикой | D-009.1 | M | planned |
 | D-010 | Activity adapter + provenance/stale/unavailable; соответствующие contract/UI tests | Q-APPLE-ACTIVITY pass + D-005.3 | L | gated |
 | R1-AC | Полная R1 acceptance, package/license/manifest, update/restore, target Mac checks, release notes | Все обязательные пакеты R1 | L | gated |
 
 `ready` означает наличие проектных входов, а не завершённую подготовку конкретного PR. Definition of Ready проверяется перед взятием задачи. Технически возможное начало D-005.1 до D-004.4 не создаёт дополнительный ресурс: при WIP=1 это выбор порядка, а не обещание параллельной работы.
 
-Ближайшие исполнения: PM-01 → D-001.1/001.2 → D-004.1/004.2/004.3 → D-005.1/005.2/005.3. Затем довести M2 и эксплуатационные пакеты, не забыв D-004.4 до задач фона. Итоги Apple spike не должны блокировать независимую работу над M1; релизный gate при этом остаётся закрытым.
+Текущий порядок по указанию владельца 24 ноября: D-012.1 Journal Domain/Application review → D-012 real-store conversations/messages/revisions → Q-AI-TEXT qualification до actual extractor/RAG → пользовательский дневник. Эксплуатационные AC-B0/backup/lifecycle и Telegram остаются открытыми задачами R1; они не блокируют независимую бизнес-логику, но требования релизов сохраняются. Размеры/допуск текущего результата — в [оперативном реестре](current-status.md).
 
 ## 5. Зависимости и ограничивающие цепочки
 
@@ -128,7 +130,7 @@ Feature → PR → develop; release-ветка только после гото�
 
 Календарный baseline пока не назначен: нет установленной частоты активной разработки и достаточной истории однотипных законченных пакетов. Срок «за N недель» сейчас будет предположением. S/M/L используется только для декомпозиции/очереди. Не переводить его в часы произвольным коэффициентом и не применять COCOMO к сгенерированным строкам кода как к факту производительности.
 
-После первых пяти сопоставимых пакетов M1 фиксируются фактические active elapsed и blocked elapsed, cycle time, доля повторной работы; отсутствие замера записывается как unknown. Старые PR не получают выдуманные трудозатраты задним числом. Разработку мелких задач и многодневные внешние ожидания анализировать раздельно.
+Со следующего инженерного пакета фиксируются active elapsed и blocked elapsed, cycle time и rework по [правилам учёта](execution-measurement.md). После пяти сопоставимых измеренных пакетов пересматривается прогноз; отсутствие замера записывается как unknown. Старые PR не получают выдуманные трудозатраты задним числом. Разработку мелких задач и многодневные внешние ожидания анализировать раздельно.
 
 Для ближайшей вехи составляются оптимистичная/наиболее вероятная/пессимистичная оценки O/M/P по фактическим аналогам. PERT `(O + 4M + P) / 6` можно использовать как расчётную оценку при явно выбранных допущениях; это не P80/P90 и не доказательство срока. Сумма стандартных отклонений независимых работ не оправдана при общих рисках доступа/модели/устройства.
 
@@ -157,7 +159,7 @@ COCOMO/FP возможны как отдельный учебный или ср�
 
 В конце каждого активного рабочего сеанса: выполненный результат, PR/check SHA, следующий пакет, новые факты и blocked reason. После каждого закрытого пакета — фактическая длительность, причины доработки и обновление остатка. Каждые пять принятых пакетов или перед сменой M-вехи — пересмотр прогноза, рисков и ресурсов. Это правило рабочего процесса, не созданная автоматизация или фоновый таймер.
 
-Показатели: принятые результаты/вехи, cycle/blocked time, rework, возраст WIP, escaped defects, состояние qualification gates, footprint и успешность restore. Не использовать число строк, коммитов или unit tests как KPI ценности. Coverage — quality gate из baseline, а не индикатор процента продукта. Earned value в деньгах пока не рассчитывается: нет денежного BAC/AC и временного baseline; при нулевых дополнительных платежах CPI неинформативен. Допустим простой burn-up принятых результатов, с явным изменением общего scope.
+Показатели: принятые результаты/вехи, cycle/blocked time, rework, возраст WIP, escaped defects, состояние qualification gates, footprint и успешность restore. Не использовать число строк, коммитов или unit tests как KPI ценности. Coverage — quality gate из baseline, а не индикатор процента продукта. Earned value в деньгах пока не рассчитывается: нет денежного BAC/AC и временного baseline; при нулевых дополнительных платежах CPI неинформативен. Допустим простой burn-up принятых результатов, с явным изменением общего scope. Пилот EVM в активных часах запускается только после отдельного временного/ресурсного baseline; сейчас not baselined, индексы не рассчитаны. См. [методику](execution-measurement.md).
 
 Любое новое требование проходит запись: причина → затронутые FR/AC/ADR → зависимости/ресурсы/риск → решение → новая версия плана. ИИ решает локальные реализации в рамках baseline; изменение приватности, платности, релизного объёма или подмена интеграции требует решения владельца. При росте прогноза ближайшей вехи более чем на 25% от первого калиброванного диапазона, повторном провале gate или обнаружении потери данных — внеочередной пересмотр. До появления диапазона процент не применяется.
 

@@ -386,13 +386,68 @@ paths:
               schema:
                 $ref: '#/components/schemas/Error'
   /messages:
+    get:
+      operationId: ListJournalMessages
+      tags: [messages]
+      description: Owner source messages, newest first at millisecond precision then ID; snapshot cursor excludes later writes/corrections. Does not run inference.
+      parameters:
+      - name: limit
+        in: query
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 50
+      - name: cursor
+        in: query
+        schema:
+          type: string
+          maxLength: 512
+      responses:
+        '200':
+          description: Source message page
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/JournalTextPage'
+        '400':
+          description: Invalid query or cursor
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Owner authentication required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Valid credential lacks scope
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '503':
+          description: Storage unavailable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
     post:
       operationId: AcceptMessage
       tags:
       - messages
       description: Exactly one of text or media_id; assignment of role/profile by
-        trusted adapter only. Audio max30min/50MiB; text max20000 chars.
+        trusted adapter only. Current text-only intake returns 200 after atomic storage,
+        without inference or a queued job. Audio max30min/50MiB; text max20000 Unicode scalar values.
       responses:
+        '200':
+          description: Text stored synchronously; completed receipt, resource_id is the message ID. No inference was scheduled.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Receipt'
         '202':
           description: Durable acceptance
           content:
@@ -461,6 +516,192 @@ paths:
           application/json:
             schema:
               $ref: '#/components/schemas/MessageCreate'
+  /messages/{id}:
+    get:
+      operationId: GetJournalMessage
+      tags:
+      - messages
+      description: Current owner-scoped source message, not an extracted fact or AI reply.
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Persisted source message
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/JournalTextRecord'
+        '400':
+          description: Invalid ID
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Owner authentication required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Valid credential lacks scope
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Message not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '503':
+          description: Storage unavailable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    patch:
+      operationId: CorrectJournalMessage
+      tags: [messages]
+      description: Append an owner-text revision and mark dependent extractions stale atomically. Replay returns the first receipt; does not run inference.
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema: {type: string, format: uuid}
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema: {type: string, minLength: 8, maxLength: 128}
+      - name: X-Command-ID
+        in: header
+        required: false
+        schema: {type: string, format: uuid}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [expected_revision, text]
+              properties:
+                expected_revision: {type: integer, minimum: 1}
+                text: {type: string, minLength: 1, maxLength: 20000}
+      responses:
+        '200':
+          description: Durable completed correction
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Receipt'
+        '400':
+          description: Invalid JSON or identity
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Owner authentication required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Valid credential lacks scope
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Owner message not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Revision or idempotency conflict
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '413':
+          description: Input too large
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: Semantic validation failed or unchanged text
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '503':
+          description: Processing unavailable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /messages/{id}/history:
+    get:
+      operationId: GetJournalTextHistory
+      tags: [messages]
+      description: Immutable owner-text versions newest first by revision. Exclusive before_revision boundary continues older versions without including later corrections; this numeric boundary is not an authorization token.
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema: {type: string, format: uuid}
+      - name: limit
+        in: query
+        schema: {type: integer, minimum: 1, maximum: 100, default: 25}
+      - name: before_revision
+        in: query
+        schema: {type: integer, minimum: 1}
+      responses:
+        '200':
+          description: Owner source history page
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/JournalTextHistoryPage'
+        '400':
+          description: Invalid identity or query
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Owner authentication required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Valid credential lacks scope
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Owner message not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '503':
+          description: Storage unavailable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
   /media:
     post:
       operationId: UploadMedia
@@ -3806,6 +4047,24 @@ components:
       description: Local-paired device credential scoped to Health import only; LAN
         endpoint uses TLS and pairing public-key pin, disabled unless qualified.
   schemas:
+    JournalTextHistoryPage:
+      type: object
+      additionalProperties: false
+      required: [message_id, items, next_before_revision]
+      properties:
+        message_id: {type: string, format: uuid}
+        next_before_revision: {type: integer, minimum: 1, nullable: true}
+        items:
+          type: array
+          maxItems: 100
+          items:
+            type: object
+            additionalProperties: false
+            required: [revision, text, saved_at]
+            properties:
+              revision: {type: integer, minimum: 1}
+              text: {type: string, minLength: 1, maxLength: 20000}
+              saved_at: {type: string, format: date-time}
     Error:
       type: object
       additionalProperties: false
@@ -4054,6 +4313,51 @@ components:
           minLength: 1
           maxLength: 20000
         media_id: *id002
+      oneOf:
+      - required: [text]
+        not:
+          required: [media_id]
+      - required: [media_id]
+        not:
+          required: [text]
+    JournalTextPage:
+      type: object
+      additionalProperties: false
+      properties:
+        items:
+          type: array
+          maxItems: 100
+          items:
+            $ref: '#/components/schemas/JournalTextRecord'
+        next_cursor:
+          type: string
+          nullable: true
+          maxLength: 512
+      required: [items, next_cursor]
+    JournalTextRecord:
+      type: object
+      additionalProperties: false
+      properties:
+        id:
+          type: string
+          format: uuid
+        conversation_id:
+          type: string
+          format: uuid
+        revision:
+          type: integer
+          minimum: 1
+        role:
+          type: string
+          enum: [owner, assistant]
+        text:
+          type: string
+          minLength: 1
+          maxLength: 20000
+        recorded_at:
+          type: string
+          format: date-time
+      required: [id, conversation_id, revision, role, text, recorded_at]
     MediaReceipt:
       type: object
       additionalProperties: false

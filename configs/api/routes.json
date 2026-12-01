@@ -21,7 +21,23 @@
   },
   {
     "path": "/messages",
+    "method": "GET"
+  },
+  {
+    "path": "/messages",
     "method": "POST"
+  },
+  {
+    "path": "/messages/{id}",
+    "method": "GET"
+  },
+  {
+    "path": "/messages/{id}",
+    "method": "PATCH"
+  },
+  {
+    "path": "/messages/{id}/history",
+    "method": "GET"
   },
   {
     "path": "/media",
