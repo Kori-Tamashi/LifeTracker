@@ -1,8 +1,8 @@
 # 🌿 Текущее исполнение
 
-Контрольная дата: 2 декабря 2026 года, Москва. Опубликована [v0.1.0-beta.2](https://github.com/Kori-Tamashi/LifeTracker/releases/tag/v0.1.0-beta.2); её тег и архив сохраняются. Инженерный [PR #34](https://github.com/Kori-Tamashi/LifeTracker/pull/34) слит в develop (`498962c`). Полный [CI develop](https://github.com/Kori-Tamashi/LifeTracker/actions/runs/46754931036) прошёл на Linux/macOS; скачанный кандидат независимо проверен по SHA, подписи и provenance.
+Контрольная дата: 2 декабря 2026 года, Москва. Опубликована [v0.1.0-beta.2](https://github.com/Kori-Tamashi/LifeTracker/releases/tag/v0.1.0-beta.2); её тег и архив сохраняются. Инженерные PR [#34](https://github.com/Kori-Tamashi/LifeTracker/pull/34) и [#35](https://github.com/Kori-Tamashi/LifeTracker/pull/35) слиты в develop. Продуктовый источник `e10642a` прошёл полный [CI develop](https://github.com/Kori-Tamashi/LifeTracker/actions/runs/46853157921), попытка 2, на Linux/macOS. Скачанный кандидат независимо проверен: подпись, provenance и SHA-256 ZIP `2899d63bd3b3d359d37d08336de439b61d19385f3fcc9f97b6f9bc944539f505` совпали.
 
-Продуктовый main опубликован коммитом `2bfe319`: 143 файла, дерево `1c43785d389cf4d29a2b9175ce6557e78c022b67`. Сравнение с детерминированным allowlist прошло; README с логотипом и обоими скриншотами просмотрен на GitHub. Квалификация [CD showcase](https://github.com/Kori-Tamashi/LifeTracker/actions/runs/46760478452) и [CI витрины](https://github.com/Kori-Tamashi/LifeTracker/actions/runs/46760123768) ещё выполняется. Сам факт публикации не заменяет эти проверки.
+Продуктовый main опубликован через [CD showcase №2](https://github.com/Kori-Tamashi/LifeTracker/actions/runs/46859746906): коммит `d8c91c8`, 143 файла, дерево `77304fa22dcd218dbb4493f63af2630d303f6d38`. Сравнение с детерминированным allowlist прошло; канонический `.gitignore` сохранён. README с логотипом и обоими скриншотами просмотрен на GitHub. Первый [CI витрины](https://github.com/Kori-Tamashi/LifeTracker/actions/runs/46760123768) и [полная проверка текущего main](https://github.com/Kori-Tamashi/LifeTracker/actions/runs/46860210031), попытка 3, прошли. Отменённые без runner jobs повторялись; пропуски не засчитывались как успешная квалификация.
 
 «Реализовано», «локально проверено», «принято» и «выпущено» — разные состояния. Рефакторинг не закрывает весь R1/R2 и не создаёт новый релиз. Исторические записи перенесены в [архив статусов](history/status-before-refactoring.md); [progress](progress.md) остаётся историей результатов.
 
@@ -14,18 +14,18 @@
 | Journal | Текст, исправления, история версий, durable replay; review/store и правила evidence | Реальный ИИ-собеседник, голос, память и retention не квалифицированы |
 | macOS | Персонаж и дневник, owned Core, menu bar, offline copies; реальные файлы/процессы | Реальный login/sleep/orphan и полная UI-приёмка не заменяются процессными тестами |
 | Архитектура | Пять видимых слоёв; 16 .NET проектов и 5 Swift packages / 6 modules; отрицательные fixtures | Наличие папок дополняется проверкой реальных ссылок |
-| Пирамида | 121 .NET unit, 160 integration, 6 architecture; 25 Swift unit, 46 integration; отдельные owner E2E | Все прежние сценарии сохранены; число тестов не равно готовности продукта |
+| Пирамида | 121 .NET unit, 160 integration, 6 architecture; 25 Swift unit, 46 integration; 115 tooling tests; отдельные owner E2E | Все прежние сценарии сохранены; число тестов не равно готовности продукта |
 | Покрытие | Каждый backend-модуль проходит unit 90% / integration 75%; Swift 100% Domain / 99,35% Application / 94,85% Infrastructure | [Измерения и область отчётов](../quality/coverage-policy.md); ветви и мутации — отдельные сигналы |
 | Критические правила | 8/8 reviewed mutants killed, baseline проходит | Не mutation coverage всей кодовой базы |
 | Передача сборки | Восстановлены 29 build-каталогов из архива; .NET/Swift/E2E/backup прошли без компиляции; подпись сохранена | Локальный proof не подменяет полный remote CI |
 | Поставка | Self-contained Core, лицензии runtime, минимальный пользовательский ZIP; реальные синтетические скриншоты | Новая поставка подготовлена для будущих версий; опубликованная beta.2 не меняется |
-| CI/CD | Два workflow; полный инженерный CI прошёл, независимые Linux/macOS цепочки и передача binaries проверены удалённо | CD showcase и CI опубликованного main пока не завершены |
+| CI/CD | Два workflow; полный инженерный CI и CI опубликованного main прошли, CD проверил кандидат и обновил main без компиляции, cleanup удалил завершённые ветки | Серверные rulesets отсутствуют: workflow gates не означают серверный запрет ручного обхода |
 
 GUI на отдельном QA-профиле подтвердил сохранение заметки, очистку формы, исправление до версии 2 и просмотр обеих версий; после полного выхода QA и его Core остановлены. Это ограниченная регрессия интерфейса, а не полный OS acceptance. Личные профили и установленная beta не использовались.
 
 ## Правила работы и ближайшая очередь
 
-Текущая работа завершается по F1–F7 [плана рефакторинга](refactoring-plan.md): remote gate, квалификация CD/product tree и итоговый аудит. Канонические правила — [ветки и выпуск](repository-workflow.md), [CI/CD](ci-design.md), [покрытия](../quality/coverage-policy.md) и [публикация](publication-policy.md).
+Продуктовая часть F1–F7 [плана рефакторинга](refactoring-plan.md) прошла квалификацию: remote gates, фактическая доставка CD, независимая проверка product tree и итоговый аудит подтверждены. Эта фиксация результатов меняет только инженерную документацию и интегрируется через собственный проверяемый PR; повторная публикация main и новый релиз для неё не нужны. Канонические правила — [ветки и выпуск](repository-workflow.md), [CI/CD](ci-design.md), [покрытия](../quality/coverage-policy.md) и [публикация](publication-policy.md).
 
 После этого возвращаемся к бизнес-очереди: квалификация извлечения дневника и локального/явно выбранного внешнего провайдера, затем следующие принятые этапы. Автоматический бюджет зависит от Q-TBANK; при отсутствии бесплатного устойчивого источника он откладывается без подмены ручным вводом. Steam остаётся поздним расширением. Apple/Screen Time, Telegram, питание и квесты не объявляются реализованными этим циклом.
 
