@@ -1,6 +1,8 @@
 # 🌿 Текущее исполнение
 
-Контрольная дата: 2 декабря 2026 года, Москва. Опубликована [v0.1.0-beta.2](https://github.com/Kori-Tamashi/LifeTracker/releases/tag/v0.1.0-beta.2); её тег и архив сохраняются. Активный цикл — [рефакторинг архитектуры и качества](refactoring-plan.md), [PR #34](https://github.com/Kori-Tamashi/LifeTracker/pull/34). Итоговые remote checks, слияние и публикация main фиксируются в этом PR и Actions, а не выводятся из наличия YAML.
+Контрольная дата: 2 декабря 2026 года, Москва. Опубликована [v0.1.0-beta.2](https://github.com/Kori-Tamashi/LifeTracker/releases/tag/v0.1.0-beta.2); её тег и архив сохраняются. Инженерный [PR #34](https://github.com/Kori-Tamashi/LifeTracker/pull/34) слит в develop (`498962c`). Полный [CI develop](https://github.com/Kori-Tamashi/LifeTracker/actions/runs/46754931036) прошёл на Linux/macOS; скачанный кандидат независимо проверен по SHA, подписи и provenance.
+
+Продуктовый main опубликован коммитом `2bfe319`: 143 файла, дерево `1c43785d389cf4d29a2b9175ce6557e78c022b67`. Сравнение с детерминированным allowlist прошло; README с логотипом и обоими скриншотами просмотрен на GitHub. Квалификация [CD showcase](https://github.com/Kori-Tamashi/LifeTracker/actions/runs/46760478452) и [CI витрины](https://github.com/Kori-Tamashi/LifeTracker/actions/runs/46760123768) ещё выполняется. Сам факт публикации не заменяет эти проверки.
 
 «Реализовано», «локально проверено», «принято» и «выпущено» — разные состояния. Рефакторинг не закрывает весь R1/R2 и не создаёт новый релиз. Исторические записи перенесены в [архив статусов](history/status-before-refactoring.md); [progress](progress.md) остаётся историей результатов.
 
@@ -17,7 +19,7 @@
 | Критические правила | 8/8 reviewed mutants killed, baseline проходит | Не mutation coverage всей кодовой базы |
 | Передача сборки | Восстановлены 29 build-каталогов из архива; .NET/Swift/E2E/backup прошли без компиляции; подпись сохранена | Локальный proof не подменяет полный remote CI |
 | Поставка | Self-contained Core, лицензии runtime, минимальный пользовательский ZIP; реальные синтетические скриншоты | Новая поставка подготовлена для будущих версий; опубликованная beta.2 не меняется |
-| CI/CD | Два workflow, независимые Linux/macOS цепочки, обязательный общий gate, продвижение проверенного артефакта | Статус конкретного запуска — в [Actions](https://github.com/Kori-Tamashi/LifeTracker/actions); main обновляется после квалификации |
+| CI/CD | Два workflow; полный инженерный CI прошёл, независимые Linux/macOS цепочки и передача binaries проверены удалённо | CD showcase и CI опубликованного main пока не завершены |
 
 GUI на отдельном QA-профиле подтвердил сохранение заметки, очистку формы, исправление до версии 2 и просмотр обеих версий; после полного выхода QA и его Core остановлены. Это ограниченная регрессия интерфейса, а не полный OS acceptance. Личные профили и установленная beta не использовались.
 

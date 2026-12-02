@@ -1,6 +1,6 @@
 # Структура репозитория
 
-Текущая миграция после beta.2 делает Clean Architecture видимой в дереве каталогов. [Полный план и критерии](../delivery/refactoring-plan.md). Названия слоёв дополняют проверки зависимостей, а не заменяют их.
+После рефакторинга beta.2 Clean Architecture видна в дереве каталогов. [Полный план и критерии](../delivery/refactoring-plan.md). Названия слоёв дополняют проверки зависимостей, а не заменяют их. Ниже инженерное дерево develop; продуктовый main содержит только [публикуемый набор](decisions/ADR-013-product-publication.md).
 
 ```text
 LifeTracker/
@@ -14,10 +14,11 @@ LifeTracker/
   tests/{unit,integration,architecture}/backend/
   tests/{unit,integration}/macos/
   tests/support/backend/
+  tests/e2e/api/
   configs/dotnet/LifeTracker.slnx # solution и общие настройки .NET
   docs/                          # требования, ADR, схемы, инструкции
   tools/                         # инженерные команды
-  .github/workflows/             # миграция к двум CI/CD workflow впереди
+  .github/workflows/             # только CI и CD
 ```
 
 Contracts располагаются в application соответствующего предметного модуля. Миграции и общий SqliteStore — в infrastructure/shared. Domain не зависит от Application или адаптеров; Application использует собственные порты; bootstrap собирает реализации. HTTP transport находится в presentation/api, bootstrap/host только собирает реализации. Swift тоже разделён на пять слоёв и шесть модулей: чистые типы, application-порты и DeliveryCoordinator, системные адаптеры, наблюдаемые модели, SwiftUI и composition root. SwiftPM harness-пакеты в tests/unit/macos и tests/integration/macos не входят в продуктовые пакеты. Имена каталогов Swift-пакетов уникальны: SwiftPM определяет identity по последнему компоненту пути даже при явном name.

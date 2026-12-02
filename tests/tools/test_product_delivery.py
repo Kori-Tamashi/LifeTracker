@@ -1,7 +1,9 @@
 """Negative publication/provenance cases; no remote mutations or user profiles."""
 
 import json
+import subprocess
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 from unittest.mock import patch
@@ -31,6 +33,33 @@ class ProductPublicationTests(unittest.TestCase):
         self.assertNotIn("../../tests/", self.files["configs/dotnet/LifeTracker.slnx"].decode())
         self.assertIn("Скачать", self.files["README.md"].decode())
         self.assertEqual(self.files, PRODUCT.product(self.source, "a" * 40, "b" * 40))
+
+    def test_product_checkout_keeps_personal_data_and_local_instructions_ignored(self):
+        private = [
+            "var/profile/data.sqlite",
+            "copies/daily.zip",
+            "private/interview.md",
+            "local/settings.json",
+            ".env",
+            "profile.db",
+            "bot.key",
+            "AGENTS.md",
+            "src/domain/AGENTS.md",
+            "src/domain/bin/Debug/output.dll",
+        ]
+        with tempfile.TemporaryDirectory(prefix="lifetracker-product-ignore-") as directory:
+            root = Path(directory)
+            (root / ".gitignore").write_bytes(self.files[".gitignore"])
+            subprocess.run(["git", "init", "--quiet", directory], check=True, capture_output=True)
+            result = subprocess.run(
+                ["git", "-c", "core.excludesFile=/dev/null", "check-ignore", "--no-index", "--stdin"],
+                input="\n".join(private + ["README.md", "src/domain/Metric.cs"]) + "\n",
+                cwd=root,
+                text=True,
+                capture_output=True,
+                check=True,
+            )
+            self.assertEqual(set(private), set(result.stdout.splitlines()))
 
     def test_engineering_file_or_modified_product_is_rejected(self):
         with self.assertRaises(ValueError):
