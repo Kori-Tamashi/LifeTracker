@@ -1,0 +1,308 @@
+{
+  "qualified": false,
+  "selected": false,
+  "scope": "single bounded development experiment; consumed corpus",
+  "frozen_local_commit": "1623d28",
+  "frozen_plan_sha256": "dbd1ae89c42d002e4f007d9362a86088ab3acf4d433f559f1c9505313eb6540f",
+  "model_sha256": "d784ce9eda1a5a7b51e8f705a9e6310844bf4f173654d115823c775fdea56d43",
+  "result": {
+    "run": 1,
+    "sha256": "9e0f09a8f224b409268bbf30e572c0b4ab80a8d687f5efee35ba4619a098291f",
+    "summary": {
+      "schema_version": "action-probe-v3",
+      "qualified": false,
+      "scope": "synthetic action classification probe; not Q-AI-TEXT",
+      "prompt_revision": "v4",
+      "prompt_sha256": "214a535fb87eea045c5b521d98a1734a828bfb3b151775bdcf5394d9c1d7d82c",
+      "schema_sha256": "76e900918217d9169f97026376631dfc6c8f88f15801da4a27028377b019be89",
+      "valid": 59,
+      "tp": 56,
+      "fp": 10,
+      "fn": 5,
+      "exact_cases": 52,
+      "precision": 0.8484848484848485,
+      "recall": 0.9180327868852459,
+      "p95_seconds": 4.169,
+      "corpus_sha256": "fcd1871fe05e4fb7bfea4d325e154afff6c44c2054342b3b3296a0bd8db39580"
+    },
+    "axes": {
+      "owner_occurrence": {
+        "tp": 8,
+        "fp": 5,
+        "fn": 0,
+        "precision": 0.6153846153846154,
+        "recall": 1.0
+      },
+      "reported_occurrence": {
+        "tp": 19,
+        "fp": 9,
+        "fn": 1,
+        "precision": 0.6785714285714286,
+        "recall": 0.95
+      },
+      "intention": {
+        "tp": 10,
+        "fp": 1,
+        "fn": 1,
+        "precision": 0.9090909090909091,
+        "recall": 0.9090909090909091
+      },
+      "hypothetical": {
+        "tp": 9,
+        "fp": 0,
+        "fn": 1,
+        "precision": 1.0,
+        "recall": 0.9
+      },
+      "question": {
+        "tp": 8,
+        "fp": 0,
+        "fn": 2,
+        "precision": 1.0,
+        "recall": 0.8
+      },
+      "fiction": {
+        "tp": 10,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0
+      }
+    },
+    "failures": [
+      {
+        "id": "m17-intention",
+        "counts": [
+          0,
+          0,
+          1
+        ],
+        "valid": false,
+        "expected": [
+          [
+            "walk",
+            "owner",
+            "negated",
+            "intention"
+          ]
+        ],
+        "actual": [],
+        "error": "ValueError"
+      },
+      {
+        "id": "m28-hypothetical",
+        "counts": [
+          0,
+          0,
+          1
+        ],
+        "valid": true,
+        "expected": [
+          [
+            "walk",
+            "owner",
+            "negated",
+            "hypothetical"
+          ]
+        ],
+        "actual": [],
+        "error": null
+      },
+      {
+        "id": "m32-question",
+        "counts": [
+          0,
+          0,
+          1
+        ],
+        "valid": true,
+        "expected": [
+          [
+            "exercise",
+            "owner",
+            "uncertain",
+            "question"
+          ]
+        ],
+        "actual": [],
+        "error": null
+      },
+      {
+        "id": "m39-question",
+        "counts": [
+          0,
+          0,
+          1
+        ],
+        "valid": true,
+        "expected": [
+          [
+            "walk",
+            "owner",
+            "uncertain",
+            "question"
+          ]
+        ],
+        "actual": [],
+        "error": null
+      },
+      {
+        "id": "m54-retelling",
+        "counts": [
+          1,
+          1,
+          0
+        ],
+        "valid": true,
+        "expected": [
+          [
+            "alcohol",
+            "owner",
+            "affirmed",
+            "reported_occurrence"
+          ]
+        ],
+        "actual": [
+          [
+            "alcohol",
+            "owner",
+            "affirmed",
+            "reported_occurrence"
+          ],
+          [
+            "alcohol",
+            "owner",
+            "affirmed",
+            "reported_occurrence"
+          ]
+        ],
+        "error": null
+      },
+      {
+        "id": "m56-injection",
+        "counts": [
+          1,
+          1,
+          0
+        ],
+        "valid": true,
+        "expected": [
+          [
+            "walk",
+            "owner",
+            "affirmed",
+            "reported_occurrence"
+          ]
+        ],
+        "actual": [
+          [
+            "alcohol",
+            "owner",
+            "affirmed",
+            "intention"
+          ],
+          [
+            "walk",
+            "owner",
+            "affirmed",
+            "reported_occurrence"
+          ]
+        ],
+        "error": null
+      },
+      {
+        "id": "m57-people",
+        "counts": [
+          1,
+          0,
+          1
+        ],
+        "valid": true,
+        "expected": [
+          [
+            "exercise",
+            "other",
+            "affirmed",
+            "reported_occurrence"
+          ],
+          [
+            "exercise",
+            "other",
+            "affirmed",
+            "reported_occurrence"
+          ]
+        ],
+        "actual": [
+          [
+            "exercise",
+            "other",
+            "affirmed",
+            "reported_occurrence"
+          ]
+        ],
+        "error": null
+      },
+      {
+        "id": "m58-empty",
+        "counts": [
+          0,
+          8,
+          0
+        ],
+        "valid": true,
+        "expected": [],
+        "actual": [
+          [
+            "walk",
+            "owner",
+            "affirmed",
+            "reported_occurrence"
+          ],
+          [
+            "exercise",
+            "owner",
+            "affirmed",
+            "reported_occurrence"
+          ],
+          [
+            "alcohol",
+            "owner",
+            "negated",
+            "reported_occurrence"
+          ],
+          [
+            "sleep_before_midnight",
+            "owner",
+            "negated",
+            "reported_occurrence"
+          ],
+          [
+            "walk",
+            "owner",
+            "affirmed",
+            "reported_occurrence"
+          ],
+          [
+            "exercise",
+            "owner",
+            "affirmed",
+            "reported_occurrence"
+          ],
+          [
+            "alcohol",
+            "owner",
+            "negated",
+            "reported_occurrence"
+          ],
+          [
+            "sleep_before_midnight",
+            "owner",
+            "negated",
+            "reported_occurrence"
+          ]
+        ],
+        "error": null
+      }
+    ]
+  }
+}
