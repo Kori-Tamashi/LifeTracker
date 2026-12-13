@@ -100,6 +100,85 @@ class ExtractionProbeTests(unittest.TestCase):
         self.assertEqual(0, report["valid"])
         self.assertEqual((0, 0, 1), report["cases"][0]["counts"])
 
+    def test_modality_error_is_both_false_positive_and_false_negative(self):
+        claim = {
+            "action": "walk",
+            "subject": "owner",
+            "polarity": "affirmed",
+            "modality": "reported_occurrence",
+            "quote": "Хочу гулять",
+        }
+        actual = probe.validate_claims({"claims": [claim]}, "Хочу гулять", "v3")
+        expected = collections.Counter([("walk", "owner", "affirmed", "intention")])
+        self.assertEqual((0, 1, 1), probe.score(expected, actual))
+
+    def test_missing_or_unknown_modality_is_rejected_without_defaulting_to_fact(self):
+        claim = {"action": "walk", "subject": "owner", "polarity": "affirmed", "quote": "гулял"}
+        for modality in (None, "unknown"):
+            candidate = dict(claim)
+            if modality:
+                candidate["modality"] = modality
+            with self.subTest(modality=modality), self.assertRaises(ValueError):
+                probe.validate_claims({"claims": [candidate]}, "гулял", "v3")
+
+    def test_legacy_corpus_cannot_silently_score_against_modality_schema(self):
+        with patch.object(probe.urllib.request.OpenerDirector, "open") as request:
+            with self.assertRaises(ValueError):
+                probe.run(
+                    "http://127.0.0.1:8080/v1/chat/completions",
+                    [{"id": "legacy", "text": "гулял", "expected": [["walk", "owner", "affirmed"]]}],
+                    1,
+                    "v3",
+                )
+            request.assert_not_called()
+
+    def test_modality_round_trip_keeps_nonfacts_and_reports_schema_provenance(self):
+        for modality in probe.MODALITIES:
+            claim = {
+                "action": "walk",
+                "subject": "owner",
+                "polarity": "negated",
+                "modality": modality,
+                "quote": "не гулял",
+            }
+            envelope = {
+                "choices": [
+                    {"finish_reason": "stop", "message": {"content": json.dumps({"claims": [claim]})}}
+                ]
+            }
+            with patch.object(
+                probe.urllib.request.OpenerDirector,
+                "open",
+                return_value=io.BytesIO(json.dumps(envelope).encode()),
+            ) as request:
+                report = probe.run(
+                    "http://127.0.0.1:8080/v1/chat/completions",
+                    [
+                        {
+                            "id": modality,
+                            "text": "не гулял",
+                            "expected": [["walk", "owner", "negated", modality]],
+                        }
+                    ],
+                    1,
+                    "v3",
+                )
+                body = json.loads(request.call_args.args[0].data)
+            self.assertEqual(probe.MODALITY_SCHEMA, body["response_format"]["json_schema"]["schema"])
+            self.assertEqual((1, 0, 0), (report["tp"], report["fp"], report["fn"]))
+            self.assertEqual("action-probe-v3", report["schema_version"])
+            self.assertEqual(
+                hashlib.sha256(json.dumps(probe.MODALITY_SCHEMA, sort_keys=True).encode()).hexdigest(),
+                report["schema_sha256"],
+            )
+            self.assertFalse(report["qualified"])
+
+    def test_legacy_schema_hash_is_unchanged(self):
+        self.assertEqual(
+            "d88b118ff741f2226d0dd7cbd41b898bc5cbb735b30a1f66c89d03afa9da7eef",
+            hashlib.sha256(json.dumps(probe.SCHEMA, sort_keys=True).encode()).hexdigest(),
+        )
+
 
 if __name__ == "__main__":
     unittest.main()
