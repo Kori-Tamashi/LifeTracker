@@ -180,11 +180,15 @@ def score(expected, actual):
     return overlap, sum(actual.values()) - overlap, sum(expected.values()) - overlap
 
 
-def run(url, corpus, timeout, prompt_revision="v1"):
+def run(url, corpus, timeout, prompt_revision="v1", decoding="schema", diagnostics=False):
     # Ignore system proxy settings: even loopback synthetic traffic stays local.
     opener = urllib.request.build_opener(urllib.request.ProxyHandler({}), NoRedirect())
     prompt = PROMPTS[prompt_revision]
     schema = schema_for(prompt_revision)
+    if decoding not in {"schema", "schema-text", "json-text"}:
+        raise ValueError("Unknown decoding mode")
+    if decoding != "schema":
+        prompt += "\nJSON Schema: " + json.dumps(schema, sort_keys=True)
     for case in corpus:
         for labels in case["expected"]:
             enums = [ACTIONS, SUBJECTS, POLARITIES]
@@ -208,18 +212,34 @@ def run(url, corpus, timeout, prompt_revision="v1"):
                 "json_schema": {"name": "action_probe", "strict": True, "schema": schema},
             },
         }
+        if decoding == "json-text":
+            body["response_format"] = {"type": "json_object"}
         request = urllib.request.Request(url, json.dumps(body).encode(), {"Content-Type": "application/json"})
         started = time.monotonic()
         row = {"id": case["id"], "valid": False}
+        stage = "http"
+        detail = {}
         try:
             with opener.open(request, timeout=timeout) as response:
                 raw = response.read(1048577)
+            stage = "response_size"
             if len(raw) > 1048576:
                 raise ValueError("Response exceeds 1 MiB")
+            stage = "envelope_json"
             envelope = json.loads(raw)
-            if envelope["choices"][0]["finish_reason"] != "stop":
+            stage = "completion"
+            choice = envelope["choices"][0]
+            if diagnostics:
+                content = choice["message"]["content"]
+                detail["finish_reason"] = str(choice["finish_reason"])[:64]
+                if isinstance(content, str):
+                    detail["content"] = content[:8192]
+                    detail["content_truncated"] = len(content) > 8192
+            if choice["finish_reason"] != "stop":
                 raise ValueError("Incomplete generation")
-            result = json.loads(envelope["choices"][0]["message"]["content"])
+            stage = "result_json"
+            result = json.loads(choice["message"]["content"])
+            stage = "claims"
             actual = validate_claims(result, case["text"], prompt_revision)
             row.update(
                 valid=True,
@@ -228,7 +248,13 @@ def run(url, corpus, timeout, prompt_revision="v1"):
             )
         except (ValueError, KeyError, IndexError, TypeError, OSError) as error:
             row["error"] = type(error).__name__
+            if diagnostics:
+                detail["failure_stage"] = stage
+                if stage == "claims" and isinstance(error, ValueError):
+                    detail["validation_error"] = str(error)[:256]
             row["counts"] = (0, 0, len(case["expected"]))
+        if diagnostics:
+            row["diagnostic"] = detail
         row["seconds"] = round(time.monotonic() - started, 3)
         rows.append(row)
     tp, fp, fn = (sum(row["counts"][i] for row in rows) for i in range(3))
@@ -236,6 +262,8 @@ def run(url, corpus, timeout, prompt_revision="v1"):
     return {
         "schema_version": "action-probe-v3" if prompt_revision in MODALITY_REVISIONS else SCHEMA_VERSION,
         "qualified": False,
+        "decoding": decoding,
+        "diagnostics": diagnostics,
         "scope": "synthetic action classification probe; not Q-AI-TEXT",
         "prompt_revision": prompt_revision,
         "prompt_sha256": hashlib.sha256(prompt.encode()).hexdigest(),
@@ -259,13 +287,15 @@ def main():
     parser.add_argument("--report", type=Path, required=True)
     parser.add_argument("--timeout", type=float, default=60)
     parser.add_argument("--prompt-revision", choices=sorted(PROMPTS), default="v1")
+    parser.add_argument("--decoding", choices=["schema", "schema-text", "json-text"], default="schema")
+    parser.add_argument("--diagnostics", action="store_true", help="Retain bounded synthetic output locally")
     args = parser.parse_args()
     url = endpoint(args.endpoint)
     corpus_bytes = args.corpus.read_bytes()
     corpus = json.loads(corpus_bytes)
     if not corpus or len({case["id"] for case in corpus}) != len(corpus):
         raise ValueError("Corpus must be nonempty with unique case IDs")
-    report = run(url, corpus, args.timeout, args.prompt_revision)
+    report = run(url, corpus, args.timeout, args.prompt_revision, args.decoding, args.diagnostics)
     report["corpus_sha256"] = hashlib.sha256(corpus_bytes).hexdigest()
     args.report.parent.mkdir(parents=True, exist_ok=True)
     args.report.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n")
