@@ -209,3 +209,9 @@ GET messages/{id}/history и readonly desktop окно показывают ст
 250 .NET tests passed/0 skipped, build zero warnings/errors; Swift suite 57 discovered (7 live prerequisites skipped в unit run), отдельно 7/7 live Swift/Core passed с реальным history read. 12 captured HTTP responses соответствуют 8 OpenAPI schemas. 55 маршрутов: 10 enabled/45 unavailable. ADR-012 фиксирует, почему numeric boundary не является authorization token и чем история отличается от HMAC snapshot feed. GUI/remote CI проверяются отдельно, full R2 и semantic AI qualification не закрыты.
 
 PR #30 слит в develop после зелёного exact-head CI 376a53a, включая macOS; merge 513ac54. Отдельный history-срез ожидает собственный remote CI. Main/tag и установленное приложение не менялись.
+
+## Цикл рефакторинга после beta.2
+
+PR #34/#35 ввели видимые слои .NET/Swift, разделение API/composition, независимые уровни тестов и per-module пороги 90%/75%. Два workflow CI/CD передают проверенные binaries между jobs; CD квалифицирован фактическим обновлением main без компиляции. Продуктовый main `d8c91c8` содержит 143 файла и соответствует источнику `e10642a`; полный CI этого состояния прошёл на обеих платформах. Канонические ignore-правила сохранены, README с логотипом и синтетическими скриншотами проверен на GitHub.
+
+115 tooling tests, 121 .NET unit, 160 integration, 6 architecture, 25 Swift unit и 46 integration; реальные HTTP/E2E/backup сценарии и 8/8 критических mutations проходят. Это не full R1/R2, не полный OS acceptance и не mutation coverage всего проекта. Подробные критерии и ссылки на evidence — [итоговая таблица аудита](refactoring-plan.md#итоговая-проверка-критериев). Отчёт интегрируется отдельным инженерным PR. Beta.2 не переиздавалась; её тег и опубликованный архив сохранены.

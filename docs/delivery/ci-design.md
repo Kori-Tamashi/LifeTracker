@@ -36,11 +36,31 @@
 
 Required check новой схемы — `ci-gate`; наличие проверки не доказывает настроенную GitHub branch protection. Серверные правила и текущая доступность прав проверяются отдельно; старый датированный [audit](ci-gate-audit.md) не переписывается задним числом. Платные runners/сервисы не подключаются.
 
+Push, выполненный CD через `GITHUB_TOKEN`, не запускает следующий CI автоматически: это [ограничение событий GitHub](https://docs.github.com/en/actions/concepts/security/github_token), предотвращающее рекурсию. Для независимой квалификации уже опубликованной витрины запускается CI через `workflow_dispatch` на main. Его source job читает engineering SHA из продуктового манифеста, а compare проверяет именно опубликованный коммит. Такой run на main не подходит как источник следующего CD: доставка принимает только квалифицированные engineering-ветки. Дополнительные workflow, токены или платные runners для этого не требуются.
+
 
 Первый запуск нового workflow выявил порядок установки PyYAML: структурные/API tests должны идти после установки обоих requirements файлов. Этот fail сохранён как evidence квалификации, проверка не отключена.
 
 
 Платформенные цепочки разделены явно: build-linux → unit-linux/integration-linux/e2e-linux и build-macos → соответствующие macOS jobs. Linux не зависит ни от lint-macos, ни от build-macos; aggregate gate требует обе цепочки. Отрицательные pipeline fixtures проверяют отсутствие транзитивной macOS-зависимости у Linux, полноту aggregate gate, immutable action pins и отсутствие build/restore в test/CD jobs.
+
+### Измеренная длительность
+
+Один полный [квалифицированный запуск](https://github.com/Kori-Tamashi/LifeTracker/actions/runs/46751097564), попытка 1. Ожидание — разница started_at и created_at, выполнение — completed_at минус started_at из GitHub jobs API. Выполнение включает checkout, setup, передачу артефактов и сами команды; это не чистое время тестового метода и не прогноз следующих запусков.
+
+| Job | Ожидание runner, с | Выполнение, с |
+| --- | ---: | ---: |
+| lint | 2 | 48 |
+| lint-macos | 303 | 13 |
+| build Linux | 3 | 123 |
+| build macOS | 2 | 380 |
+| unit Linux / macOS | 3 / 303 | 220 / 87 |
+| integration Linux / macOS | 3 / 303 | 59 / 89 |
+| E2E Linux / macOS | 2 / 3 | 38 / 67 |
+| critical-mutations | 2 | 135 |
+| ci-gate / release-candidate | 2 / 2 | 4 / 46 |
+
+Артефакты binaries в этом запуске: 200 704 423 байта Linux и 328 732 691 байт macOS. Разница unit Linux и integration Linux объясняется в том числе передачей артефакта, а не повторной компиляцией. Замер поддерживает передачу готовых outputs и независимые цепочки; Docker не заменяет необходимый нативный macOS toolchain. Очередь runner анализируется отдельно от выполнения и не считается дефектом продукта.
 
 
 Для сохранения GitFlow релизный source не подменяется текущим develop: release/<version> и hotfix/<version> проверяются отдельно, совпадают с версией кандидата и не могут продвигать устаревший head. После публикации engineering-коммиты возвращаются в develop через merge; отфильтрованный main назад не сливается.
