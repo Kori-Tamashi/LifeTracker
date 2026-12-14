@@ -1,0 +1,100 @@
+"""Synthetic loopback evaluation of grounded proposals; never enables inference."""
+
+import argparse
+import hashlib
+import json
+import time
+import urllib.request
+from pathlib import Path
+
+import jsonschema
+from extraction_grounding import normalize
+from grounded_extraction_metrics import compare
+from grounded_extraction_request import PROMPT, SCHEMA_VERSION, build_request, proposal_schema
+from probe_local_extraction import NoRedirect, endpoint
+
+
+def evaluate_case(opener, url, case, timeout):
+    context, body = build_request(case["id"], case["revision"], case["text"])
+    expected = normalize(
+        context, {"request_id": case["id"], "revision": case["revision"], "claims": case["claims"]}
+    )
+    encoded = json.dumps(body).encode()
+    row = {"id": case["id"], "valid": False, "request_sha256": hashlib.sha256(encoded).hexdigest()}
+    stage = "http"
+    started = time.monotonic()
+    try:
+        request = urllib.request.Request(url, encoded, {"Content-Type": "application/json"})
+        with opener.open(request, timeout=timeout) as response:
+            raw = response.read(1048577)
+        stage = "response_size"
+        if len(raw) > 1048576:
+            raise ValueError("Response exceeds 1 MiB")
+        stage = "envelope_json"
+        choice = json.loads(raw)["choices"][0]
+        stage = "completion"
+        content = choice["message"]["content"]
+        if isinstance(content, str):
+            row["content"] = content[:8192]
+            row["content_truncated"] = len(content) > 8192
+        row["finish_reason"] = str(choice["finish_reason"])[:64]
+        if choice["finish_reason"] != "stop":
+            raise ValueError("Incomplete generation")
+        stage = "result_json"
+        output = json.loads(content)
+        stage = "schema"
+        jsonschema.validate(output, proposal_schema(context))
+        stage = "normalize"
+        actual = normalize(context, output)
+        row.update(valid=True, result=output, metrics=compare(expected, actual))
+    except (ValueError, KeyError, IndexError, TypeError, OSError, jsonschema.ValidationError) as error:
+        row.update(error=type(error).__name__, failure_stage=stage, metrics=compare(expected, ()))
+        if stage == "normalize" and isinstance(error, ValueError):
+            row["validation_error"] = str(error)[:256]
+    row["seconds"] = round(time.monotonic() - started, 3)
+    return row
+
+
+def run(url, corpus, timeout=60):
+    cases = [case for case in corpus if not case["reject"]]
+    if not cases or len({c["id"] for c in cases}) != len(cases):
+        raise ValueError("Nonempty unique semantic cases required")
+    opener = urllib.request.build_opener(urllib.request.ProxyHandler({}), NoRedirect())
+    rows = [evaluate_case(opener, url, case, timeout) for case in cases]
+    return {
+        "qualified": False,
+        "scope": "synthetic identity development, not Q-AI-TEXT",
+        "schema_version": SCHEMA_VERSION,
+        "prompt_sha256": hashlib.sha256(PROMPT.encode()).hexdigest(),
+        "semantic_cases": len(cases),
+        "contract_rejection_fixtures": len(corpus) - len(cases),
+        "valid": sum(r["valid"] for r in rows),
+        "relations_exact": sum(r["valid"] and r["metrics"]["relations_exact"] for r in rows),
+        "anchored_exact": sum(r["valid"] and r["metrics"]["anchored_exact"] for r in rows),
+        "tp": sum(r["metrics"]["tp"] for r in rows),
+        "fp": sum(r["metrics"]["fp"] for r in rows),
+        "fn": sum(r["metrics"]["fn"] for r in rows),
+        "cases": rows,
+    }
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--endpoint", required=True)
+    parser.add_argument("--corpus", type=Path, required=True)
+    parser.add_argument("--report", type=Path, required=True)
+    args = parser.parse_args()
+    url = endpoint(args.endpoint)
+    if args.report.exists():
+        raise ValueError("Refusing to overwrite report")
+    raw = args.corpus.read_bytes()
+    report = run(url, json.loads(raw))
+    report["corpus_sha256"] = hashlib.sha256(raw).hexdigest()
+    args.report.parent.mkdir(parents=True, exist_ok=True)
+    args.report.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n")
+    print(json.dumps({k: v for k, v in report.items() if k != "cases"}))
+    return 0 if report["valid"] == report["semantic_cases"] else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
