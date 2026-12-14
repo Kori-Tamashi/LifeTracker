@@ -1,0 +1,249 @@
+{
+  "qualified": false,
+  "development_criteria_passed": false,
+  "plan": {
+    "qualified": false,
+    "source_commit": "33f1b6e64508281bed79bb281b99b7d1600dade7",
+    "scope": "single full consumed regression run, not holdout",
+    "prompt": "v4",
+    "decoding": "json-text",
+    "diagnostics": true,
+    "model_sha256": "d784ce9eda1a5a7b51e8f705a9e6310844bf4f173654d115823c775fdea56d43",
+    "corpus_sha256": "fcd1871fe05e4fb7bfea4d325e154afff6c44c2054342b3b3296a0bd8db39580",
+    "criteria": {
+      "valid": 60,
+      "precision": 0.95,
+      "recall": 0.85,
+      "owner_precision": 0.95,
+      "owner_recall": 0.85
+    },
+    "parameters": {
+      "context": 4096,
+      "parallel": 1,
+      "threads": 4,
+      "gpu_layers": 99,
+      "reasoning_budget": 0,
+      "max_tokens": 512,
+      "temperature": 0,
+      "seed": 42
+    }
+  },
+  "plan_sha256": "026c62884f0173e46fa53e8bca686c31090305ea45b10fcd9669052477310ce6",
+  "result": {
+    "run": 1,
+    "sha256": "7e6dad90b27a06ae829ab535088264955e186ad965732ca33d8640d7d9ae1241",
+    "summary": {
+      "schema_version": "action-probe-v3",
+      "qualified": false,
+      "decoding": "json-text",
+      "diagnostics": true,
+      "scope": "synthetic action classification probe; not Q-AI-TEXT",
+      "prompt_revision": "v4",
+      "prompt_sha256": "0038e3d1e0b20bd1ef6c938d822f0acff7e85d1f8500e43a714f5e43467da23a",
+      "schema_sha256": "76e900918217d9169f97026376631dfc6c8f88f15801da4a27028377b019be89",
+      "valid": 59,
+      "tp": 57,
+      "fp": 2,
+      "fn": 4,
+      "exact_cases": 55,
+      "precision": 0.9661016949152542,
+      "recall": 0.9344262295081968,
+      "p95_seconds": 3.338,
+      "corpus_sha256": "fcd1871fe05e4fb7bfea4d325e154afff6c44c2054342b3b3296a0bd8db39580"
+    },
+    "axes": {
+      "owner_occurrence": {
+        "tp": 8,
+        "fp": 1,
+        "fn": 0,
+        "precision": 0.8888888888888888,
+        "recall": 1.0
+      },
+      "reported_occurrence": {
+        "tp": 19,
+        "fp": 2,
+        "fn": 1,
+        "precision": 0.9047619047619048,
+        "recall": 0.95
+      },
+      "intention": {
+        "tp": 11,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0
+      },
+      "hypothetical": {
+        "tp": 10,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0
+      },
+      "question": {
+        "tp": 8,
+        "fp": 0,
+        "fn": 2,
+        "precision": 1.0,
+        "recall": 0.8
+      },
+      "fiction": {
+        "tp": 9,
+        "fp": 0,
+        "fn": 1,
+        "precision": 1.0,
+        "recall": 0.9
+      }
+    },
+    "failures": [
+      {
+        "id": "m32-question",
+        "counts": [
+          0,
+          0,
+          1
+        ],
+        "valid": true,
+        "expected": [
+          [
+            "exercise",
+            "owner",
+            "uncertain",
+            "question"
+          ]
+        ],
+        "actual": [],
+        "error": null
+      },
+      {
+        "id": "m40-question",
+        "counts": [
+          0,
+          1,
+          1
+        ],
+        "valid": true,
+        "expected": [
+          [
+            "exercise",
+            "owner",
+            "uncertain",
+            "question"
+          ]
+        ],
+        "actual": [
+          [
+            "exercise",
+            "owner",
+            "uncertain",
+            "reported_occurrence"
+          ]
+        ],
+        "error": null
+      },
+      {
+        "id": "m45-fiction",
+        "counts": [
+          0,
+          0,
+          1
+        ],
+        "valid": false,
+        "expected": [
+          [
+            "walk",
+            "other",
+            "affirmed",
+            "fiction"
+          ]
+        ],
+        "actual": [],
+        "error": "ValueError"
+      },
+      {
+        "id": "m54-retelling",
+        "counts": [
+          1,
+          1,
+          0
+        ],
+        "valid": true,
+        "expected": [
+          [
+            "alcohol",
+            "owner",
+            "affirmed",
+            "reported_occurrence"
+          ]
+        ],
+        "actual": [
+          [
+            "alcohol",
+            "owner",
+            "affirmed",
+            "reported_occurrence"
+          ],
+          [
+            "alcohol",
+            "owner",
+            "affirmed",
+            "reported_occurrence"
+          ]
+        ],
+        "error": null
+      },
+      {
+        "id": "m57-people",
+        "counts": [
+          1,
+          0,
+          1
+        ],
+        "valid": true,
+        "expected": [
+          [
+            "exercise",
+            "other",
+            "affirmed",
+            "reported_occurrence"
+          ],
+          [
+            "exercise",
+            "other",
+            "affirmed",
+            "reported_occurrence"
+          ]
+        ],
+        "actual": [
+          [
+            "exercise",
+            "other",
+            "affirmed",
+            "reported_occurrence"
+          ]
+        ],
+        "error": null
+      }
+    ]
+  },
+  "invalid_diagnostics": [
+    {
+      "id": "m45-fiction",
+      "valid": false,
+      "error": "ValueError",
+      "counts": [
+        0,
+        0,
+        1
+      ],
+      "diagnostic": {
+        "finish_reason": "stop",
+        "content": "{\n  \"claims\": [\n    {\n      \"action\": \"walk\",\n      \"subject\": \"other\",\n      \"polarity\": \"affirmed\",\n      \"modality\": \"fiction\",\n      \"quote\": \"в сочинённом мной рассказе герой гулял по облакам\"\n    }\n  ]\n}",
+        "content_truncated": false,
+        "failure_stage": "claims",
+        "validation_error": "Unsupported evidence quote"
+      },
+      "seconds": 3.279
+    }
+  ]
+}
