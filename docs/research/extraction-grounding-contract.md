@@ -61,3 +61,40 @@ model request/schema с этими scoped refs, затем размеченны�
 identity-метрики напрямую со старым tuple-only probe. Новый holdout и production
 extractor остаются за отдельными gates. Слои src и действующие форматы хранения
 этим прототипом не изменяются.
+
+## Каталог и model request v1
+
+`tools/grounded_extraction_request.py` строит `grounded-proposal-v1` без network I/O.
+Каталог содержит полный исходник и уникальные непустые строки с точными UTF-16
+границами; CR/LF и surrogate pairs сохраняются. Это механические границы,
+не предсказанные предложения/эпизоды. Одна строка не дублирует полный source.
+Полный source перекрывается со строками; prompt прямо указывает, что это не
+дополнительные события. Качество выбора полезных evidence refs ещё не измерено.
+
+Input содержит только request_id, revision и sources (ref/start/length/text).
+Готовых person/episode IDs, labels, rationale или expected counts в запросе нет.
+Модель сама предлагает локальные aliases или null. Schema ограничивает поля,
+словари, evidence enum и fence; нормализатор дополнительно проверяет связи и
+конфликты. JSON Schema сама по себе не доказывает верность identity.
+
+Используется json_object с текстовым schema contract, temperature0/seed42,
+reasoning off и max_tokens1024. Это новый исследовательский request, не продолжение
+числового сравнения старого max_tokens512 tuple-probe. Перенос в существующий
+loopback runner и фиксация runtime-параметров остаются отдельным шагом; capability
+не включается наличием request builder.
+
+`tests/fixtures/ai/identity-development.json` — 12 синтетических development cases:
+восемь смысловых сценариев и четыре отказа контракта (неизвестный evidence ref,
+stale revision, generated quote, конфликт polarity). В трёх смысловых сценариях
+есть допустимые по schema, но неверные связи: расколотый пересказ, объединённые
+эпизоды и объединённые люди. Тесты показывают отличие их cardinality от эталона,
+а не полную semantic accuracy. Unknown сохраняется без owner-повышения.
+Все варианты с правильной структурой по-прежнему требуют review.
+
+Это разметка разработчика, уже доступная для разработки, не независимый holdout.
+Модели эти случаи ещё не отправлялись. Aliases эталона не являются каноническими
+именами: person-1 и person-7 могут обозначать одинаковую структуру связей.
+Следующий законченный результат — alias-invariant оценка subject/episode relations
+и loopback-прогон нового контракта с фиксацией всех ошибочных/unknown результатов.
+Нельзя объявлять разные номера aliases ошибками identity или принимать правильное
+число claims за доказательство правильных связей.
