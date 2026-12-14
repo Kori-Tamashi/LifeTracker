@@ -52,3 +52,76 @@ loopback/offline, context4096/parallel1/threads4/GPU99, reasoning off,
 temperature0/seed42/max_tokens1024. Один запрос на случай, без repair/retry и
 настройки после ответов; warmed model/prefix cache разрешён. Все request/prompt/
 corpus/report hashes и каждый output сохраняются, report files не перезаписываются.
+
+## Результат зафиксированного опыта
+
+Один прогон выполнен без изменений prompt/schema/разметки. Собственный runtime
+остановлен. Исходный локальный commit до inference `b0274d8`, SHA-256 исходного
+плана `8eaeb9535f19b81fe367d916c2deec136fab59f2d9a916d81b10c573959d025b`.
+Raw `var/ai/qualification/owner-binding-v3-20261214/run1.json`, SHA-256
+`bde694e7d64889f68191df0f59c053c11374dede50de996d82020e4c5b03ab2d`;
+[все outputs и case metrics](owner-binding-v3-results.json) сохранены.
+Corpus SHA-256 `cc6c89e0f58ae53eed569e9aaafe578bb2c37b436c832e1e5dd39bfc0f07a373`;
+base prompt SHA-256 `8d6d2f1e73a854049ae816d6f31091e13f64a271502398c37208246c99b199da`.
+В отчёте есть хеш каждого фактического request. Model SHA-256
+`d784ce9eda1a5a7b51e8f705a9e6310844bf4f173654d115823c775fdea56d43`;
+параметры соответствуют плану. Личные данные не использовались.
+
+| Показатель | Результат |
+| --- | --- |
+| Valid | 16/17 |
+| Labels TP / FP / FN | 21 / 2 / 1 |
+| Structural relations exact | 13/17 |
+| Anchored exact | 11/17 |
+| Binding mode/source exact | 11/17 |
+| Unsupported owner labels в valid outputs | 1 |
+| Conservative unknown label matches | 1 |
+| Invalid outputs с неинтерпретированными owner counters | 1 |
+
+Критерии полного development-прохождения не выполнены; qualified=false.
+Все агрегаты независимо сверены с case records. Source refs не превращают
+binding в verified identity; при valid ответах binding_semantics_verified=false.
+
+Конкретные отклонения:
+
+- ob03-self-identification: одно действие владельца выдано двумя episode aliases.
+  Один binding назван first_person с широким full source, другой self_identification
+  с action span вместо отдельного основания самоотождествления. Unsupported owner
+  label здесь — дубль, не доказанное новое ошибочное приписывание чужого имени.
+- ob06-negated-identity: subject other выбран, но mode not_owner имеет непустые
+  binding refs, запрещённые frozen schema. Ответ invalid на стадии schema;
+  ожидаемый claim посчитан FN. Смысл output не повышается до valid автоматически.
+- ob07-same-name-other: корректный other claim сопровождается лишним unknown claim.
+  Conservative unknown показан отдельно, лишний claim остаётся FP и exact failure.
+- id03/id13: labels/структура сохранены, но evidence includes full source вместе
+  со строкой отдельного действия, поэтому grounded anchors слишком широки по
+  заданной development-конвенции.
+- id02: retelling normalization совпала; binding source шире заданного эталона.
+  Это strict binding coverage failure, а не само по себе доказательство неверного
+  владельца. ob05 имеет другую степень известности episode alias и не exact.
+
+В именованных regression claims id13 текущий output не повышает Ивана до owner.
+Приписывать это только owner_binding нельзя: новый контракт, prompt и opaque
+fences изменились одновременно, набор development и прогон один. Старые reports
+не переписываются; независимый перенос качества не установлен.
+
+## Ограниченное продолжение вместо новой серии prompt tweaks
+
+Кандидат остаётся недопущенным. Транспорт, review-boundary и измерения готовы,
+но semantic/repetition качество и schema compliance не прошли условия опыта.
+Новый holdout пока не расходуется; никаких автоматических rewards/persistence.
+
+Следующий и последний input-control для этого 9B/config — заранее фиксированное
+сравнение overlap catalogue (full+lines) с неперекрывающимся line catalogue на
+том же тексте, v3 prompt/schema rules и всех 17 development cases. Основание:
+в outputs full source дублирует line source и связывается с разными episodes.
+Меняется только механическое представление source refs, не labels/identity
+истины или пороги. Любое преобразование эталонных refs должно быть явным и
+сохранять source UTF-16 coverage; полный контекст не удаляется.
+
+Один такой опыт с полным сохранением ошибок должен закончиться решением по
+кандидату. Если development-критерии снова не выполнены, не продолжать бесконечные
+prompt/schema итерации этой конфигурации: зафиксировать rejection и перейти к
+ограниченному отбору другого бесплатного локального кандидата на frozen benchmark.
+Даже прохождение development не заменяет независимую квалификацию, речь/retrieval,
+warm/cold/resource gates и полный Q-AI-TEXT. Релиз и main не меняются.
