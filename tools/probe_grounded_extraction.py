@@ -10,12 +10,14 @@ from pathlib import Path
 import jsonschema
 from extraction_grounding import normalize
 from grounded_extraction_metrics import compare
-from grounded_extraction_request import PROMPT, SCHEMA_VERSION, build_request, proposal_schema
+from grounded_extraction_metrics_v2 import compare as compare_v2
+from grounded_extraction_request import PROMPTS, SCHEMA_VERSIONS, build_request, proposal_schema
 from probe_local_extraction import NoRedirect, endpoint
 
 
-def evaluate_case(opener, url, case, timeout):
-    context, body = build_request(case["id"], case["revision"], case["text"])
+def evaluate_case(opener, url, case, timeout, contract_version="v1", metric_version="v1"):
+    scoring = compare if metric_version == "v1" else compare_v2
+    context, body = build_request(case["id"], case["revision"], case["text"], contract_version)
     expected = normalize(
         context, {"request_id": case["id"], "revision": case["revision"], "claims": case["claims"]}
     )
@@ -46,26 +48,30 @@ def evaluate_case(opener, url, case, timeout):
         jsonschema.validate(output, proposal_schema(context))
         stage = "normalize"
         actual = normalize(context, output)
-        row.update(valid=True, result=output, metrics=compare(expected, actual))
+        row.update(valid=True, result=output, metrics=scoring(expected, actual))
     except (ValueError, KeyError, IndexError, TypeError, OSError, jsonschema.ValidationError) as error:
-        row.update(error=type(error).__name__, failure_stage=stage, metrics=compare(expected, ()))
+        row.update(error=type(error).__name__, failure_stage=stage, metrics=scoring(expected, ()))
         if stage == "normalize" and isinstance(error, ValueError):
             row["validation_error"] = str(error)[:256]
     row["seconds"] = round(time.monotonic() - started, 3)
     return row
 
 
-def run(url, corpus, timeout=60):
+def run(url, corpus, timeout=60, contract_version="v1", metric_version="v1"):
+    if contract_version not in PROMPTS or metric_version not in {"v1", "v2"}:
+        raise ValueError("Unknown contract or metric version")
     cases = [case for case in corpus if not case["reject"]]
     if not cases or len({c["id"] for c in cases}) != len(cases):
         raise ValueError("Nonempty unique semantic cases required")
     opener = urllib.request.build_opener(urllib.request.ProxyHandler({}), NoRedirect())
-    rows = [evaluate_case(opener, url, case, timeout) for case in cases]
+    rows = [evaluate_case(opener, url, case, timeout, contract_version, metric_version) for case in cases]
     return {
         "qualified": False,
         "scope": "synthetic identity development, not Q-AI-TEXT",
-        "schema_version": SCHEMA_VERSION,
-        "prompt_sha256": hashlib.sha256(PROMPT.encode()).hexdigest(),
+        "schema_version": SCHEMA_VERSIONS[contract_version],
+        "contract_version": contract_version,
+        "metric_version": metric_version,
+        "prompt_sha256": hashlib.sha256(PROMPTS[contract_version].encode()).hexdigest(),
         "semantic_cases": len(cases),
         "contract_rejection_fixtures": len(corpus) - len(cases),
         "valid": sum(r["valid"] for r in rows),
@@ -83,12 +89,16 @@ def main():
     parser.add_argument("--endpoint", required=True)
     parser.add_argument("--corpus", type=Path, required=True)
     parser.add_argument("--report", type=Path, required=True)
+    parser.add_argument("--contract-version", choices=["v1", "v2"], default="v1")
+    parser.add_argument("--metric-version", choices=["v1", "v2"], default="v1")
     args = parser.parse_args()
     url = endpoint(args.endpoint)
     if args.report.exists():
         raise ValueError("Refusing to overwrite report")
     raw = args.corpus.read_bytes()
-    report = run(url, json.loads(raw))
+    report = run(
+        url, json.loads(raw), contract_version=args.contract_version, metric_version=args.metric_version
+    )
     report["corpus_sha256"] = hashlib.sha256(raw).hexdigest()
     args.report.parent.mkdir(parents=True, exist_ok=True)
     args.report.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n")
