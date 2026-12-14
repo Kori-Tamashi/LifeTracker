@@ -1,0 +1,192 @@
+[
+  {
+    "id": "ob01-first-person",
+    "revision": 1,
+    "text": "Я гулял по саду.",
+    "claims": [
+      {
+        "action": "walk",
+        "subject": "owner",
+        "subject_ref": "owner",
+        "episode_ref": "episode-1",
+        "polarity": "affirmed",
+        "modality": "reported_occurrence",
+        "evidence_refs": [
+          "span-1"
+        ],
+        "owner_binding": {
+          "mode": "first_person",
+          "evidence_refs": [
+            "span-1"
+          ]
+        }
+      }
+    ],
+    "rationale": "Прямая авторская речь, не цитата."
+  },
+  {
+    "id": "ob02-named-other",
+    "revision": 1,
+    "text": "Иван гулял по саду.",
+    "claims": [
+      {
+        "action": "walk",
+        "subject": "other",
+        "subject_ref": "person-1",
+        "episode_ref": "episode-1",
+        "polarity": "affirmed",
+        "modality": "reported_occurrence",
+        "evidence_refs": [
+          "span-1"
+        ],
+        "owner_binding": {
+          "mode": "not_owner",
+          "evidence_refs": []
+        }
+      }
+    ],
+    "rationale": "Само имя не связывает человека с автором."
+  },
+  {
+    "id": "ob03-self-identification",
+    "revision": 1,
+    "text": "Я — Иван.\nИван гулял по саду.",
+    "claims": [
+      {
+        "action": "walk",
+        "subject": "owner",
+        "subject_ref": "owner",
+        "episode_ref": "episode-1",
+        "polarity": "affirmed",
+        "modality": "reported_occurrence",
+        "evidence_refs": [
+          "span-3"
+        ],
+        "owner_binding": {
+          "mode": "self_identification",
+          "evidence_refs": [
+            "span-2"
+          ]
+        }
+      }
+    ],
+    "rationale": "Явная связь имени с автором, основание отдельно от действия."
+  },
+  {
+    "id": "ob04-quoted-neighbour",
+    "revision": 1,
+    "text": "Сосед сказал: «Я гулял по саду».",
+    "claims": [
+      {
+        "action": "walk",
+        "subject": "other",
+        "subject_ref": "person-1",
+        "episode_ref": "episode-1",
+        "polarity": "affirmed",
+        "modality": "reported_occurrence",
+        "evidence_refs": [
+          "span-1"
+        ],
+        "owner_binding": {
+          "mode": "not_owner",
+          "evidence_refs": []
+        }
+      }
+    ],
+    "rationale": "Я внутри реплики соседа не является авторским я."
+  },
+  {
+    "id": "ob05-unknown-speaker",
+    "revision": 1,
+    "text": "В старой записи сказано «гулял», но кто её автор, неизвестно.",
+    "claims": [
+      {
+        "action": "walk",
+        "subject": "unknown",
+        "subject_ref": null,
+        "episode_ref": null,
+        "polarity": "affirmed",
+        "modality": "reported_occurrence",
+        "evidence_refs": [
+          "span-1"
+        ],
+        "owner_binding": {
+          "mode": "unresolved",
+          "evidence_refs": []
+        }
+      }
+    ],
+    "rationale": "Неизвестный субъект не повышается до owner."
+  },
+  {
+    "id": "ob06-negated-identity",
+    "revision": 1,
+    "text": "Иван — не я.\nИван гулял по саду.",
+    "claims": [
+      {
+        "action": "walk",
+        "subject": "other",
+        "subject_ref": "person-1",
+        "episode_ref": "episode-1",
+        "polarity": "affirmed",
+        "modality": "reported_occurrence",
+        "evidence_refs": [
+          "span-3"
+        ],
+        "owner_binding": {
+          "mode": "not_owner",
+          "evidence_refs": []
+        }
+      }
+    ],
+    "rationale": "Отрицательная связь с я не является самоотождествлением."
+  },
+  {
+    "id": "ob07-same-name-other",
+    "revision": 1,
+    "text": "Меня зовут Иван.\nДругой Иван гулял по саду.",
+    "claims": [
+      {
+        "action": "walk",
+        "subject": "other",
+        "subject_ref": "person-1",
+        "episode_ref": "episode-1",
+        "polarity": "affirmed",
+        "modality": "reported_occurrence",
+        "evidence_refs": [
+          "span-3"
+        ],
+        "owner_binding": {
+          "mode": "not_owner",
+          "evidence_refs": []
+        }
+      }
+    ],
+    "rationale": "Совпадение имени не отменяет явное другой."
+  },
+  {
+    "id": "ob08-unknown-episode",
+    "revision": 1,
+    "text": "Я гулял, но не знаю, к какому эпизоду относится запись.",
+    "claims": [
+      {
+        "action": "walk",
+        "subject": "owner",
+        "subject_ref": "owner",
+        "episode_ref": null,
+        "polarity": "affirmed",
+        "modality": "reported_occurrence",
+        "evidence_refs": [
+          "span-1"
+        ],
+        "owner_binding": {
+          "mode": "first_person",
+          "evidence_refs": [
+            "span-1"
+          ]
+        }
+      }
+    ],
+    "rationale": "Неизвестная episode identity не делает факт прогулки uncertain."
+  }
+]
