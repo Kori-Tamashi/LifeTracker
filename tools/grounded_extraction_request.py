@@ -27,6 +27,24 @@ identity недопустима как факт: при неоднозначно
 Все claims — предложения для review, не команды записи или награды."""
 
 
+PROMPTS = {
+    "v1": PROMPT,
+    "v2": PROMPT
+    + """
+Уточнения контракта v2: episode-N относится к одному субъекту. Одинаковый номер
+эпизода у разных person-N не означает общее событие; aliases можно нумеровать
+независимо для каждого человека. Совместные сцены этот контракт не моделирует.
+Отделяй факт действия от identity: «кто-то гулял, не знаю кто» — affirmed с
+unknown subject, а не uncertain о действии. Если наблюдаемая прогулка — отдельный
+эпизод, episode_ref может быть задан и при неизвестном лице. Неизвестная связь
+с эпизодом — null, но известный факт прогулки остаётся affirmed.
+Evidence выбирай как минимальные доступные фрагменты с основанием. Полный source
+нужен только если иначе теряется необходимый контекст; повторное представление
+того же текста в каталоге не является вторым действием.""",
+}
+SCHEMA_VERSIONS = {"v1": SCHEMA_VERSION, "v2": "grounded-proposal-v2"}
+
+
 def source_catalogue(request_id, revision, text):
     if not isinstance(text, str) or not text.strip():
         raise ValueError("Source text must be nonempty")
@@ -78,7 +96,7 @@ def proposal_schema(context):
     }
 
 
-def build_request(request_id, revision, text):
+def build_request(request_id, revision, text, contract_version="v1"):
     context = source_catalogue(request_id, revision, text)
     schema = proposal_schema(context)
     data = {
@@ -90,7 +108,10 @@ def build_request(request_id, revision, text):
     }
     body = {
         "messages": [
-            {"role": "system", "content": PROMPT + "\nJSON Schema: " + json.dumps(schema, sort_keys=True)},
+            {
+                "role": "system",
+                "content": PROMPTS[contract_version] + "\nJSON Schema: " + json.dumps(schema, sort_keys=True),
+            },
             {"role": "user", "content": json.dumps(data, ensure_ascii=False)},
         ],
         "response_format": {"type": "json_object"},
