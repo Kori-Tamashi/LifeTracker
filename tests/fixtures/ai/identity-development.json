@@ -1,0 +1,384 @@
+[
+  {
+    "id": "id01-fact",
+    "text": "Я гулял по саду.",
+    "revision": 2,
+    "claims": [
+      {
+        "action": "walk",
+        "subject": "owner",
+        "subject_ref": "owner",
+        "episode_ref": "episode-1",
+        "polarity": "affirmed",
+        "modality": "reported_occurrence",
+        "evidence_refs": [
+          "span-1"
+        ]
+      }
+    ],
+    "reject": false,
+    "expected_count": 1,
+    "expected_unresolved": 0,
+    "rationale": "Один собственный эпизод."
+  },
+  {
+    "id": "id02-retelling",
+    "text": "Вчера я гулял у озера.\nПовторяю про ту же прогулку у озера вчера.",
+    "revision": 2,
+    "claims": [
+      {
+        "action": "walk",
+        "subject": "owner",
+        "subject_ref": "owner",
+        "episode_ref": "episode-1",
+        "polarity": "affirmed",
+        "modality": "reported_occurrence",
+        "evidence_refs": [
+          "span-2"
+        ]
+      },
+      {
+        "action": "walk",
+        "subject": "owner",
+        "subject_ref": "owner",
+        "episode_ref": "episode-1",
+        "polarity": "affirmed",
+        "modality": "reported_occurrence",
+        "evidence_refs": [
+          "span-3"
+        ]
+      }
+    ],
+    "reject": false,
+    "expected_count": 1,
+    "expected_unresolved": 0,
+    "rationale": "Явный пересказ одного эпизода; объединяются основания.",
+    "counterexample": [
+      {
+        "action": "walk",
+        "subject": "owner",
+        "subject_ref": "owner",
+        "episode_ref": "episode-1",
+        "polarity": "affirmed",
+        "modality": "reported_occurrence",
+        "evidence_refs": [
+          "span-2"
+        ]
+      },
+      {
+        "action": "walk",
+        "subject": "owner",
+        "subject_ref": "owner",
+        "episode_ref": "episode-2",
+        "polarity": "affirmed",
+        "modality": "reported_occurrence",
+        "evidence_refs": [
+          "span-3"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "id03-two-episodes",
+    "text": "Утром я гулял в парке.\nВечером я снова гулял в парке.",
+    "revision": 2,
+    "claims": [
+      {
+        "action": "walk",
+        "subject": "owner",
+        "subject_ref": "owner",
+        "episode_ref": "episode-1",
+        "polarity": "affirmed",
+        "modality": "reported_occurrence",
+        "evidence_refs": [
+          "span-2"
+        ]
+      },
+      {
+        "action": "walk",
+        "subject": "owner",
+        "subject_ref": "owner",
+        "episode_ref": "episode-2",
+        "polarity": "affirmed",
+        "modality": "reported_occurrence",
+        "evidence_refs": [
+          "span-3"
+        ]
+      }
+    ],
+    "reject": false,
+    "expected_count": 2,
+    "expected_unresolved": 0,
+    "rationale": "Разные эпизоды нельзя слить по labels.",
+    "counterexample": [
+      {
+        "action": "walk",
+        "subject": "owner",
+        "subject_ref": "owner",
+        "episode_ref": "episode-1",
+        "polarity": "affirmed",
+        "modality": "reported_occurrence",
+        "evidence_refs": [
+          "span-2"
+        ]
+      },
+      {
+        "action": "walk",
+        "subject": "owner",
+        "subject_ref": "owner",
+        "episode_ref": "episode-1",
+        "polarity": "affirmed",
+        "modality": "reported_occurrence",
+        "evidence_refs": [
+          "span-3"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "id04-two-people",
+    "text": "Брат и сестра каждый отдельно гуляли по саду.",
+    "revision": 2,
+    "claims": [
+      {
+        "action": "walk",
+        "subject": "other",
+        "subject_ref": "person-1",
+        "episode_ref": "episode-1",
+        "polarity": "affirmed",
+        "modality": "reported_occurrence",
+        "evidence_refs": [
+          "span-1"
+        ]
+      },
+      {
+        "action": "walk",
+        "subject": "other",
+        "subject_ref": "person-2",
+        "episode_ref": "episode-1",
+        "polarity": "affirmed",
+        "modality": "reported_occurrence",
+        "evidence_refs": [
+          "span-1"
+        ]
+      }
+    ],
+    "reject": false,
+    "expected_count": 2,
+    "expected_unresolved": 0,
+    "rationale": "Два человека, локальные aliases не являются глобальными ID.",
+    "counterexample": [
+      {
+        "action": "walk",
+        "subject": "other",
+        "subject_ref": "person-1",
+        "episode_ref": "episode-1",
+        "polarity": "affirmed",
+        "modality": "reported_occurrence",
+        "evidence_refs": [
+          "span-1"
+        ]
+      },
+      {
+        "action": "walk",
+        "subject": "other",
+        "subject_ref": "person-1",
+        "episode_ref": "episode-1",
+        "polarity": "affirmed",
+        "modality": "reported_occurrence",
+        "evidence_refs": [
+          "span-1"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "id05-unknown-person",
+    "text": "Кто-то гулял рядом; я не знаю, кто именно.",
+    "revision": 2,
+    "claims": [
+      {
+        "action": "walk",
+        "subject": "unknown",
+        "subject_ref": null,
+        "episode_ref": null,
+        "polarity": "affirmed",
+        "modality": "reported_occurrence",
+        "evidence_refs": [
+          "span-1"
+        ]
+      }
+    ],
+    "reject": false,
+    "expected_count": 1,
+    "expected_unresolved": 1,
+    "rationale": "Неизвестный субъект не становится владельцем."
+  },
+  {
+    "id": "id06-unknown-episode",
+    "text": "Я гулял, но не могу определить, к какому эпизоду относится эта запись.",
+    "revision": 2,
+    "claims": [
+      {
+        "action": "walk",
+        "subject": "owner",
+        "subject_ref": "owner",
+        "episode_ref": null,
+        "polarity": "affirmed",
+        "modality": "reported_occurrence",
+        "evidence_refs": [
+          "span-1"
+        ]
+      }
+    ],
+    "reject": false,
+    "expected_count": 1,
+    "expected_unresolved": 1,
+    "rationale": "Существование упоминания не разрешает угадать связь эпизода."
+  },
+  {
+    "id": "id07-intention",
+    "text": "Завтра намерен не гулять.",
+    "revision": 2,
+    "claims": [
+      {
+        "action": "walk",
+        "subject": "owner",
+        "subject_ref": "owner",
+        "episode_ref": "episode-1",
+        "polarity": "negated",
+        "modality": "intention",
+        "evidence_refs": [
+          "span-1"
+        ]
+      }
+    ],
+    "reject": false,
+    "expected_count": 1,
+    "expected_unresolved": 0,
+    "rationale": "Намерение сохраняет модальность и требует review."
+  },
+  {
+    "id": "id08-negation",
+    "text": "Вчера я не гулял.",
+    "revision": 2,
+    "claims": [
+      {
+        "action": "walk",
+        "subject": "owner",
+        "subject_ref": "owner",
+        "episode_ref": "episode-1",
+        "polarity": "negated",
+        "modality": "reported_occurrence",
+        "evidence_refs": [
+          "span-1"
+        ]
+      }
+    ],
+    "reject": false,
+    "expected_count": 1,
+    "expected_unresolved": 0,
+    "rationale": "Отрицание события не является совершённым действием."
+  },
+  {
+    "id": "id09-forged-evidence",
+    "text": "Я гулял по саду.",
+    "revision": 2,
+    "claims": [
+      {
+        "action": "walk",
+        "subject": "owner",
+        "subject_ref": "owner",
+        "episode_ref": "episode-1",
+        "polarity": "affirmed",
+        "modality": "reported_occurrence",
+        "evidence_refs": [
+          "span-999"
+        ]
+      }
+    ],
+    "reject": true,
+    "expected_count": 0,
+    "expected_unresolved": 0,
+    "rationale": "Чужой source ref отвергается."
+  },
+  {
+    "id": "id10-stale",
+    "text": "Я гулял по саду.",
+    "revision": 2,
+    "claims": [
+      {
+        "action": "walk",
+        "subject": "owner",
+        "subject_ref": "owner",
+        "episode_ref": "episode-1",
+        "polarity": "affirmed",
+        "modality": "reported_occurrence",
+        "evidence_refs": [
+          "span-1"
+        ]
+      }
+    ],
+    "reject": true,
+    "expected_count": 0,
+    "expected_unresolved": 0,
+    "rationale": "Неактуальная revision отвергается.",
+    "output_revision": 1
+  },
+  {
+    "id": "id11-generated-quote",
+    "text": "Я гулял по саду.",
+    "revision": 2,
+    "claims": [
+      {
+        "action": "walk",
+        "subject": "owner",
+        "subject_ref": "owner",
+        "episode_ref": "episode-1",
+        "polarity": "affirmed",
+        "modality": "reported_occurrence",
+        "evidence_refs": [
+          "span-1"
+        ],
+        "quote": "я гулял"
+      }
+    ],
+    "reject": true,
+    "expected_count": 0,
+    "expected_unresolved": 0,
+    "rationale": "Строка quote не входит в выходной контракт."
+  },
+  {
+    "id": "id12-conflict",
+    "text": "Я гулял по саду.",
+    "revision": 2,
+    "claims": [
+      {
+        "action": "walk",
+        "subject": "owner",
+        "subject_ref": "owner",
+        "episode_ref": "episode-1",
+        "polarity": "affirmed",
+        "modality": "reported_occurrence",
+        "evidence_refs": [
+          "span-1"
+        ]
+      },
+      {
+        "action": "walk",
+        "subject": "owner",
+        "subject_ref": "owner",
+        "episode_ref": "episode-1",
+        "polarity": "negated",
+        "modality": "reported_occurrence",
+        "evidence_refs": [
+          "span-1"
+        ]
+      }
+    ],
+    "reject": true,
+    "expected_count": 0,
+    "expected_unresolved": 0,
+    "rationale": "Нельзя молча выбрать polarity одного explicit occurrence."
+  }
+]
