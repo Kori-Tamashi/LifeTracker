@@ -9,18 +9,35 @@ from pathlib import Path
 
 import jsonschema
 from extraction_grounding import normalize
+from extraction_owner_binding import normalize_owner_binding, owner_dispositions
 from grounded_extraction_metrics import compare
 from grounded_extraction_metrics_v2 import compare as compare_v2
 from grounded_extraction_request import PROMPTS, SCHEMA_VERSIONS, build_request, proposal_schema
+from owner_binding_metrics import binding_exact
 from probe_local_extraction import NoRedirect, endpoint
+
+
+def request_fence(case, contract_version):
+    if contract_version != "v3":
+        return case["id"]
+    material = json.dumps({k: case[k] for k in ("id", "revision", "text")}, sort_keys=True).encode()
+    return "request-" + hashlib.sha256(material).hexdigest()[:24]
 
 
 def evaluate_case(opener, url, case, timeout, contract_version="v1", metric_version="v1"):
     scoring = compare if metric_version == "v1" else compare_v2
-    context, body = build_request(case["id"], case["revision"], case["text"], contract_version)
-    expected = normalize(
-        context, {"request_id": case["id"], "revision": case["revision"], "claims": case["claims"]}
+    context, body = build_request(
+        request_fence(case, contract_version), case["revision"], case["text"], contract_version
     )
+    expected_output = {
+        "request_id": context.request_id,
+        "revision": context.revision,
+        "claims": case["claims"],
+    }
+    if contract_version == "v3":
+        expected = normalize_owner_binding(context, expected_output).proposals
+    else:
+        expected = normalize(context, expected_output)
     encoded = json.dumps(body).encode()
     row = {"id": case["id"], "valid": False, "request_sha256": hashlib.sha256(encoded).hexdigest()}
     stage = "http"
@@ -45,10 +62,17 @@ def evaluate_case(opener, url, case, timeout, contract_version="v1", metric_vers
         stage = "result_json"
         output = json.loads(content)
         stage = "schema"
-        jsonschema.validate(output, proposal_schema(context))
+        jsonschema.validate(output, proposal_schema(context, contract_version))
         stage = "normalize"
-        actual = normalize(context, output)
+        if contract_version == "v3":
+            actual = normalize_owner_binding(context, output).proposals
+        else:
+            actual = normalize(context, output)
         row.update(valid=True, result=output, metrics=scoring(expected, actual))
+        if contract_version == "v3":
+            row["binding_exact"] = binding_exact(context, expected_output, output)
+            row["owner_dispositions"] = owner_dispositions(expected, actual)
+            row["binding_semantics_verified"] = False
     except (ValueError, KeyError, IndexError, TypeError, OSError, jsonschema.ValidationError) as error:
         row.update(error=type(error).__name__, failure_stage=stage, metrics=scoring(expected, ()))
         if stage == "normalize" and isinstance(error, ValueError):
@@ -65,7 +89,7 @@ def run(url, corpus, timeout=60, contract_version="v1", metric_version="v1"):
         raise ValueError("Nonempty unique semantic cases required")
     opener = urllib.request.build_opener(urllib.request.ProxyHandler({}), NoRedirect())
     rows = [evaluate_case(opener, url, case, timeout, contract_version, metric_version) for case in cases]
-    return {
+    report = {
         "qualified": False,
         "scope": "synthetic identity development, not Q-AI-TEXT",
         "schema_version": SCHEMA_VERSIONS[contract_version],
@@ -83,13 +107,24 @@ def run(url, corpus, timeout=60, contract_version="v1", metric_version="v1"):
         "cases": rows,
     }
 
+    if contract_version == "v3":
+        report["binding_exact"] = sum(r["valid"] and r.get("binding_exact", False) for r in rows)
+        report["unsupported_owner_labels"] = sum(
+            r.get("owner_dispositions", {}).get("unsupported_owner_labels", 0) for r in rows
+        )
+        report["conservative_unknown_label_matches"] = sum(
+            r.get("owner_dispositions", {}).get("conservative_unknown_label_matches", 0) for r in rows
+        )
+        report["invalid_owner_outputs_unscored"] = sum(not r["valid"] for r in rows)
+    return report
+
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--endpoint", required=True)
     parser.add_argument("--corpus", type=Path, required=True)
     parser.add_argument("--report", type=Path, required=True)
-    parser.add_argument("--contract-version", choices=["v1", "v2"], default="v1")
+    parser.add_argument("--contract-version", choices=["v1", "v2", "v3"], default="v1")
     parser.add_argument("--metric-version", choices=["v1", "v2"], default="v1")
     args = parser.parse_args()
     url = endpoint(args.endpoint)

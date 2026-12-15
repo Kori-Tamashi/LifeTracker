@@ -45,6 +45,26 @@ Evidence выбирай как минимальные доступные фра�
 SCHEMA_VERSIONS = {"v1": SCHEMA_VERSION, "v2": "grounded-proposal-v2"}
 
 
+PROMPTS["v3"] = (
+    PROMPTS["v2"]
+    + """
+Контракт v3 требует owner_binding для каждого claim: mode и evidence_refs.
+Для owner предложи first_person (авторская речь от первого лица, включая
+однозначную личную форму глагола) либо self_identification (явная связь имени
+с автором) и укажи source refs с основанием именно этой связи.
+Имя человека само по себе не связывает его с автором. «Я» внутри чужой реплики,
+отрицание «он не я», совпадающее имя другого человека не являются owner binding.
+При недостатке основания не угадывай owner: subject unknown, subject_ref null,
+owner_binding mode unresolved с пустыми refs. Для явно другого человека subject
+other, локальный person-N и mode not_owner с пустыми refs.
+Source refs — только предлагаемое основание для review, не подтверждение смысла;
+не добавляй semantic_verified, разрешения записи, награды или поля профиля.
+Не подменяй polarity факта неизвестностью identity. Сохраняй все реальные
+разные эпизоды и людей; повторные source представления не новые события."""
+)
+SCHEMA_VERSIONS["v3"] = "grounded-proposal-v3"
+
+
 def source_catalogue(request_id, revision, text):
     if not isinstance(text, str) or not text.strip():
         raise ValueError("Source text must be nonempty")
@@ -59,7 +79,7 @@ def source_catalogue(request_id, revision, text):
     return SourceContext.from_utf16(request_id, revision, text, boundaries)
 
 
-def proposal_schema(context):
+def proposal_schema(context, contract_version="v1"):
     properties = {
         "action": {"type": "string", "enum": sorted(ACTIONS)},
         "subject": {"type": "string", "enum": ["owner", "other", "unknown"]},
@@ -76,7 +96,7 @@ def proposal_schema(context):
             "items": {"type": "string", "enum": [span.ref for span in context.spans]},
         },
     }
-    return {
+    schema = {
         "type": "object",
         "additionalProperties": False,
         "required": ["request_id", "revision", "claims"],
@@ -95,10 +115,50 @@ def proposal_schema(context):
         },
     }
 
+    if contract_version == "v3":
+        claim_schema = schema["properties"]["claims"]["items"]
+        claim_schema["required"].append("owner_binding")
+        properties["owner_binding"] = {
+            "type": "object",
+            "additionalProperties": False,
+            "required": ["mode", "evidence_refs"],
+            "properties": {
+                "mode": {
+                    "type": "string",
+                    "enum": ["first_person", "self_identification", "not_owner", "unresolved"],
+                },
+                "evidence_refs": {
+                    "type": "array",
+                    "uniqueItems": True,
+                    "items": {"type": "string", "enum": [s.ref for s in context.spans]},
+                },
+            },
+        }
+        claim_schema["allOf"] = []
+        for subject, modes, min_items, max_items in [
+            ("owner", ["first_person", "self_identification"], 1, None),
+            ("other", ["not_owner"], 0, 0),
+            ("unknown", ["unresolved"], 0, 0),
+        ]:
+            refs = {"minItems": min_items}
+            if max_items is not None:
+                refs["maxItems"] = max_items
+            claim_schema["allOf"].append(
+                {
+                    "if": {"properties": {"subject": {"const": subject}}},
+                    "then": {
+                        "properties": {
+                            "owner_binding": {"properties": {"mode": {"enum": modes}, "evidence_refs": refs}}
+                        }
+                    },
+                }
+            )
+    return schema
+
 
 def build_request(request_id, revision, text, contract_version="v1"):
     context = source_catalogue(request_id, revision, text)
-    schema = proposal_schema(context)
+    schema = proposal_schema(context, contract_version)
     data = {
         "request_id": request_id,
         "revision": revision,
