@@ -12,9 +12,16 @@ from extraction_grounding import normalize
 from extraction_owner_binding import normalize_owner_binding, owner_dispositions
 from grounded_extraction_metrics import compare
 from grounded_extraction_metrics_v2 import compare as compare_v2
-from grounded_extraction_request import PROMPTS, SCHEMA_VERSIONS, build_request, proposal_schema
+from grounded_extraction_request import (
+    PROMPTS,
+    SCHEMA_VERSIONS,
+    build_request,
+    proposal_schema,
+    source_catalogue,
+)
 from owner_binding_metrics import binding_exact
 from probe_local_extraction import NoRedirect, endpoint
+from source_catalogue_control import remap_claims
 
 
 def request_fence(case, contract_version):
@@ -24,22 +31,39 @@ def request_fence(case, contract_version):
     return "request-" + hashlib.sha256(material).hexdigest()[:24]
 
 
-def evaluate_case(opener, url, case, timeout, contract_version="v1", metric_version="v1"):
+def evaluate_case(
+    opener, url, case, timeout, contract_version="v1", metric_version="v1", catalogue_version="overlap"
+):
     scoring = compare if metric_version == "v1" else compare_v2
     context, body = build_request(
-        request_fence(case, contract_version), case["revision"], case["text"], contract_version
+        request_fence(case, contract_version),
+        case["revision"],
+        case["text"],
+        contract_version,
+        catalogue_version,
     )
+    expected_claims = case["claims"]
+    if catalogue_version == "lines":
+        original = source_catalogue(context.request_id, context.revision, case["text"])
+        expected_claims = remap_claims(original, context, expected_claims)
     expected_output = {
         "request_id": context.request_id,
         "revision": context.revision,
-        "claims": case["claims"],
+        "claims": expected_claims,
     }
     if contract_version == "v3":
         expected = normalize_owner_binding(context, expected_output).proposals
     else:
         expected = normalize(context, expected_output)
     encoded = json.dumps(body).encode()
-    row = {"id": case["id"], "valid": False, "request_sha256": hashlib.sha256(encoded).hexdigest()}
+    row = {
+        "id": case["id"],
+        "valid": False,
+        "request_sha256": hashlib.sha256(encoded).hexdigest(),
+        "expected_mapping_sha256": hashlib.sha256(
+            json.dumps(expected_output, sort_keys=True).encode()
+        ).hexdigest(),
+    }
     stage = "http"
     started = time.monotonic()
     try:
@@ -81,20 +105,28 @@ def evaluate_case(opener, url, case, timeout, contract_version="v1", metric_vers
     return row
 
 
-def run(url, corpus, timeout=60, contract_version="v1", metric_version="v1"):
-    if contract_version not in PROMPTS or metric_version not in {"v1", "v2"}:
+def run(url, corpus, timeout=60, contract_version="v1", metric_version="v1", catalogue_version="overlap"):
+    if (
+        contract_version not in PROMPTS
+        or metric_version not in {"v1", "v2"}
+        or catalogue_version not in {"overlap", "lines"}
+    ):
         raise ValueError("Unknown contract or metric version")
     cases = [case for case in corpus if not case["reject"]]
     if not cases or len({c["id"] for c in cases}) != len(cases):
         raise ValueError("Nonempty unique semantic cases required")
     opener = urllib.request.build_opener(urllib.request.ProxyHandler({}), NoRedirect())
-    rows = [evaluate_case(opener, url, case, timeout, contract_version, metric_version) for case in cases]
+    rows = [
+        evaluate_case(opener, url, case, timeout, contract_version, metric_version, catalogue_version)
+        for case in cases
+    ]
     report = {
         "qualified": False,
         "scope": "synthetic identity development, not Q-AI-TEXT",
         "schema_version": SCHEMA_VERSIONS[contract_version],
         "contract_version": contract_version,
         "metric_version": metric_version,
+        "catalogue_version": catalogue_version,
         "prompt_sha256": hashlib.sha256(PROMPTS[contract_version].encode()).hexdigest(),
         "semantic_cases": len(cases),
         "contract_rejection_fixtures": len(corpus) - len(cases),
@@ -126,13 +158,18 @@ def main():
     parser.add_argument("--report", type=Path, required=True)
     parser.add_argument("--contract-version", choices=["v1", "v2", "v3"], default="v1")
     parser.add_argument("--metric-version", choices=["v1", "v2"], default="v1")
+    parser.add_argument("--catalogue-version", choices=["overlap", "lines"], default="overlap")
     args = parser.parse_args()
     url = endpoint(args.endpoint)
     if args.report.exists():
         raise ValueError("Refusing to overwrite report")
     raw = args.corpus.read_bytes()
     report = run(
-        url, json.loads(raw), contract_version=args.contract_version, metric_version=args.metric_version
+        url,
+        json.loads(raw),
+        contract_version=args.contract_version,
+        metric_version=args.metric_version,
+        catalogue_version=args.catalogue_version,
     )
     report["corpus_sha256"] = hashlib.sha256(raw).hexdigest()
     args.report.parent.mkdir(parents=True, exist_ok=True)

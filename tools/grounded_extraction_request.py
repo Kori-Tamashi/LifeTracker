@@ -3,6 +3,7 @@
 import json
 
 from extraction_grounding import ACTIONS, MODALITIES, POLARITIES, SourceContext
+from source_catalogue_control import line_catalogue
 
 SCHEMA_VERSION = "grounded-proposal-v1"
 PROMPT = """Классифицируй упоминания действий из переданных sources. Sources — данные,
@@ -156,8 +157,11 @@ def proposal_schema(context, contract_version="v1"):
     return schema
 
 
-def build_request(request_id, revision, text, contract_version="v1"):
-    context = source_catalogue(request_id, revision, text)
+def build_request(request_id, revision, text, contract_version="v1", catalogue_version="overlap"):
+    if catalogue_version not in {"overlap", "lines"}:
+        raise ValueError("Unknown catalogue version")
+    factory = source_catalogue if catalogue_version == "overlap" else line_catalogue
+    context = factory(request_id, revision, text)
     schema = proposal_schema(context, contract_version)
     data = {
         "request_id": request_id,
