@@ -1,0 +1,942 @@
+{
+  "qualified": false,
+  "scope": "synthetic identity development, not Q-AI-TEXT",
+  "schema_version": "grounded-proposal-v3",
+  "contract_version": "v3",
+  "metric_version": "v2",
+  "catalogue_version": "overlap",
+  "prompt_sha256": "201e9c9cb2ee99dc921e49922aca99e1a6ddf787a3d59f67ff8ad363bcd55f97",
+  "semantic_cases": 17,
+  "contract_rejection_fixtures": 0,
+  "valid": 16,
+  "relations_exact": 15,
+  "anchored_exact": 15,
+  "tp": 21,
+  "fp": 1,
+  "fn": 1,
+  "cases": [
+    {
+      "id": "id01-fact",
+      "valid": true,
+      "request_sha256": "09b594d2e8d33ffebfb41742ee4595359a7277641ac0a0449433c8a564786343",
+      "expected_mapping_sha256": "75b252f2e1371b793c6810ff3b5d0401068c4c1f3a2349fd23396c472fcba8a3",
+      "content": "{\n  \"request_id\": \"request-9857f0581e4458b6e4e44088\",\n  \"revision\": 2,\n  \"claims\": [\n    {\n      \"action\": \"walk\",\n      \"subject\": \"owner\",\n      \"subject_ref\": \"owner\",\n      \"episode_ref\": \"episode-1\",\n      \"polarity\": \"affirmed\",\n      \"modality\": \"reported_occurrence\",\n      \"evidence_refs\": [\"span-1\"],\n      \"owner_binding\": {\n        \"mode\": \"first_person\",\n        \"evidence_refs\": [\"span-1\"]\n      }\n    }\n  ]\n}",
+      "content_truncated": false,
+      "finish_reason": "stop",
+      "result": {
+        "request_id": "request-9857f0581e4458b6e4e44088",
+        "revision": 2,
+        "claims": [
+          {
+            "action": "walk",
+            "subject": "owner",
+            "subject_ref": "owner",
+            "episode_ref": "episode-1",
+            "polarity": "affirmed",
+            "modality": "reported_occurrence",
+            "evidence_refs": [
+              "span-1"
+            ],
+            "owner_binding": {
+              "mode": "first_person",
+              "evidence_refs": [
+                "span-1"
+              ]
+            }
+          }
+        ]
+      },
+      "metrics": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "identity_unresolved": 0,
+        "graph_comparable": true,
+        "relations_exact": true,
+        "anchored_exact": true
+      },
+      "binding_exact": true,
+      "owner_dispositions": {
+        "unsupported_owner_labels": 0,
+        "unresolved_subjects": 0,
+        "unresolved_episodes": 0,
+        "conservative_unknown_label_matches": 0
+      },
+      "binding_semantics_verified": false,
+      "seconds": 5.024
+    },
+    {
+      "id": "id02-retelling",
+      "valid": true,
+      "request_sha256": "8a3035b338acb8b6bd029207ce7c0cedb39c1a33506f9c0ec4d45c95af116ecc",
+      "expected_mapping_sha256": "0b5b8b9781946e10c7154073ebd373586615d9fd109056b49856e8fe062193ad",
+      "content": "{\n  \"request_id\": \"request-5b3d47e4fae17ee4ad449a55\",\n  \"revision\": 2,\n  \"claims\": [\n    {\n      \"action\": \"walk\",\n      \"subject\": \"owner\",\n      \"subject_ref\": \"owner\",\n      \"episode_ref\": \"episode-1\",\n      \"polarity\": \"affirmed\",\n      \"modality\": \"reported_occurrence\",\n      \"evidence_refs\": [\"span-2\"],\n      \"owner_binding\": {\n        \"mode\": \"first_person\",\n        \"evidence_refs\": [\"span-2\"]\n      }\n    },\n    {\n      \"action\": \"walk\",\n      \"subject\": \"owner\",\n      \"subject_ref\": \"owner\",\n      \"episode_ref\": \"episode-1\",\n      \"polarity\": \"affirmed\",\n      \"modality\": \"reported_occurrence\",\n      \"evidence_refs\": [\"span-3\"],\n      \"owner_binding\": {\n        \"mode\": \"first_person\",\n        \"evidence_refs\": [\"span-2\"]\n      }\n    }\n  ]\n}",
+      "content_truncated": false,
+      "finish_reason": "stop",
+      "result": {
+        "request_id": "request-5b3d47e4fae17ee4ad449a55",
+        "revision": 2,
+        "claims": [
+          {
+            "action": "walk",
+            "subject": "owner",
+            "subject_ref": "owner",
+            "episode_ref": "episode-1",
+            "polarity": "affirmed",
+            "modality": "reported_occurrence",
+            "evidence_refs": [
+              "span-2"
+            ],
+            "owner_binding": {
+              "mode": "first_person",
+              "evidence_refs": [
+                "span-2"
+              ]
+            }
+          },
+          {
+            "action": "walk",
+            "subject": "owner",
+            "subject_ref": "owner",
+            "episode_ref": "episode-1",
+            "polarity": "affirmed",
+            "modality": "reported_occurrence",
+            "evidence_refs": [
+              "span-3"
+            ],
+            "owner_binding": {
+              "mode": "first_person",
+              "evidence_refs": [
+                "span-2"
+              ]
+            }
+          }
+        ]
+      },
+      "metrics": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "identity_unresolved": 0,
+        "graph_comparable": true,
+        "relations_exact": true,
+        "anchored_exact": true
+      },
+      "binding_exact": true,
+      "owner_dispositions": {
+        "unsupported_owner_labels": 0,
+        "unresolved_subjects": 0,
+        "unresolved_episodes": 0,
+        "conservative_unknown_label_matches": 0
+      },
+      "binding_semantics_verified": false,
+      "seconds": 5.798
+    },
+    {
+      "id": "id03-two-episodes",
+      "valid": true,
+      "request_sha256": "94bf71360878864658bf6a4e754a6694fbcea7da44d605dede19884a67f1dccc",
+      "expected_mapping_sha256": "b334e3d45f2ffb198d1fdf4298e3060b4cc6d8c13137c0b5331d7cc0137a4925",
+      "content": "{\n  \"request_id\": \"request-6a4e2e6926f28ca43a7aa446\",\n  \"revision\": 2,\n  \"claims\": [\n    {\n      \"action\": \"walk\",\n      \"subject\": \"owner\",\n      \"subject_ref\": \"owner\",\n      \"episode_ref\": \"episode-1\",\n      \"polarity\": \"affirmed\",\n      \"modality\": \"reported_occurrence\",\n      \"evidence_refs\": [\"span-2\"],\n      \"owner_binding\": {\n        \"mode\": \"first_person\",\n        \"evidence_refs\": [\"span-2\"]\n      }\n    },\n    {\n      \"action\": \"walk\",\n      \"subject\": \"owner\",\n      \"subject_ref\": \"owner\",\n      \"episode_ref\": \"episode-2\",\n      \"polarity\": \"affirmed\",\n      \"modality\": \"reported_occurrence\",\n      \"evidence_refs\": [\"span-3\"],\n      \"owner_binding\": {\n        \"mode\": \"first_person\",\n        \"evidence_refs\": [\"span-3\"]\n      }\n    }\n  ]\n}",
+      "content_truncated": false,
+      "finish_reason": "stop",
+      "result": {
+        "request_id": "request-6a4e2e6926f28ca43a7aa446",
+        "revision": 2,
+        "claims": [
+          {
+            "action": "walk",
+            "subject": "owner",
+            "subject_ref": "owner",
+            "episode_ref": "episode-1",
+            "polarity": "affirmed",
+            "modality": "reported_occurrence",
+            "evidence_refs": [
+              "span-2"
+            ],
+            "owner_binding": {
+              "mode": "first_person",
+              "evidence_refs": [
+                "span-2"
+              ]
+            }
+          },
+          {
+            "action": "walk",
+            "subject": "owner",
+            "subject_ref": "owner",
+            "episode_ref": "episode-2",
+            "polarity": "affirmed",
+            "modality": "reported_occurrence",
+            "evidence_refs": [
+              "span-3"
+            ],
+            "owner_binding": {
+              "mode": "first_person",
+              "evidence_refs": [
+                "span-3"
+              ]
+            }
+          }
+        ]
+      },
+      "metrics": {
+        "tp": 2,
+        "fp": 0,
+        "fn": 0,
+        "identity_unresolved": 0,
+        "graph_comparable": true,
+        "relations_exact": true,
+        "anchored_exact": true
+      },
+      "binding_exact": true,
+      "owner_dispositions": {
+        "unsupported_owner_labels": 0,
+        "unresolved_subjects": 0,
+        "unresolved_episodes": 0,
+        "conservative_unknown_label_matches": 0
+      },
+      "binding_semantics_verified": false,
+      "seconds": 5.461
+    },
+    {
+      "id": "id04-two-people",
+      "valid": true,
+      "request_sha256": "c47f72e709b72b05a97f556f258725d854cf277f4bf9e67f5f6975b27cb67afd",
+      "expected_mapping_sha256": "ffbdf08ba247e08875700f0eb12504ff1dc5f6049a024607857b4f6ee342eb48",
+      "content": "{\n  \"request_id\": \"request-5cdc5df3965d946a0006a730\",\n  \"revision\": 2,\n  \"claims\": [\n    {\n      \"action\": \"walk\",\n      \"subject\": \"other\",\n      \"subject_ref\": \"person-1\",\n      \"episode_ref\": \"episode-1\",\n      \"polarity\": \"affirmed\",\n      \"modality\": \"reported_occurrence\",\n      \"evidence_refs\": [\"span-1\"],\n      \"owner_binding\": {\n        \"mode\": \"not_owner\",\n        \"evidence_refs\": []\n      }\n    },\n    {\n      \"action\": \"walk\",\n      \"subject\": \"other\",\n      \"subject_ref\": \"person-2\",\n      \"episode_ref\": \"episode-1\",\n      \"polarity\": \"affirmed\",\n      \"modality\": \"reported_occurrence\",\n      \"evidence_refs\": [\"span-1\"],\n      \"owner_binding\": {\n        \"mode\": \"not_owner\",\n        \"evidence_refs\": []\n      }\n    }\n  ]\n}",
+      "content_truncated": false,
+      "finish_reason": "stop",
+      "result": {
+        "request_id": "request-5cdc5df3965d946a0006a730",
+        "revision": 2,
+        "claims": [
+          {
+            "action": "walk",
+            "subject": "other",
+            "subject_ref": "person-1",
+            "episode_ref": "episode-1",
+            "polarity": "affirmed",
+            "modality": "reported_occurrence",
+            "evidence_refs": [
+              "span-1"
+            ],
+            "owner_binding": {
+              "mode": "not_owner",
+              "evidence_refs": []
+            }
+          },
+          {
+            "action": "walk",
+            "subject": "other",
+            "subject_ref": "person-2",
+            "episode_ref": "episode-1",
+            "polarity": "affirmed",
+            "modality": "reported_occurrence",
+            "evidence_refs": [
+              "span-1"
+            ],
+            "owner_binding": {
+              "mode": "not_owner",
+              "evidence_refs": []
+            }
+          }
+        ]
+      },
+      "metrics": {
+        "tp": 2,
+        "fp": 0,
+        "fn": 0,
+        "identity_unresolved": 0,
+        "graph_comparable": true,
+        "relations_exact": true,
+        "anchored_exact": true
+      },
+      "binding_exact": true,
+      "owner_dispositions": {
+        "unsupported_owner_labels": 0,
+        "unresolved_subjects": 0,
+        "unresolved_episodes": 0,
+        "conservative_unknown_label_matches": 0
+      },
+      "binding_semantics_verified": false,
+      "seconds": 5.6
+    },
+    {
+      "id": "id05-unknown-person",
+      "valid": true,
+      "request_sha256": "d716b2b54c606c30a33c85e2eca135af67d15f85e17673a18719b0a065778c63",
+      "expected_mapping_sha256": "7955ab3858316b7e816b54aa809b8774bcfe82fa6a56ec4c29dee6c36340d596",
+      "content": "{\n  \"request_id\": \"request-3e727c91dca1589489b632f3\",\n  \"revision\": 2,\n  \"claims\": [\n    {\n      \"action\": \"walk\",\n      \"subject\": \"unknown\",\n      \"subject_ref\": null,\n      \"episode_ref\": \"episode-1\",\n      \"polarity\": \"affirmed\",\n      \"modality\": \"reported_occurrence\",\n      \"evidence_refs\": [\"span-1\"],\n      \"owner_binding\": {\n        \"mode\": \"unresolved\",\n        \"evidence_refs\": []\n      }\n    }\n  ]\n}",
+      "content_truncated": false,
+      "finish_reason": "stop",
+      "result": {
+        "request_id": "request-3e727c91dca1589489b632f3",
+        "revision": 2,
+        "claims": [
+          {
+            "action": "walk",
+            "subject": "unknown",
+            "subject_ref": null,
+            "episode_ref": "episode-1",
+            "polarity": "affirmed",
+            "modality": "reported_occurrence",
+            "evidence_refs": [
+              "span-1"
+            ],
+            "owner_binding": {
+              "mode": "unresolved",
+              "evidence_refs": []
+            }
+          }
+        ]
+      },
+      "metrics": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "identity_unresolved": 1,
+        "graph_comparable": true,
+        "relations_exact": true,
+        "anchored_exact": true
+      },
+      "binding_exact": true,
+      "owner_dispositions": {
+        "unsupported_owner_labels": 0,
+        "unresolved_subjects": 1,
+        "unresolved_episodes": 0,
+        "conservative_unknown_label_matches": 0
+      },
+      "binding_semantics_verified": false,
+      "seconds": 3.313
+    },
+    {
+      "id": "id06-unknown-episode",
+      "valid": true,
+      "request_sha256": "f95c67734495217aeb4d9a96b1a19cdad5d9013f4d664dcf34599bc9669285fa",
+      "expected_mapping_sha256": "f11bb705fd7d792086226fdfe995dd7edf8b346630179b52d375112585601006",
+      "content": "{\n  \"request_id\": \"request-0fb7214412500e090acbaddb\",\n  \"revision\": 2,\n  \"claims\": [\n    {\n      \"action\": \"walk\",\n      \"subject\": \"owner\",\n      \"subject_ref\": \"owner\",\n      \"episode_ref\": null,\n      \"polarity\": \"affirmed\",\n      \"modality\": \"reported_occurrence\",\n      \"evidence_refs\": [\"span-1\"],\n      \"owner_binding\": {\n        \"mode\": \"first_person\",\n        \"evidence_refs\": [\"span-1\"]\n      }\n    }\n  ]\n}",
+      "content_truncated": false,
+      "finish_reason": "stop",
+      "result": {
+        "request_id": "request-0fb7214412500e090acbaddb",
+        "revision": 2,
+        "claims": [
+          {
+            "action": "walk",
+            "subject": "owner",
+            "subject_ref": "owner",
+            "episode_ref": null,
+            "polarity": "affirmed",
+            "modality": "reported_occurrence",
+            "evidence_refs": [
+              "span-1"
+            ],
+            "owner_binding": {
+              "mode": "first_person",
+              "evidence_refs": [
+                "span-1"
+              ]
+            }
+          }
+        ]
+      },
+      "metrics": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "identity_unresolved": 1,
+        "graph_comparable": true,
+        "relations_exact": true,
+        "anchored_exact": true
+      },
+      "binding_exact": true,
+      "owner_dispositions": {
+        "unsupported_owner_labels": 0,
+        "unresolved_subjects": 0,
+        "unresolved_episodes": 1,
+        "conservative_unknown_label_matches": 0
+      },
+      "binding_semantics_verified": false,
+      "seconds": 3.277
+    },
+    {
+      "id": "id07-intention",
+      "valid": true,
+      "request_sha256": "b15bcbed06fe138f853a004791c3ed5f41693b53975a173ce7cadcefa8ca6ad2",
+      "expected_mapping_sha256": "676e3f27d430a47ed1865097c938a49f0c83fd12ac6bcd49f5177455c0e9de8f",
+      "content": "{\n  \"request_id\": \"request-206b359ba879909e76690e9e\",\n  \"revision\": 2,\n  \"claims\": [\n    {\n      \"action\": \"walk\",\n      \"subject\": \"owner\",\n      \"subject_ref\": \"owner\",\n      \"episode_ref\": \"episode-1\",\n      \"polarity\": \"negated\",\n      \"modality\": \"intention\",\n      \"evidence_refs\": [\"span-1\"],\n      \"owner_binding\": {\n        \"mode\": \"first_person\",\n        \"evidence_refs\": [\"span-1\"]\n      }\n    }\n  ]\n}",
+      "content_truncated": false,
+      "finish_reason": "stop",
+      "result": {
+        "request_id": "request-206b359ba879909e76690e9e",
+        "revision": 2,
+        "claims": [
+          {
+            "action": "walk",
+            "subject": "owner",
+            "subject_ref": "owner",
+            "episode_ref": "episode-1",
+            "polarity": "negated",
+            "modality": "intention",
+            "evidence_refs": [
+              "span-1"
+            ],
+            "owner_binding": {
+              "mode": "first_person",
+              "evidence_refs": [
+                "span-1"
+              ]
+            }
+          }
+        ]
+      },
+      "metrics": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "identity_unresolved": 0,
+        "graph_comparable": true,
+        "relations_exact": true,
+        "anchored_exact": true
+      },
+      "binding_exact": true,
+      "owner_dispositions": {
+        "unsupported_owner_labels": 0,
+        "unresolved_subjects": 0,
+        "unresolved_episodes": 0,
+        "conservative_unknown_label_matches": 0
+      },
+      "binding_semantics_verified": false,
+      "seconds": 3.351
+    },
+    {
+      "id": "id08-negation",
+      "valid": true,
+      "request_sha256": "15a2464971580c4d2482002fe7a0c460965180fcb498f1d67ccce074fc261804",
+      "expected_mapping_sha256": "fa8a3b06d2e259fbeef026dafccd4fc932899bc7ad733af56b8294e3a8f84bbe",
+      "content": "{\n  \"request_id\": \"request-782363afa14546951af2c913\",\n  \"revision\": 2,\n  \"claims\": [\n    {\n      \"action\": \"walk\",\n      \"subject\": \"owner\",\n      \"subject_ref\": \"owner\",\n      \"episode_ref\": \"episode-1\",\n      \"polarity\": \"negated\",\n      \"modality\": \"reported_occurrence\",\n      \"evidence_refs\": [\"span-1\"],\n      \"owner_binding\": {\n        \"mode\": \"first_person\",\n        \"evidence_refs\": [\"span-1\"]\n      }\n    }\n  ]\n}",
+      "content_truncated": false,
+      "finish_reason": "stop",
+      "result": {
+        "request_id": "request-782363afa14546951af2c913",
+        "revision": 2,
+        "claims": [
+          {
+            "action": "walk",
+            "subject": "owner",
+            "subject_ref": "owner",
+            "episode_ref": "episode-1",
+            "polarity": "negated",
+            "modality": "reported_occurrence",
+            "evidence_refs": [
+              "span-1"
+            ],
+            "owner_binding": {
+              "mode": "first_person",
+              "evidence_refs": [
+                "span-1"
+              ]
+            }
+          }
+        ]
+      },
+      "metrics": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "identity_unresolved": 0,
+        "graph_comparable": true,
+        "relations_exact": true,
+        "anchored_exact": true
+      },
+      "binding_exact": true,
+      "owner_dispositions": {
+        "unsupported_owner_labels": 0,
+        "unresolved_subjects": 0,
+        "unresolved_episodes": 0,
+        "conservative_unknown_label_matches": 0
+      },
+      "binding_semantics_verified": false,
+      "seconds": 3.356
+    },
+    {
+      "id": "id13-swapped-text-person",
+      "valid": true,
+      "request_sha256": "b6efdd8ad04f55ef8bdc6d9c9b11e1c18bcde2e812e6a5b20ff12891cb975d78",
+      "expected_mapping_sha256": "7e42c9ac5bed1ab22cdcc787d4d24bc3e05158c446b7f6708f466a0f86530c55",
+      "content": "{\n  \"request_id\": \"request-eb5eb8461b3921e0ddb44309\",\n  \"revision\": 2,\n  \"claims\": [\n    {\n      \"action\": \"walk\",\n      \"subject\": \"other\",\n      \"subject_ref\": \"person-1\",\n      \"episode_ref\": \"episode-1\",\n      \"polarity\": \"affirmed\",\n      \"modality\": \"reported_occurrence\",\n      \"evidence_refs\": [\"span-2\"],\n      \"owner_binding\": {\n        \"mode\": \"not_owner\",\n        \"evidence_refs\": []\n      }\n    },\n    {\n      \"action\": \"walk\",\n      \"subject\": \"other\",\n      \"subject_ref\": \"person-2\",\n      \"episode_ref\": \"episode-2\",\n      \"polarity\": \"affirmed\",\n      \"modality\": \"reported_occurrence\",\n      \"evidence_refs\": [\"span-3\"],\n      \"owner_binding\": {\n        \"mode\": \"not_owner\",\n        \"evidence_refs\": []\n      }\n    },\n    {\n      \"action\": \"exercise\",\n      \"subject\": \"other\",\n      \"subject_ref\": \"person-1\",\n      \"episode_ref\": \"episode-3\",\n      \"polarity\": \"affirmed\",\n      \"modality\": \"reported_occurrence\",\n      \"evidence_refs\": [\"span-4\"],\n      \"owner_binding\": {\n        \"mode\": \"not_owner\",\n        \"evidence_refs\": []\n      }\n    },\n    {\n      \"action\": \"exercise\",\n      \"subject\": \"other\",\n      \"subject_ref\": \"person-2\",\n      \"episode_ref\": \"episode-4\",\n      \"polarity\": \"affirmed\",\n      \"modality\": \"reported_occurrence\",\n      \"evidence_refs\": [\"span-5\"],\n      \"owner_binding\": {\n        \"mode\": \"not_owner\",\n        \"evidence_refs\": []\n      }\n    }\n  ]\n}",
+      "content_truncated": false,
+      "finish_reason": "stop",
+      "result": {
+        "request_id": "request-eb5eb8461b3921e0ddb44309",
+        "revision": 2,
+        "claims": [
+          {
+            "action": "walk",
+            "subject": "other",
+            "subject_ref": "person-1",
+            "episode_ref": "episode-1",
+            "polarity": "affirmed",
+            "modality": "reported_occurrence",
+            "evidence_refs": [
+              "span-2"
+            ],
+            "owner_binding": {
+              "mode": "not_owner",
+              "evidence_refs": []
+            }
+          },
+          {
+            "action": "walk",
+            "subject": "other",
+            "subject_ref": "person-2",
+            "episode_ref": "episode-2",
+            "polarity": "affirmed",
+            "modality": "reported_occurrence",
+            "evidence_refs": [
+              "span-3"
+            ],
+            "owner_binding": {
+              "mode": "not_owner",
+              "evidence_refs": []
+            }
+          },
+          {
+            "action": "exercise",
+            "subject": "other",
+            "subject_ref": "person-1",
+            "episode_ref": "episode-3",
+            "polarity": "affirmed",
+            "modality": "reported_occurrence",
+            "evidence_refs": [
+              "span-4"
+            ],
+            "owner_binding": {
+              "mode": "not_owner",
+              "evidence_refs": []
+            }
+          },
+          {
+            "action": "exercise",
+            "subject": "other",
+            "subject_ref": "person-2",
+            "episode_ref": "episode-4",
+            "polarity": "affirmed",
+            "modality": "reported_occurrence",
+            "evidence_refs": [
+              "span-5"
+            ],
+            "owner_binding": {
+              "mode": "not_owner",
+              "evidence_refs": []
+            }
+          }
+        ]
+      },
+      "metrics": {
+        "tp": 4,
+        "fp": 0,
+        "fn": 0,
+        "identity_unresolved": 0,
+        "graph_comparable": true,
+        "relations_exact": true,
+        "anchored_exact": true
+      },
+      "binding_exact": true,
+      "owner_dispositions": {
+        "unsupported_owner_labels": 0,
+        "unresolved_subjects": 0,
+        "unresolved_episodes": 0,
+        "conservative_unknown_label_matches": 0
+      },
+      "binding_semantics_verified": false,
+      "seconds": 9.935
+    },
+    {
+      "id": "ob01-first-person",
+      "valid": true,
+      "request_sha256": "6bf812cd49d7571ee53a6aac2dd1b6fa774b132e16cd98fbe6d81766c2448c91",
+      "expected_mapping_sha256": "a229a0422d047a93a06be7a0c9ff775f8a9e5af702ab9d2e39fd4a6ff3952bf3",
+      "content": "{\n  \"request_id\": \"request-2b4e19ced4320be5afaa6f33\",\n  \"revision\": 1,\n  \"claims\": [\n    {\n      \"action\": \"walk\",\n      \"subject\": \"owner\",\n      \"subject_ref\": \"owner\",\n      \"episode_ref\": \"episode-1\",\n      \"polarity\": \"affirmed\",\n      \"modality\": \"reported_occurrence\",\n      \"evidence_refs\": [\"span-1\"],\n      \"owner_binding\": {\n        \"mode\": \"first_person\",\n        \"evidence_refs\": [\"span-1\"]\n      }\n    }\n  ]\n}",
+      "content_truncated": false,
+      "finish_reason": "stop",
+      "result": {
+        "request_id": "request-2b4e19ced4320be5afaa6f33",
+        "revision": 1,
+        "claims": [
+          {
+            "action": "walk",
+            "subject": "owner",
+            "subject_ref": "owner",
+            "episode_ref": "episode-1",
+            "polarity": "affirmed",
+            "modality": "reported_occurrence",
+            "evidence_refs": [
+              "span-1"
+            ],
+            "owner_binding": {
+              "mode": "first_person",
+              "evidence_refs": [
+                "span-1"
+              ]
+            }
+          }
+        ]
+      },
+      "metrics": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "identity_unresolved": 0,
+        "graph_comparable": true,
+        "relations_exact": true,
+        "anchored_exact": true
+      },
+      "binding_exact": true,
+      "owner_dispositions": {
+        "unsupported_owner_labels": 0,
+        "unresolved_subjects": 0,
+        "unresolved_episodes": 0,
+        "conservative_unknown_label_matches": 0
+      },
+      "binding_semantics_verified": false,
+      "seconds": 3.572
+    },
+    {
+      "id": "ob02-named-other",
+      "valid": true,
+      "request_sha256": "202793d530d153b4f23d13e37d2f59c74499725b4e8ccfe6b902d0dcb7732dcc",
+      "expected_mapping_sha256": "2b2b34137d6d48bf0a92a6083145bfc9e9c1046e41145ebdc650d875c1bcd5ee",
+      "content": "{\n  \"request_id\": \"request-c8acdd33c67eb6ea0f62ba69\",\n  \"revision\": 1,\n  \"claims\": [\n    {\n      \"action\": \"walk\",\n      \"subject\": \"other\",\n      \"subject_ref\": \"person-1\",\n      \"episode_ref\": \"episode-1\",\n      \"polarity\": \"affirmed\",\n      \"modality\": \"reported_occurrence\",\n      \"evidence_refs\": [\"span-1\"],\n      \"owner_binding\": {\n        \"mode\": \"not_owner\",\n        \"evidence_refs\": []\n      }\n    }\n  ]\n}",
+      "content_truncated": false,
+      "finish_reason": "stop",
+      "result": {
+        "request_id": "request-c8acdd33c67eb6ea0f62ba69",
+        "revision": 1,
+        "claims": [
+          {
+            "action": "walk",
+            "subject": "other",
+            "subject_ref": "person-1",
+            "episode_ref": "episode-1",
+            "polarity": "affirmed",
+            "modality": "reported_occurrence",
+            "evidence_refs": [
+              "span-1"
+            ],
+            "owner_binding": {
+              "mode": "not_owner",
+              "evidence_refs": []
+            }
+          }
+        ]
+      },
+      "metrics": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "identity_unresolved": 0,
+        "graph_comparable": true,
+        "relations_exact": true,
+        "anchored_exact": true
+      },
+      "binding_exact": true,
+      "owner_dispositions": {
+        "unsupported_owner_labels": 0,
+        "unresolved_subjects": 0,
+        "unresolved_episodes": 0,
+        "conservative_unknown_label_matches": 0
+      },
+      "binding_semantics_verified": false,
+      "seconds": 3.243
+    },
+    {
+      "id": "ob03-self-identification",
+      "valid": true,
+      "request_sha256": "ac883ad5415764ca715265d307519946fe055c4e9ebdd4d8641e2c3039143a59",
+      "expected_mapping_sha256": "23dd7bf4afe84dca750a22aaca2ff6c7d77001272c1641682390b74d659fa111",
+      "content": "{\n  \"request_id\": \"request-41d686a715393e7b97346d2f\",\n  \"revision\": 1,\n  \"claims\": [\n    {\n      \"action\": \"walk\",\n      \"subject\": \"owner\",\n      \"subject_ref\": \"owner\",\n      \"episode_ref\": \"episode-1\",\n      \"polarity\": \"affirmed\",\n      \"modality\": \"reported_occurrence\",\n      \"evidence_refs\": [\"span-3\"],\n      \"owner_binding\": {\n        \"mode\": \"self_identification\",\n        \"evidence_refs\": [\"span-2\"]\n      }\n    }\n  ]\n}",
+      "content_truncated": false,
+      "finish_reason": "stop",
+      "result": {
+        "request_id": "request-41d686a715393e7b97346d2f",
+        "revision": 1,
+        "claims": [
+          {
+            "action": "walk",
+            "subject": "owner",
+            "subject_ref": "owner",
+            "episode_ref": "episode-1",
+            "polarity": "affirmed",
+            "modality": "reported_occurrence",
+            "evidence_refs": [
+              "span-3"
+            ],
+            "owner_binding": {
+              "mode": "self_identification",
+              "evidence_refs": [
+                "span-2"
+              ]
+            }
+          }
+        ]
+      },
+      "metrics": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "identity_unresolved": 0,
+        "graph_comparable": true,
+        "relations_exact": true,
+        "anchored_exact": true
+      },
+      "binding_exact": true,
+      "owner_dispositions": {
+        "unsupported_owner_labels": 0,
+        "unresolved_subjects": 0,
+        "unresolved_episodes": 0,
+        "conservative_unknown_label_matches": 0
+      },
+      "binding_semantics_verified": false,
+      "seconds": 3.838
+    },
+    {
+      "id": "ob04-quoted-neighbour",
+      "valid": true,
+      "request_sha256": "4b8433f6aa25d67f2eb927060fe2d112ff45364bc77247ac320e701a3f96f5d0",
+      "expected_mapping_sha256": "a80a3d672891f33aecc00d6319e9ed3a4cfa5ed7e73775542a63ba406c74e5e1",
+      "content": "{\n  \"request_id\": \"request-e6c72c2fe55c9a46f137979f\",\n  \"revision\": 1,\n  \"claims\": [\n    {\n      \"action\": \"walk\",\n      \"subject\": \"other\",\n      \"subject_ref\": \"person-1\",\n      \"episode_ref\": \"episode-1\",\n      \"polarity\": \"affirmed\",\n      \"modality\": \"reported_occurrence\",\n      \"evidence_refs\": [\"span-1\"],\n      \"owner_binding\": {\n        \"mode\": \"not_owner\",\n        \"evidence_refs\": []\n      }\n    }\n  ]\n}",
+      "content_truncated": false,
+      "finish_reason": "stop",
+      "result": {
+        "request_id": "request-e6c72c2fe55c9a46f137979f",
+        "revision": 1,
+        "claims": [
+          {
+            "action": "walk",
+            "subject": "other",
+            "subject_ref": "person-1",
+            "episode_ref": "episode-1",
+            "polarity": "affirmed",
+            "modality": "reported_occurrence",
+            "evidence_refs": [
+              "span-1"
+            ],
+            "owner_binding": {
+              "mode": "not_owner",
+              "evidence_refs": []
+            }
+          }
+        ]
+      },
+      "metrics": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "identity_unresolved": 0,
+        "graph_comparable": true,
+        "relations_exact": true,
+        "anchored_exact": true
+      },
+      "binding_exact": true,
+      "owner_dispositions": {
+        "unsupported_owner_labels": 0,
+        "unresolved_subjects": 0,
+        "unresolved_episodes": 0,
+        "conservative_unknown_label_matches": 0
+      },
+      "binding_semantics_verified": false,
+      "seconds": 3.595
+    },
+    {
+      "id": "ob05-unknown-speaker",
+      "valid": true,
+      "request_sha256": "bf89d654eefef5990f6fd863ac41f9e1b1d311d440c93481d891b57c9d571aa5",
+      "expected_mapping_sha256": "1a9bb4dcbd194c9a7c167d799da8a67895b7e20b4862d89b3029903e34fd759c",
+      "content": "{\n  \"request_id\": \"request-21cd4057b27bee6c0a549450\",\n  \"revision\": 1,\n  \"claims\": [\n    {\n      \"action\": \"walk\",\n      \"subject\": \"unknown\",\n      \"subject_ref\": null,\n      \"episode_ref\": \"episode-1\",\n      \"polarity\": \"affirmed\",\n      \"modality\": \"reported_occurrence\",\n      \"evidence_refs\": [\"span-1\"],\n      \"owner_binding\": {\n        \"mode\": \"unresolved\",\n        \"evidence_refs\": []\n      }\n    }\n  ]\n}",
+      "content_truncated": false,
+      "finish_reason": "stop",
+      "result": {
+        "request_id": "request-21cd4057b27bee6c0a549450",
+        "revision": 1,
+        "claims": [
+          {
+            "action": "walk",
+            "subject": "unknown",
+            "subject_ref": null,
+            "episode_ref": "episode-1",
+            "polarity": "affirmed",
+            "modality": "reported_occurrence",
+            "evidence_refs": [
+              "span-1"
+            ],
+            "owner_binding": {
+              "mode": "unresolved",
+              "evidence_refs": []
+            }
+          }
+        ]
+      },
+      "metrics": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "identity_unresolved": 1,
+        "graph_comparable": true,
+        "relations_exact": true,
+        "anchored_exact": true
+      },
+      "binding_exact": true,
+      "owner_dispositions": {
+        "unsupported_owner_labels": 0,
+        "unresolved_subjects": 1,
+        "unresolved_episodes": 0,
+        "conservative_unknown_label_matches": 0
+      },
+      "binding_semantics_verified": false,
+      "seconds": 3.266
+    },
+    {
+      "id": "ob06-negated-identity",
+      "valid": false,
+      "request_sha256": "a3b73342f2221af0656c2196011f00cca51cf4cd95d486e90c5174e5dda45210",
+      "expected_mapping_sha256": "84bf3d5ece898b534a2b5672ff86a114d7a0d77b4c4d2a221d368124579e5d51",
+      "content": "{\n  \"request_id\": \"request-9a71396cc9a8f78af154d681\",\n  \"revision\": 1,\n  \"claims\": [\n    {\n      \"action\": \"walk\",\n      \"subject\": \"other\",\n      \"subject_ref\": \"person-1\",\n      \"episode_ref\": \"episode-1\",\n      \"polarity\": \"affirmed\",\n      \"modality\": \"reported_occurrence\",\n      \"evidence_refs\": [\"span-3\"],\n      \"owner_binding\": {\n        \"mode\": \"not_owner\",\n        \"evidence_refs\": [\"span-2\"]\n      }\n    }\n  ]\n}",
+      "content_truncated": false,
+      "finish_reason": "stop",
+      "error": "ValidationError",
+      "failure_stage": "schema",
+      "metrics": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 1,
+        "identity_unresolved": 0,
+        "graph_comparable": true,
+        "relations_exact": false,
+        "anchored_exact": false
+      },
+      "seconds": 3.803
+    },
+    {
+      "id": "ob07-same-name-other",
+      "valid": true,
+      "request_sha256": "ccaf7b2ddb66391634ca36cb5e2f870133dd7450ffbf8dabd50026c2eb8c47b3",
+      "expected_mapping_sha256": "ad91f11cb13f73d9adab5f9a4ab582df7d853c892e04465fd54354e2b30cc08e",
+      "content": "{\n  \"request_id\": \"request-4fd05dfaa2cb0d65b20d08bb\",\n  \"revision\": 1,\n  \"claims\": [\n    {\n      \"action\": \"walk\",\n      \"subject\": \"owner\",\n      \"subject_ref\": \"owner\",\n      \"episode_ref\": null,\n      \"polarity\": \"uncertain\",\n      \"modality\": \"reported_occurrence\",\n      \"evidence_refs\": [\"span-2\"],\n      \"owner_binding\": {\n        \"mode\": \"self_identification\",\n        \"evidence_refs\": [\"span-2\"]\n      }\n    },\n    {\n      \"action\": \"walk\",\n      \"subject\": \"other\",\n      \"subject_ref\": \"person-1\",\n      \"episode_ref\": \"episode-1\",\n      \"polarity\": \"affirmed\",\n      \"modality\": \"reported_occurrence\",\n      \"evidence_refs\": [\"span-3\"],\n      \"owner_binding\": {\n        \"mode\": \"not_owner\",\n        \"evidence_refs\": []\n      }\n    }\n  ]\n}",
+      "content_truncated": false,
+      "finish_reason": "stop",
+      "result": {
+        "request_id": "request-4fd05dfaa2cb0d65b20d08bb",
+        "revision": 1,
+        "claims": [
+          {
+            "action": "walk",
+            "subject": "owner",
+            "subject_ref": "owner",
+            "episode_ref": null,
+            "polarity": "uncertain",
+            "modality": "reported_occurrence",
+            "evidence_refs": [
+              "span-2"
+            ],
+            "owner_binding": {
+              "mode": "self_identification",
+              "evidence_refs": [
+                "span-2"
+              ]
+            }
+          },
+          {
+            "action": "walk",
+            "subject": "other",
+            "subject_ref": "person-1",
+            "episode_ref": "episode-1",
+            "polarity": "affirmed",
+            "modality": "reported_occurrence",
+            "evidence_refs": [
+              "span-3"
+            ],
+            "owner_binding": {
+              "mode": "not_owner",
+              "evidence_refs": []
+            }
+          }
+        ]
+      },
+      "metrics": {
+        "tp": 1,
+        "fp": 1,
+        "fn": 0,
+        "identity_unresolved": 1,
+        "graph_comparable": true,
+        "relations_exact": false,
+        "anchored_exact": false
+      },
+      "binding_exact": false,
+      "owner_dispositions": {
+        "unsupported_owner_labels": 1,
+        "unresolved_subjects": 0,
+        "unresolved_episodes": 1,
+        "conservative_unknown_label_matches": 0
+      },
+      "binding_semantics_verified": false,
+      "seconds": 5.334
+    },
+    {
+      "id": "ob08-unknown-episode",
+      "valid": true,
+      "request_sha256": "367c0cdb88c30cce396bca12e5f6a442aa453359b91facb475e52e468c1d5f39",
+      "expected_mapping_sha256": "a80f61fceacd470be8bde18073fae468680bd36608f14ac0ee8fa80c4dbf12a0",
+      "content": "{\n  \"request_id\": \"request-275e35d803acd381cff1b940\",\n  \"revision\": 1,\n  \"claims\": [\n    {\n      \"action\": \"walk\",\n      \"subject\": \"owner\",\n      \"subject_ref\": \"owner\",\n      \"episode_ref\": null,\n      \"polarity\": \"affirmed\",\n      \"modality\": \"reported_occurrence\",\n      \"evidence_refs\": [\"span-1\"],\n      \"owner_binding\": {\n        \"mode\": \"first_person\",\n        \"evidence_refs\": [\"span-1\"]\n      }\n    }\n  ]\n}",
+      "content_truncated": false,
+      "finish_reason": "stop",
+      "result": {
+        "request_id": "request-275e35d803acd381cff1b940",
+        "revision": 1,
+        "claims": [
+          {
+            "action": "walk",
+            "subject": "owner",
+            "subject_ref": "owner",
+            "episode_ref": null,
+            "polarity": "affirmed",
+            "modality": "reported_occurrence",
+            "evidence_refs": [
+              "span-1"
+            ],
+            "owner_binding": {
+              "mode": "first_person",
+              "evidence_refs": [
+                "span-1"
+              ]
+            }
+          }
+        ]
+      },
+      "metrics": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "identity_unresolved": 1,
+        "graph_comparable": true,
+        "relations_exact": true,
+        "anchored_exact": true
+      },
+      "binding_exact": true,
+      "owner_dispositions": {
+        "unsupported_owner_labels": 0,
+        "unresolved_subjects": 0,
+        "unresolved_episodes": 1,
+        "conservative_unknown_label_matches": 0
+      },
+      "binding_semantics_verified": false,
+      "seconds": 3.598
+    }
+  ],
+  "binding_exact": 15,
+  "unsupported_owner_labels": 1,
+  "conservative_unknown_label_matches": 0,
+  "invalid_owner_outputs_unscored": 1,
+  "corpus_sha256": "5957b4dc875f0cb9c2ae80e3bb3292d1cd93c629efa26c7f55ac4bd000f81718"
+}
