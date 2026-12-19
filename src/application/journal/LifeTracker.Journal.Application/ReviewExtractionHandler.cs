@@ -73,13 +73,14 @@ public sealed class ReviewExtractionHandler(IExtractionReviewRepository reposito
 
     private static string Fingerprint(ReviewExtractionCommand command, ExtractionCandidate[]? edited)
     {
-        var includesModality = edited?.Any(c => c.Modality != ClaimModality.Unspecified) == true;
+        var includesIdentity = edited?.Any(c => c.PersonId.HasValue || c.EpisodeId.HasValue) == true;
+        var includesModality = includesIdentity || edited?.Any(c => c.Modality != ClaimModality.Unspecified) == true;
         using var bytes = new MemoryStream();
         using (var json = new Utf8JsonWriter(bytes))
         {
             json.WriteStartArray();
             // Legacy edits keep their exact fingerprint and durable replay after upgrade.
-            json.WriteStringValue(includesModality ? "journal-review-v2" : "journal-review-v1");
+            json.WriteStringValue(includesIdentity ? "journal-review-v3" : includesModality ? "journal-review-v2" : "journal-review-v1");
             json.WriteStringValue(command.ProfileId);
             json.WriteStringValue(command.ExtractionId);
             json.WriteNumberValue(command.ExpectedRevision);
@@ -95,6 +96,11 @@ public sealed class ReviewExtractionHandler(IExtractionReviewRepository reposito
                     json.WriteNumberValue((int)candidate.Subject);
                     json.WriteNumberValue((int)candidate.Polarity);
                     if (includesModality) { json.WriteNumberValue((int)candidate.Modality); }
+                    if (includesIdentity)
+                    {
+                        json.WriteStringValue(candidate.PersonId?.ToString("D"));
+                        json.WriteStringValue(candidate.EpisodeId?.ToString("D"));
+                    }
                     var evidence = candidate.Evidence;
                     json.WriteStringValue(evidence.ProfileId);
                     json.WriteStringValue(evidence.ConversationId);
