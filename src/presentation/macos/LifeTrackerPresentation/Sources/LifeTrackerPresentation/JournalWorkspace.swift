@@ -1,3 +1,4 @@
+import AVFoundation
 import Foundation
 import LifeTrackerClient
 import LifeTrackerDomain
@@ -12,9 +13,20 @@ public final class JournalWorkspace {
     public private(set) var available: Bool?
     public private(set) var correctionAvailable = false
     public private(set) var historyAvailable = false
+    public private(set) var experimentalReplyAvailable = false
+    public private(set) var experimentalAudioAvailable = false
+    public private(set) var audioWorking = false
+    private var recorder: JournalAudioRecorder?
+    private var pendingAudio: (command: UUID, data: Data)?
+    private var transcriptionId: UUID?
+    private let transcriptionStore: (any PendingJournalTranscriptionStore)?
+    public var recording: Bool { recorder != nil }
+    public var canRetryAudio: Bool { pendingAudio != nil || transcriptionId != nil }
+    public private(set) var replyingTo: UUID?
+    private var replies: [UUID: (revision: Int, message: JournalMessage)] = [:]
     public var historyTarget: JournalMessage?
     public let history: JournalHistoryWorkspace
-    public var busy: Bool { loading || history.loading }
+    public var busy: Bool { loading || history.loading || replyingTo != nil || audioWorking || recording }
     public private(set) var editing: JournalEditTarget?
     public private(set) var error: String?
     public let delivery: PendingDelivery
@@ -23,7 +35,16 @@ public final class JournalWorkspace {
     private var draftCommandId: UUID?
     private var reloadRequested = false
 
-    public init(service: any JournalServicing, delivery: PendingDelivery) {
+    public convenience init(service: any JournalServicing, delivery: PendingDelivery) {
+        self.init(service: service, delivery: delivery, transcriptionStore: nil, pendingTranscription: nil)
+    }
+
+    public init(
+        service: any JournalServicing, delivery: PendingDelivery,
+        transcriptionStore: (any PendingJournalTranscriptionStore)?, pendingTranscription: UUID?
+    ) {
+        self.transcriptionStore = transcriptionStore
+        transcriptionId = pendingTranscription
         self.service = service
         self.delivery = delivery
         history = JournalHistoryWorkspace(service: service, delivery: delivery)
@@ -33,12 +54,13 @@ public final class JournalWorkspace {
         editing = delivery.pending?.diaryCorrection
     }
     public var canSend: Bool {
-        available == true && !loading && !delivery.saving && delivery.pending == nil && !delivery.backupPaused
+        available == true && !loading && !audioWorking && !recording && !delivery.saving && delivery.pending == nil && !delivery.backupPaused
             && !draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && draft.unicodeScalars.count <= 20000
             && (editing == nil || (correctionAvailable && draft != editing?.originalText))
     }
     public var canStartEditing: Bool {
         available == true && correctionAvailable && !loading && editing == nil && draft.isEmpty
+            && !recording && !audioWorking && !canRetryAudio
             && delivery.pending == nil && !delivery.saving && !delivery.backupPaused
     }
     public func beginEditing(_ record: JournalMessage) async {
@@ -96,6 +118,8 @@ public final class JournalWorkspace {
                 available = support.text
                 correctionAvailable = support.correction
                 historyAvailable = support.history
+                experimentalReplyAvailable = support.experimentalReply
+                experimentalAudioAvailable = support.experimentalAudio
             }
             guard available == true else { return }
             let page = try await service.journalMessages(cursor: reset ? nil : nextCursor)
@@ -105,6 +129,99 @@ public final class JournalWorkspace {
             self.error = "Не удалось загрузить дневник. Обновите список с начала или повторите загрузку."
         }
     }
+    public func startRecording() async {
+        guard experimentalAudioAvailable, !audioWorking, !recording, !canRetryAudio,
+            editing == nil, !delivery.backupPaused, delivery.pending == nil else { return }
+        audioWorking = true
+        error = nil
+        defer { audioWorking = false }
+        guard await AVCaptureDevice.requestAccess(for: .audio) else {
+            error = "Для записи нужен доступ к микрофону."
+            return
+        }
+        do { recorder = try JournalAudioRecorder() }
+        catch { self.error = "Не удалось начать запись." }
+    }
+
+    public func discardRecording() {
+        recorder?.discard()
+        recorder = nil
+    }
+
+    public func finishRecording() async {
+        guard let recorder, !audioWorking else { return }
+        self.recorder = nil
+        do { pendingAudio = (UUID(), try recorder.finish()) }
+        catch { self.error = "Не удалось сохранить запись."; return }
+        await processAudio()
+    }
+
+    public func processAudio() async {
+        guard !audioWorking, !delivery.backupPaused, editing == nil, delivery.pending == nil else { return }
+        audioWorking = true
+        error = nil
+        defer { audioWorking = false }
+        do {
+            if let audio = pendingAudio {
+                do {
+                    let id = try await service.submitJournalAudio(audio.data, commandID: audio.command)
+                    try transcriptionStore?.store(id)
+                    transcriptionId = id
+                    pendingAudio = nil
+                } catch ClientFailure.rejected {
+                    pendingAudio = nil
+                    error = "Не удалось принять аудио. Запишите заметку заново."
+                    return
+                }
+            }
+            guard let transcriptionId else { return }
+            for _ in 0..<120 {
+                let job = try await service.journalTranscription(id: transcriptionId)
+                if job.state == "completed" {
+                    try transcriptionStore?.store(nil)
+                    self.transcriptionId = nil
+                    if let transcript = job.transcript {
+                        draft = draft.isEmpty ? transcript : draft + "\n" + transcript
+                    } else {
+                        error = "В записи не обнаружена речь."
+                    }
+                    return
+                }
+                if job.state == "failed" || job.state == "cancelled" {
+                    try transcriptionStore?.store(nil)
+                    self.transcriptionId = nil
+                    error = "Не удалось расшифровать запись."
+                    return
+                }
+                try await Task.sleep(for: .milliseconds(500))
+            }
+            error = "Расшифровка ещё выполняется. Можно проверить её повторно."
+        } catch {
+            self.error = "Не удалось получить расшифровку. Можно повторить."
+        }
+    }
+
+    public func replyText(for record: JournalMessage) -> String? {
+        if let reply = replies[record.id], reply.revision == record.revision { return reply.message.text }
+        return record.savedReply?.text
+    }
+
+    public func requestReply(to record: JournalMessage) async {
+        guard experimentalReplyAvailable, replyingTo == nil, !delivery.backupPaused else { return }
+        replyingTo = record.id
+        error = nil
+        defer { replyingTo = nil }
+        do {
+            let reply = try await service.generateJournalReply(id: record.id, revision: record.revision)
+            guard reply.role == "assistant", reply.conversationId == record.conversationId else {
+                throw ClientFailure.invalidResponse
+            }
+            replies[record.id] = (record.revision, reply)
+        } catch {
+            self.error = "Не удалось получить локальный ответ. Проверьте модель или обновите запись."
+        }
+    }
+
     public func send() async {
         clearAcknowledgedDraft()
         guard canSend else { return }

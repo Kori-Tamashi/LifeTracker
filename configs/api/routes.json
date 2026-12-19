@@ -36,6 +36,10 @@
     "method": "PATCH"
   },
   {
+    "path": "/messages/{id}/reply",
+    "method": "POST"
+  },
+  {
     "path": "/messages/{id}/history",
     "method": "GET"
   },

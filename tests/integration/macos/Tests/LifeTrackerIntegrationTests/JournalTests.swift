@@ -55,6 +55,33 @@ struct JournalTests {
             text: "Synthetic current source.", recordedAt: .now)
     }
 
+    @Test func audioUploadUsesTheSameIdentityAndPayloadOnRetry() throws {
+        let client = try client()
+        let id = UUID()
+        let audio = Data([0x52, 0x49, 0x46, 0x46])
+        let upload = client.journalAudioRequest(audio, commandID: id)
+        #expect(upload == client.journalAudioRequest(audio, commandID: id))
+        #expect(upload.url?.path == "/api/v1/media")
+        #expect(upload.httpMethod == "POST" && upload.httpBody == audio)
+        #expect(upload.value(forHTTPHeaderField: "Authorization") == "Bearer synthetic")
+        #expect(upload.value(forHTTPHeaderField: "Content-Type") == "audio/wav")
+        #expect(upload.value(forHTTPHeaderField: "X-Command-ID") == id.uuidString)
+        #expect(upload.value(forHTTPHeaderField: "Idempotency-Key") == id.uuidString)
+    }
+
+    @Test func transcriptionStatusDecodesPendingAndCompletedWithoutARequiredTranscript() throws {
+        let pending = try StateJSON.decoder().decode(
+            JournalTranscriptionJob.self, from: Data(#"{"state":"retry_wait"}"#.utf8))
+        let silence = try StateJSON.decoder().decode(
+            JournalTranscriptionJob.self, from: Data(#"{"state":"completed","outcome":"no_speech","transcript":null}"#.utf8))
+        let speech = try StateJSON.decoder().decode(
+            JournalTranscriptionJob.self,
+            from: Data(#"{"state":"completed","outcome":"transcribed","transcript":"Я уже дома."}"#.utf8))
+        #expect(pending.state == "retry_wait" && pending.transcript == nil)
+        #expect(silence.state == "completed" && silence.outcome == "no_speech" && silence.transcript == nil)
+        #expect(speech.state == "completed" && speech.transcript == "Я уже дома.")
+    }
+
     @Test func correctionEnvelopeCannotBeReadAsAnOlderDiaryOrChangedToCreation() throws {
         let source = source()
         let target = JournalEditTarget(id: source.id, revision: source.revision, originalText: source.text)

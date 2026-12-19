@@ -66,6 +66,27 @@ public struct JournalView: View {
                     } else {
                         Text("Что произошло? Как вы себя чувствуете?").font(.headline)
                     }
+                    if workspace.experimentalAudioAvailable && workspace.editing == nil {
+                        HStack {
+                            if workspace.audioWorking {
+                                ProgressView("Обрабатывается аудио").controlSize(.small)
+                            } else if workspace.recording {
+                                Button("Остановить запись", systemImage: "stop.circle") {
+                                    Task { await workspace.finishRecording() }
+                                }
+                                Button("Удалить запись", role: .destructive) { workspace.discardRecording() }
+                            } else if workspace.canRetryAudio {
+                                Button("Проверить расшифровку") { Task { await workspace.processAudio() } }
+                                    .disabled(!connectionAvailable || workspace.delivery.backupPaused)
+                            } else {
+                                Button("Записать голосовую заметку", systemImage: "mic") {
+                                    Task { await workspace.startRecording() }
+                                }
+                                .disabled(!connectionAvailable || workspace.delivery.backupPaused
+                                    || workspace.delivery.pending != nil)
+                            }
+                        }
+                    }
                     TextEditor(text: $workspace.draft)
                         .font(.body).frame(minHeight: 140, maxHeight: 240)
                         .padding(8).background(.quaternary, in: RoundedRectangle(cornerRadius: 12))
@@ -106,6 +127,19 @@ public struct JournalView: View {
                                 }
                                 Text(record.text).textSelection(.enabled).frame(
                                     maxWidth: .infinity, alignment: .leading)
+                                if let reply = workspace.replyText(for: record) {
+                                    Text("Ответ локального ИИ").font(.caption).foregroundStyle(.secondary)
+                                    Text(reply).textSelection(.enabled)
+                                }
+                                if workspace.experimentalReplyAvailable && workspace.replyText(for: record) == nil {
+                                    if workspace.replyingTo == record.id {
+                                        ProgressView("Готовится ответ").controlSize(.small)
+                                    } else {
+                                        Button("Ответ локального ИИ") { Task { await workspace.requestReply(to: record) } }
+                                            .disabled(workspace.replyingTo != nil || workspace.delivery.backupPaused
+                                                || !connectionAvailable)
+                                    }
+                                }
                                 if workspace.correctionAvailable {
                                     Button("Исправить") { Task { await workspace.beginEditing(record) } }
                                         .disabled(!workspace.canStartEditing || !connectionAvailable)

@@ -1,3 +1,4 @@
+using System.Text.Json;
 using LifeTracker.Journal.Domain;
 using Xunit;
 
@@ -61,7 +62,63 @@ public sealed partial class SqliteJournalTests
         Assert.Equal("Вернули книгу в библиотеку.", results[0].Candidate.Evidence.Quote);
     }
 
-    private async Task AddSearchRecord(Guid profileId, Guid conversationId, string text, Guid personId, Guid episodeId)
+    [Fact]
+    public async Task SearchMeetsDevelopmentRecallAndExcludesForbiddenRecords()
+    {
+        var path = Path.Combine(AppContext.BaseDirectory, "journal-retrieval-development.json");
+        await using var stream = File.OpenRead(path);
+        var fixture = (await JsonSerializer.DeserializeAsync<RetrievalFixture>(
+            stream, new JsonSerializerOptions(JsonSerializerDefaults.Web), Ct))!;
+
+        var other = Guid.NewGuid();
+        await using var insert = store.Connection.CreateCommand();
+        insert.CommandText = "INSERT INTO profiles(id,active) VALUES($id,0);";
+        insert.Parameters.AddWithValue("$id", other.ToString("D"));
+        await insert.ExecuteNonQueryAsync(Ct);
+
+        var profiles = new Dictionary<string, Guid> { [fixture.Profile] = profile, ["other"] = other };
+        var people = fixture.Entries.Select(entry => entry.Person).OfType<string>().Distinct()
+            .ToDictionary(person => person, _ => Guid.NewGuid());
+        var episodes = fixture.Entries.Select(entry => entry.Episode).Distinct()
+            .ToDictionary(episode => episode, _ => Guid.NewGuid());
+        var conversations = new Dictionary<(Guid ProfileId, string Name), Guid>();
+        var ids = new Dictionary<string, Guid>();
+        foreach (var entry in fixture.Entries)
+        {
+            var profileId = profiles[entry.Profile];
+            var key = (profileId, entry.Conversation);
+            if (!conversations.TryGetValue(key, out var conversationId))
+            {
+                conversationId = Guid.NewGuid();
+                conversations.Add(key, conversationId);
+                await repository.SaveConversationAsync(new(profileId, conversationId, entry.Conversation, Now), Ct);
+            }
+            ids.Add(entry.Id, await AddSearchRecord(profileId, conversationId, entry.Text,
+                entry.Person is { } person ? people[person] : null, episodes[entry.Episode], entry.Status));
+        }
+
+        var forbidden = fixture.Forbidden.Select(id => ids[id]).ToHashSet();
+        var recalls = new List<double>();
+        foreach (var query in fixture.Queries)
+        {
+            var results = await repository.SearchMemoryAsync(profile, query.Text,
+                query.Person is { } person ? people[person] : null, Ct);
+            var returned = results.Select(hit => hit.Candidate.Id).ToHashSet();
+            Assert.InRange(results.Count, 0, 8);
+            Assert.Empty(returned.Intersect(forbidden));
+            if (query.Expected.Length > 0)
+            {
+                recalls.Add((double)query.Expected.Count(id => returned.Contains(ids[id])) / query.Expected.Length);
+            }
+        }
+        Assert.True(recalls.Average() >= 0.90, $"Development recall@8: {recalls.Average():P0}");
+    }
+
+    private sealed record RetrievalFixture(string Profile, RetrievalEntry[] Entries, RetrievalQuery[] Queries, string[] Forbidden);
+    private sealed record RetrievalEntry(string Id, string Episode, string Profile, string Conversation, string Status, string? Person, string Text);
+    private sealed record RetrievalQuery(string Text, string? Person, string[] Expected);
+
+    private async Task<Guid> AddSearchRecord(Guid profileId, Guid conversationId, string text, Guid? personId, Guid episodeId, string status = "accepted")
     {
         var message = Guid.NewGuid();
         var source = Guid.NewGuid();
@@ -72,6 +129,14 @@ public sealed partial class SqliteJournalTests
         var proposal = ExtractionRevision.Propose(profileId, Guid.NewGuid(), conversationId, source,
             "synthetic-retrieval-model", [candidate], Now);
         await repository.SaveProposalAsync(proposal, Ct);
-        await Decide(Review(proposal) with { ProfileId = profileId });
+        if (status != "pending")
+        {
+            await Decide(Review(proposal) with { ProfileId = profileId });
+        }
+        if (status == "superseded")
+        {
+            await Correct(Correction() with { ProfileId = profileId, MessageId = message });
+        }
+        return candidate.Id;
     }
 }

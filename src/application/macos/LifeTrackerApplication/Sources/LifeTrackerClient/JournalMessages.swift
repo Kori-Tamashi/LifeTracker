@@ -1,6 +1,12 @@
 import Foundation
 import LifeTrackerDomain
 
+public struct JournalSavedReply: Decodable, Sendable {
+    public let id: UUID
+    public let text: String
+    public let recordedAt: Date
+}
+
 public struct JournalMessage: Decodable, Sendable, Identifiable {
     public let id: UUID
     public let conversationId: UUID
@@ -8,6 +14,7 @@ public struct JournalMessage: Decodable, Sendable, Identifiable {
     public let role: String
     public let text: String
     public let recordedAt: Date
+    public let savedReply: JournalSavedReply?
 }
 public struct JournalMessagePage: Decodable, Sendable {
     public let items: [JournalMessage]
@@ -38,12 +45,28 @@ public struct JournalSupport: Sendable {
     public let text: Bool
     public let correction: Bool
     public let history: Bool
-    public init(text: Bool, correction: Bool, history: Bool) {
+    public let experimentalReply: Bool
+    public let experimentalAudio: Bool
+    public init(text: Bool, correction: Bool, history: Bool, experimentalReply: Bool = false, experimentalAudio: Bool = false) {
         self.text = text
         self.correction = correction
         self.history = history
+        self.experimentalReply = experimentalReply
+        self.experimentalAudio = experimentalAudio
     }
 }
+public struct JournalTranscriptionJob: Decodable, Sendable {
+    public let state: String
+    public let outcome: String?
+    public let transcript: String?
+}
+
+@MainActor
+public protocol PendingJournalTranscriptionStore {
+    func load() throws -> UUID?
+    func store(_ id: UUID?) throws
+}
+
 public protocol JournalServicing: Sendable {
     func journalTextAvailable() async throws -> Bool
     func journalMessages(cursor: String?) async throws -> JournalMessagePage
@@ -51,9 +74,22 @@ public protocol JournalServicing: Sendable {
     func journalMessage(id: UUID) async throws -> JournalMessage
     func journalHistoryAvailable() async throws -> Bool
     func journalHistory(id: UUID, beforeRevision: Int?) async throws -> JournalTextHistoryPage
+    func generateJournalReply(id: UUID, revision: Int) async throws -> JournalMessage
+    func submitJournalAudio(_ data: Data, commandID: UUID) async throws -> UUID
+    func journalTranscription(id: UUID) async throws -> JournalTranscriptionJob
     func journalSupport() async throws -> JournalSupport
 }
 extension JournalServicing {
+    public func submitJournalAudio(_ data: Data, commandID: UUID) async throws -> UUID {
+        throw ClientFailure.invalidResponse
+    }
+    public func journalTranscription(id: UUID) async throws -> JournalTranscriptionJob {
+        throw ClientFailure.invalidResponse
+    }
+
+    public func generateJournalReply(id: UUID, revision: Int) async throws -> JournalMessage {
+        throw ClientFailure.invalidResponse
+    }
     public func journalCorrectionAvailable() async throws -> Bool { false }
     public func journalMessage(id: UUID) async throws -> JournalMessage { throw ClientFailure.invalidResponse }
     public func journalHistoryAvailable() async throws -> Bool { false }

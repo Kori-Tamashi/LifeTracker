@@ -8,6 +8,7 @@ public interface IJournalRepository
 {
     Task SaveConversationAsync(Conversation conversation, CancellationToken ct = default);
     Task AppendMessageAsync(JournalMessage message, CancellationToken ct = default);
+    Task<JournalMessage?> AppendReplyAsync(JournalMessage reply, Guid ownerMessageId, int ownerRevision, CancellationToken ct = default);
     Task SaveProposalAsync(ExtractionRevision proposal, CancellationToken ct = default);
     Task<IReadOnlyList<JournalMessage>> ReadMessagesAsync(Guid profileId, Guid conversationId, CancellationToken ct = default);
     Task<IReadOnlyList<JournalMessage>> ReadMessageHistoryAsync(Guid profileId, Guid messageId, CancellationToken ct = default);

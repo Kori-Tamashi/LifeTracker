@@ -7,6 +7,7 @@ using LifeTracker.Journal.Application;
 using LifeTracker.Journal.Contracts;
 using LifeTracker.Journal.Infrastructure;
 using LifeTracker.Presentation.Api;
+using LifeTracker.Operations.Infrastructure;
 using LifeTracker.State.Application;
 using LifeTracker.State.Contracts;
 using LifeTracker.State.Infrastructure;
@@ -15,7 +16,8 @@ using Microsoft.AspNetCore.Hosting.Server.Features;
 
 namespace LifeTracker.Host;
 
-public sealed record ApiHostSettings(string RuntimeRoot, int Port = 17841);
+public sealed record ApiHostSettings(string RuntimeRoot, int Port = 17841, int? ExperimentalJournalModelPort = null,
+    string? ExperimentalJournalAudioRoot = null);
 
 public sealed class LocalApiHost : IAsyncDisposable
 {
@@ -52,6 +54,27 @@ public sealed class LocalApiHost : IAsyncDisposable
             clock ??= new SystemUtcClock();
             var repository = new SqliteStateRepository(store);
             var journal = new SqliteJournalRepository(store);
+            if (settings.ExperimentalJournalModelPort is { } modelPort)
+            {
+                var replyClock = clock;
+                builder.Services.AddSingleton<IJournalReplyGenerator>(_ => new LlamaJournalReplyGenerator(modelPort));
+                builder.Services.AddSingleton<IGenerateJournalReply>(services =>
+                    new GenerateJournalReplyHandler(journal, journal, services.GetRequiredService<IJournalReplyGenerator>(), replyClock));
+            }
+            if (settings.ExperimentalJournalAudioRoot is { } audioRoot)
+            {
+                if (!Path.IsPathFullyQualified(audioRoot)) { throw new ArgumentException("Expected an absolute audio runtime path."); }
+                var transcriber = new WhisperJournalAudioTranscriber(Path.Combine(audioRoot, "build/bin/whisper-cli"),
+                    Path.Combine(audioRoot, "build/bin/whisper-vad-speech-segments"),
+                    Path.Combine(audioRoot, "ggml-small.bin"), Path.Combine(audioRoot, "vad.bin"));
+                var files = new JournalAudioFiles(settings.RuntimeRoot);
+                var queue = new SqliteJobQueue(store, clock, new RandomRetryJitter());
+                builder.Services.AddSingleton(services => new JournalAudioService(
+                    profileId, new(files, queue), new(files, queue, transcriber), queue, files,
+                    services.GetRequiredService<ILogger<JournalAudioService>>()));
+                builder.Services.AddSingleton<IJournalAudioJobs>(services => services.GetRequiredService<JournalAudioService>());
+                builder.Services.AddHostedService(services => services.GetRequiredService<JournalAudioService>());
+            }
             await journal.PrepareMessageFeedAsync(profileId, ct);
             builder.Services.AddSingleton<IListJournalMessages>(new JournalMessageFeedQuery(journal,
                 new HmacJournalFeedCursorCodec(SHA256.HashData(Encoding.UTF8.GetBytes("journal-feed-v1:" + token))), clock));

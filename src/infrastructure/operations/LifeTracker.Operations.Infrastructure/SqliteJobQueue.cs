@@ -82,7 +82,16 @@ public sealed class SqliteJobQueue(SqliteStore store, IUtcClock clock, IRetryJit
         }, ct);
     }
 
-    public Task<ClaimedJob?> ClaimAsync(Guid profileId, string owner, TimeSpan leaseDuration, CancellationToken ct)
+    public Task<ClaimedJob?> ClaimAsync(Guid profileId, string owner, TimeSpan leaseDuration, CancellationToken ct) =>
+        ClaimCoreAsync(profileId, owner, leaseDuration, null, ct);
+
+    public Task<ClaimedJob?> ClaimByKindAsync(Guid profileId, string owner, TimeSpan leaseDuration, string kind, CancellationToken ct)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(kind);
+        return ClaimCoreAsync(profileId, owner, leaseDuration, kind, ct);
+    }
+
+    private Task<ClaimedJob?> ClaimCoreAsync(Guid profileId, string owner, TimeSpan leaseDuration, string? requestedKind, CancellationToken ct)
     {
         Identifiers.RequireNonEmpty(profileId, nameof(profileId));
         ArgumentException.ThrowIfNullOrWhiteSpace(owner);
@@ -100,10 +109,12 @@ public sealed class SqliteJobQueue(SqliteStore store, IUtcClock clock, IRetryJit
             long fence;
             await using (var select = Command("""
                 SELECT id,kind,input_json,attempts,fence FROM jobs WHERE profile_id=$profile AND attempts<$maximum
+                 AND ($kind IS NULL OR kind=$kind)
                  AND ((state IN ('queued','retry_wait') AND ready_ms<=$now)
                    OR (state='running' AND lease_until_ms<=$now))
                 ORDER BY ready_ms,id LIMIT 1;
-                """, transaction, ("$profile", Id(profileId)), ("$maximum", RetryPolicy.MaximumAttempts), ("$now", now.ToUnixTimeMilliseconds())))
+                """, transaction, ("$profile", Id(profileId)), ("$maximum", RetryPolicy.MaximumAttempts), ("$now", now.ToUnixTimeMilliseconds()),
+                ("$kind", requestedKind is null ? DBNull.Value : requestedKind)))
             await using (var reader = await select.ExecuteReaderAsync(ct))
             {
                 if (!await reader.ReadAsync(ct))
@@ -265,6 +276,26 @@ public sealed class SqliteJobQueue(SqliteStore store, IUtcClock clock, IRetryJit
             return new JobSnapshot(jobId, reader.GetString(0), state, reader.GetInt32(2), reader.GetInt64(3),
                 DateTimeOffset.FromUnixTimeMilliseconds(reader.GetInt64(4)), reader.IsDBNull(5) ? null : DateTimeOffset.FromUnixTimeMilliseconds(reader.GetInt64(5)),
                 reader.IsDBNull(6) ? null : reader.GetString(6));
+        }, ct);
+    }
+
+    public Task<IReadOnlyList<JsonElement>> ListActiveInputsAsync(Guid profileId, string kind, CancellationToken ct)
+    {
+        Identifiers.RequireNonEmpty(profileId, nameof(profileId));
+        ArgumentException.ThrowIfNullOrWhiteSpace(kind);
+        return store.WithConnectionAsync<IReadOnlyList<JsonElement>>(async () =>
+        {
+            await using var command = Command("""
+                SELECT input_json FROM jobs WHERE profile_id=$profile AND kind=$kind
+                AND state IN ('queued','running','retry_wait');
+                """, null, ("$profile", Id(profileId)), ("$kind", kind));
+            await using var reader = await command.ExecuteReaderAsync(ct);
+            var inputs = new List<JsonElement>();
+            while (await reader.ReadAsync(ct))
+            {
+                inputs.Add(ReadEnvelope(reader.GetString(0)).Payload);
+            }
+            return inputs;
         }, ct);
     }
 
