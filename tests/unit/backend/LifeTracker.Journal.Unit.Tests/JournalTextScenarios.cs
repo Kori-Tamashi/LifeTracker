@@ -17,11 +17,35 @@ public sealed class JournalTextScenarios
 
     // Passive port double: supplies results and records interactions; contains no persistence rules.
     private sealed class Ports : IJournalTextRepository, IJournalMessageCorrectionRepository, IJournalMessageHistoryReader,
-        IJournalFeedReader, IJournalFeedCursorCodec
+        IJournalFeedReader, IJournalFeedCursorCodec, IJournalReplyRepository, IJournalReplyGenerator
     {
         public JournalTextReceipt? Receipt { get; set; }
         public JournalTextCommit? Commit { get; private set; }
         public JournalMessage? Message { get; set; }
+        public string? SearchQuery { get; private set; }
+        public JournalReplyRequest? ReplyRequest { get; private set; }
+        public (Guid Message, int Revision)? ReplySource { get; private set; }
+        public bool RejectReply { get; set; }
+
+        public Task<IReadOnlyList<JournalSearchHit>> SearchMemoryAsync(
+            Guid profileId, string query, Guid? personId = null, CancellationToken ct = default)
+        {
+            SearchQuery = query;
+            return Task.FromResult<IReadOnlyList<JournalSearchHit>>([]);
+        }
+
+        public Task<string> GenerateAsync(JournalReplyRequest request, CancellationToken ct)
+        {
+            ReplyRequest = request;
+            return Task.FromResult("Synthetic answer");
+        }
+
+        public Task<JournalMessage?> AppendReplyAsync(
+            JournalMessage reply, Guid ownerMessageId, int ownerRevision, CancellationToken ct = default)
+        {
+            ReplySource = (ownerMessageId, ownerRevision);
+            return Task.FromResult(RejectReply ? null : reply);
+        }
         public CorrectJournalMessageCommand? Correction { get; private set; }
         public Exception? CorrectionError { get; set; }
         public int Calls { get; private set; }
@@ -52,6 +76,42 @@ public sealed class JournalTextScenarios
     private static AcceptJournalTextCommand Command() => new(Profile, Guid.NewGuid(), "synthetic-text-key", null, "Synthetic owner note");
     private static JournalMessage Message(int revision = 1, Guid? profile = null, JournalSpeaker speaker = JournalSpeaker.Owner, Guid? id = null) =>
         JournalMessage.Rehydrate(profile ?? Profile, id ?? MessageId, JournalSamples.ConversationId, Guid.NewGuid(), speaker, "Revision " + revision, Now, revision);
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task ReplyUsesBoundedSearchAndHonorsTheStorageFence(bool whitespacePrefix)
+    {
+        var ownerText = whitespacePrefix ? new string(' ', 1000) + "hi" : new string('x', 999) + "😀";
+        var ports = new Ports
+        {
+            Message = JournalMessage.Rehydrate(Profile, MessageId, JournalSamples.ConversationId, Guid.NewGuid(),
+                JournalSpeaker.Owner, ownerText, Now, 2),
+            RejectReply = whitespacePrefix,
+        };
+        var handler = new GenerateJournalReplyHandler(ports, ports, ports, new Clock());
+
+        var reply = await handler.GenerateAsync(Profile, MessageId, 2, Ct);
+
+        Assert.Equal(whitespacePrefix ? null : new string('x', 999), ports.SearchQuery);
+        Assert.Equal(ownerText, ports.ReplyRequest?.OwnerText);
+        Assert.Equal((MessageId, 2), ports.ReplySource);
+        Assert.Equal(whitespacePrefix ? null : "Synthetic answer", reply?.Text);
+        Assert.Equal(whitespacePrefix ? null : "assistant", reply?.Role);
+    }
+
+    [Fact]
+    public async Task InvalidOrStaleSourceNeverCallsTheGenerator()
+    {
+        var ports = new Ports { Message = Message(revision: 2) };
+        var handler = new GenerateJournalReplyHandler(ports, ports, ports, new Clock());
+
+        await Assert.ThrowsAsync<ArgumentException>(() => handler.GenerateAsync(Profile, MessageId, 0, Ct));
+        Assert.Null(await handler.GenerateAsync(Profile, MessageId, 1, Ct));
+        Assert.Null(ports.SearchQuery);
+        Assert.Null(ports.ReplyRequest);
+        Assert.Null(ports.ReplySource);
+    }
 
     [Fact]
     public async Task AcceptanceCreatesOwnerSourceAndOnlyCreatesConversationWhenNeeded()

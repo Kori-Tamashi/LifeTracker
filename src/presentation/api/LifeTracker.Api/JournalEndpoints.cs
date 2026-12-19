@@ -82,15 +82,15 @@ internal static class JournalEndpoints
         });
         app.MapPost("/api/v1/messages/{id}/reply", async (HttpContext context, string id) =>
         {
-            if (!Guid.TryParseExact(id, "D", out var identity) || identity == Guid.Empty)
-            {
-                throw new BadHttpRequestException("Invalid message ID.");
-            }
             var generator = context.RequestServices.GetService<IGenerateJournalReply>();
             if (generator is null)
             {
                 await ApiTransport.ErrorAsync(context, 503, "CAPABILITY_UNAVAILABLE", "Локальный ответ дневника пока недоступен.");
                 return;
+            }
+            if (!Guid.TryParseExact(id, "D", out var identity) || identity == Guid.Empty)
+            {
+                throw new BadHttpRequestException("Invalid message ID.");
             }
             _ = ApiTransport.ScopedKey(context.Request, "journal.reply");
             var body = await ApiTransport.BodyAsync<JournalReplyRequest>(context.Request, context.RequestAborted);

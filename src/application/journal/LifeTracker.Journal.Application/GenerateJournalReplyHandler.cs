@@ -12,7 +12,7 @@ public interface IJournalReplyGenerator
 }
 
 public sealed class GenerateJournalReplyHandler(
-    IJournalTextRepository textRepository, IJournalRepository journal,
+    IJournalTextRepository textRepository, IJournalReplyRepository journal,
     IJournalReplyGenerator generator, IUtcClock clock) : IGenerateJournalReply
 {
     public async Task<JournalTextRecord?> GenerateAsync(

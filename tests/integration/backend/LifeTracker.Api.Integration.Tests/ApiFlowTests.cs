@@ -299,7 +299,7 @@ public sealed partial class ApiFlowTests : IAsyncLifetime
             Assert.Equal("CAPABILITY_UNAVAILABLE", (await JsonAsync(response)).GetProperty("code").GetString());
             count++;
         }
-        Assert.Equal(45, count);
+        Assert.Equal(46, count);
     }
 
     [Fact]

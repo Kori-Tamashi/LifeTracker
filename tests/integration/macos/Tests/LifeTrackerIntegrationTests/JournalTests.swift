@@ -52,7 +52,7 @@ struct JournalTests {
     private func source(revision: Int = 3) -> JournalMessage {
         JournalMessage(
             id: UUID(), conversationId: UUID(), revision: revision, role: "owner",
-            text: "Synthetic current source.", recordedAt: .now)
+            text: "Synthetic current source.", recordedAt: .now, savedReply: nil)
     }
 
     @Test func audioUploadUsesTheSameIdentityAndPayloadOnRetry() throws {
@@ -108,7 +108,7 @@ struct JournalTests {
         let current = source()
         let stale = JournalMessage(
             id: current.id, conversationId: current.conversationId, revision: 1,
-            role: "owner", text: "Old source", recordedAt: current.recordedAt)
+            role: "owner", text: "Old source", recordedAt: current.recordedAt, savedReply: nil)
         let service = JournalStub(correctionEnabled: true, source: current)
         let state = try AssessmentWorkspace(service: service, journal: FilePendingAssessmentJournal(runtimeRoot: root))
         let diary = JournalWorkspace(service: service, delivery: state.delivery)
