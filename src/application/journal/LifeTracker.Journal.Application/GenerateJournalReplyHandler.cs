@@ -1,6 +1,6 @@
 using LifeTracker.Application.Abstractions;
-using LifeTracker.Journal.Domain;
 using LifeTracker.Journal.Contracts;
+using LifeTracker.Journal.Domain;
 
 namespace LifeTracker.Journal.Application;
 
