@@ -12,5 +12,8 @@ public interface IJournalRepository
     Task<IReadOnlyList<JournalMessage>> ReadMessagesAsync(Guid profileId, Guid conversationId, CancellationToken ct = default);
     Task<IReadOnlyList<JournalMessage>> ReadMessageHistoryAsync(Guid profileId, Guid messageId, CancellationToken ct = default);
     Task<IReadOnlyList<ExtractionRevision>> ReadHistoryAsync(Guid profileId, Guid extractionId, CancellationToken ct = default);
+    Task<IReadOnlyList<JournalSearchHit>> SearchMemoryAsync(Guid profileId, string query, Guid? personId = null, CancellationToken ct = default);
     Task<IReadOnlyList<ExtractionRevision>> ReadMemoryAsync(Guid profileId, Guid conversationId, CancellationToken ct = default);
 }
+
+public sealed record JournalSearchHit(Guid ExtractionId, int Revision, ExtractionCandidate Candidate);
