@@ -5,6 +5,7 @@
     <IsPackable>false</IsPackable>
   </PropertyGroup>
   <ItemGroup>
+    <None Include="../../../fixtures/ai/journal-retrieval-development.json" Link="journal-retrieval-development.json" CopyToOutputDirectory="PreserveNewest" />
     <ProjectReference Include="../../../../src/infrastructure/journal/LifeTracker.Journal.Infrastructure/LifeTracker.Journal.Infrastructure.csproj" />
     <PackageReference Include="xunit.v3" />
     <PackageReference Include="coverlet.MTP" PrivateAssets="all" />

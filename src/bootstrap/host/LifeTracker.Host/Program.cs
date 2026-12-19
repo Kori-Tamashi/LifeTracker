@@ -32,7 +32,10 @@ try
     var root = Environment.GetEnvironmentVariable("LIFETRACKER_RUNTIME_ROOT")
         ?? throw new InvalidOperationException("Runtime root is required.");
     var port = int.Parse(Environment.GetEnvironmentVariable("LIFETRACKER_PORT") ?? "17841", System.Globalization.CultureInfo.InvariantCulture);
-    await using var host = await LocalApiHost.CreateAsync(new(root, port));
+    var modelPort = Environment.GetEnvironmentVariable("LIFETRACKER_EXPERIMENTAL_JOURNAL_MODEL_PORT");
+    await using var host = await LocalApiHost.CreateAsync(new(root, port,
+        modelPort is null ? null : int.Parse(modelPort, System.Globalization.CultureInfo.InvariantCulture),
+        Environment.GetEnvironmentVariable("LIFETRACKER_EXPERIMENTAL_JOURNAL_AUDIO_ROOT")));
     await host.StartAsync();
     Console.WriteLine("LifeTracker API: " + host.Address);
     await host.WaitForShutdownAsync();

@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Text.Json;
 using LifeTracker.Journal.Contracts;
 using Microsoft.AspNetCore.Http.Features;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace LifeTracker.Presentation.Api;
 
@@ -11,6 +12,7 @@ public sealed record JournalMessageCreateRequest
     public string? Text { get; init; }
     public Guid? MediaId { get; init; }
 }
+public sealed record JournalReplyRequest(int ExpectedRevision);
 public sealed record JournalMessageCorrectRequest(int ExpectedRevision, string Text);
 
 internal static class JournalEndpoints
@@ -77,6 +79,24 @@ internal static class JournalEndpoints
             var receipt = await handler.ExecuteAsync(new(profileId, ApiTransport.CommandId(context.Request),
                 ApiTransport.ScopedKey(context.Request, "journal.correct"), identity, body.ExpectedRevision, body.Text), context.RequestAborted);
             await ApiTransport.WriteAsync(context, new ApiReceipt(receipt.CommandId, "completed", receipt.MessageId, receipt.Revision));
+        });
+        app.MapPost("/api/v1/messages/{id}/reply", async (HttpContext context, string id) =>
+        {
+            var generator = context.RequestServices.GetService<IGenerateJournalReply>();
+            if (generator is null)
+            {
+                await ApiTransport.ErrorAsync(context, 503, "CAPABILITY_UNAVAILABLE", "Локальный ответ дневника пока недоступен.");
+                return;
+            }
+            if (!Guid.TryParseExact(id, "D", out var identity) || identity == Guid.Empty)
+            {
+                throw new BadHttpRequestException("Invalid message ID.");
+            }
+            _ = ApiTransport.ScopedKey(context.Request, "journal.reply");
+            var body = await ApiTransport.BodyAsync<JournalReplyRequest>(context.Request, context.RequestAborted);
+            var reply = await generator.GenerateAsync(profileId, identity, body.ExpectedRevision, context.RequestAborted)
+                ?? throw new JournalMessageRevisionConflictException();
+            await ApiTransport.WriteAsync(context, reply);
         });
         app.MapGet("/api/v1/messages/{id}/history", async (HttpContext context, string id, IGetJournalTextHistory query) =>
         {

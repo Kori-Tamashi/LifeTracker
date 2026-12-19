@@ -649,6 +649,80 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+  /messages/{id}/reply:
+    post:
+      operationId: GenerateJournalReply
+      tags: [messages]
+      description: Opt-in local model reply for the specified revision of an owner message.
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema: {type: string, format: uuid}
+      - name: Idempotency-Key
+        in: header
+        required: true
+        description: Replies are deduplicated by owner message ID and source revision within the profile.
+        schema: {type: string, minLength: 8, maxLength: 128}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [expected_revision]
+              properties:
+                expected_revision: {type: integer, minimum: 1}
+      responses:
+        '200':
+          description: Saved assistant reply
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/JournalTextRecord'
+        '400':
+          description: Invalid request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Owner authentication required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Valid credential lacks scope
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Owner message not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Source revision unavailable or changed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: Semantic validation failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '503':
+          description: Local reply capability unavailable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
   /messages/{id}/history:
     get:
       operationId: GetJournalTextHistory
@@ -705,99 +779,32 @@ paths:
   /media:
     post:
       operationId: UploadMedia
-      tags:
-      - media
-      description: Durable media upload; image max20MiB/40MP, audio max50MiB/30min.
-        Reject unsupported type before acknowledging.
-      responses:
-        '200':
-          description: Success
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/MediaReceipt'
-        '400':
-          description: Invalid request
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-        '401':
-          description: Owner authentication required
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-        '404':
-          description: Not found
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-        '409':
-          description: Revision or idempotency conflict
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-        '413':
-          description: Input too large
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-        '422':
-          description: Semantic validation failed
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-        '503':
-          description: Dependency or capability unavailable
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-        '403':
-          description: Valid credential lacks scope
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
+      tags: [media]
+      description: Experimental local transcription intake for mono 16 kHz 16-bit PCM WAV up to 16 MiB.
       parameters:
       - name: Idempotency-Key
         in: header
         required: true
-        schema:
-          type: string
-          minLength: 8
-          maxLength: 128
+        schema: {type: string, minLength: 8, maxLength: 128}
+      - name: X-Command-ID
+        in: header
+        required: true
+        schema: {type: string, format: uuid}
       requestBody:
         required: true
         content:
-          multipart/form-data:
-            schema:
-              type: object
-              additionalProperties: false
-              properties:
-                file:
-                  type: string
-                  format: binary
-              required:
-              - file
-  /jobs/{id}:
-    get:
-      operationId: GetJob
-      tags:
-      - jobs
-      description: GetJob
+          audio/wav:
+            schema: {type: string, format: binary}
       responses:
-        '200':
-          description: Success
+        '202':
+          description: Transcription accepted
+          headers:
+            Location:
+              schema: {type: string}
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/Job'
+                $ref: '#/components/schemas/JournalAudioReceipt'
         '400':
           description: Invalid request
           content:
@@ -810,14 +817,14 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
-        '404':
-          description: Not found
+        '403':
+          description: Valid credential lacks scope
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
         '409':
-          description: Revision or idempotency conflict
+          description: Idempotency conflict
           content:
             application/json:
               schema:
@@ -828,14 +835,49 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+        '415':
+          description: WAV required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
         '422':
-          description: Semantic validation failed
+          description: Invalid WAV
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
         '503':
-          description: Dependency or capability unavailable
+          description: Local audio capability unavailable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /jobs/{id}:
+    get:
+      operationId: GetJob
+      tags: [jobs]
+      description: Read the status and optional transcript of a local WAV job.
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema: {type: string, format: uuid}
+      responses:
+        '200':
+          description: Local transcription status
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/JournalAudioStatus'
+        '400':
+          description: Invalid request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Owner authentication required
           content:
             application/json:
               schema:
@@ -846,13 +888,18 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
-      parameters:
-      - name: id
-        in: path
-        required: true
-        schema:
-          type: string
-          minLength: 1
+        '404':
+          description: Job not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '503':
+          description: Local audio capability unavailable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
   /jobs/{id}/retry:
     post:
       operationId: RetryJob
@@ -4357,7 +4404,38 @@ components:
         recorded_at:
           type: string
           format: date-time
+        saved_reply:
+          type: object
+          additionalProperties: false
+          required: [id, text, recorded_at]
+          properties:
+            id: {type: string, format: uuid}
+            text: {type: string, minLength: 1, maxLength: 20000}
+            recorded_at: {type: string, format: date-time}
       required: [id, conversation_id, revision, role, text, recorded_at]
+    JournalAudioReceipt:
+      type: object
+      additionalProperties: false
+      required: [command_id, job_id]
+      properties:
+        command_id: {type: string, format: uuid}
+        job_id: {type: string, format: uuid}
+    JournalAudioStatus:
+      type: object
+      additionalProperties: false
+      required: [job_id, state]
+      properties:
+        job_id: {type: string, format: uuid}
+        state:
+          type: string
+          enum: [queued, running, retry_wait, completed, failed, cancelled]
+        outcome:
+          type: string
+          nullable: true
+          enum: [transcribed, no_speech, null]
+        transcript:
+          type: string
+          nullable: true
     MediaReceipt:
       type: object
       additionalProperties: false

@@ -1,0 +1,26 @@
+{
+  "scope": "synthetic development only",
+  "profile": "primary",
+  "entries": [
+    {"id": "walk-old", "episode": "park-walk", "revision": 1, "profile": "primary", "conversation": "journal", "status": "superseded", "person": "anna-friend", "text": "Гулял с Анной рядом с вокзалом."},
+    {"id": "walk-current", "episode": "park-walk", "revision": 2, "profile": "primary", "conversation": "journal", "status": "accepted", "person": "anna-friend", "text": "Уточнение: гулял с Анной в парке у реки."},
+    {"id": "library", "episode": "library-visit", "revision": 1, "profile": "primary", "conversation": "past-journal", "status": "accepted", "person": "anna-friend", "text": "Анна вернула книгу в библиотеку."},
+    {"id": "meeting", "episode": "design-meeting", "revision": 1, "profile": "primary", "conversation": "journal", "status": "accepted", "person": "anna-colleague", "text": "Коллега Анна представила макет на встрече."},
+    {"id": "walk-solo", "episode": "solo-walk", "revision": 1, "profile": "primary", "conversation": "journal", "status": "accepted", "person": null, "text": "Гулял один вокруг озера."},
+    {"id": "library-loan", "episode": "solo-library", "revision": 1, "profile": "primary", "conversation": "journal", "status": "accepted", "person": null, "text": "Вернул свою книгу в библиотеку."},
+    {"id": "colleague-walk", "episode": "colleague-park", "revision": 1, "profile": "primary", "conversation": "journal", "status": "accepted", "person": "anna-colleague", "text": "В обед гулял в парке с коллегой Анной."},
+    {"id": "colleague-book", "episode": "colleague-book", "revision": 1, "profile": "primary", "conversation": "journal", "status": "accepted", "person": "anna-colleague", "text": "Коллега Анна взяла книгу на встречу."},
+    {"id": "work-review", "episode": "work-review", "revision": 1, "profile": "primary", "conversation": "journal", "status": "accepted", "person": null, "text": "На встрече обсудили макет и подготовили список правок."},
+    {"id": "bridge-photo", "episode": "bridge-photo", "revision": 1, "profile": "primary", "conversation": "journal", "status": "accepted", "person": null, "text": "Снял старый мост на прогулке у реки."},
+    {"id": "unreviewed", "episode": "bridge-run", "revision": 1, "profile": "primary", "conversation": "journal", "status": "pending", "person": null, "text": "Пробежка через старый мост."},
+    {"id": "outside", "episode": "other-profile-park", "revision": 1, "profile": "other", "conversation": "journal", "status": "accepted", "person": "anna-friend", "text": "Гулял с Анной в парке у реки."}
+  ],
+  "queries": [
+    {"text": "Где мы гуляли с Анной?", "person": "anna-friend", "expected": ["walk-current"]},
+    {"text": "Куда Анна отнесла книгу?", "person": "anna-friend", "expected": ["library"]},
+    {"text": "Что показала коллега Анна?", "person": "anna-colleague", "expected": ["meeting"]},
+    {"text": "Что делала моя подруга Анна?", "person": "anna-friend", "expected": ["walk-current", "library"]},
+    {"text": "Кто бежал через старый мост?", "person": null, "expected": []}
+  ],
+  "forbidden": ["walk-old", "unreviewed", "outside"]
+}

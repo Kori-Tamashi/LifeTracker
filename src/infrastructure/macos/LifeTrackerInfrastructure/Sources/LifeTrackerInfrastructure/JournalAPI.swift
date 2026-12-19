@@ -14,8 +14,40 @@ extension LocalAPIClient: JournalServicing {
         let names = try await journalEnabledCapabilities()
         return JournalSupport(
             text: names.contains("journal.text") && names.contains("journal.feed"),
-            correction: names.contains("journal.correct"), history: names.contains("journal.history"))
+            correction: names.contains("journal.correct"), history: names.contains("journal.history"),
+            experimentalReply: names.contains("journal.reply.experimental"),
+            experimentalAudio: names.contains("journal.audio.experimental"))
     }
+    public func generateJournalReply(id: UUID, revision: Int) async throws -> JournalMessage {
+        var request = authorizedRequest(path: "messages/\(id.uuidString)/reply")
+        request.httpMethod = "POST"
+        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        request.setValue("\(id.uuidString):\(revision)", forHTTPHeaderField: "Idempotency-Key")
+        request.httpBody = try JSONEncoder().encode(["expected_revision": revision])
+        return try StateJSON.decoder().decode(JournalMessage.self, from: await send(request))
+    }
+
+    public func submitJournalAudio(_ data: Data, commandID: UUID) async throws -> UUID {
+        struct Receipt: Decodable { let jobId: UUID }
+        let request = journalAudioRequest(data, commandID: commandID)
+        return try StateJSON.decoder().decode(Receipt.self, from: await send(request, expectedStatus: 202)).jobId
+    }
+
+    func journalAudioRequest(_ data: Data, commandID: UUID) -> URLRequest {
+        var request = authorizedRequest(path: "media")
+        request.httpMethod = "POST"
+        request.httpBody = data
+        request.setValue("audio/wav", forHTTPHeaderField: "Content-Type")
+        request.setValue(commandID.uuidString, forHTTPHeaderField: "X-Command-ID")
+        request.setValue(commandID.uuidString, forHTTPHeaderField: "Idempotency-Key")
+        return request
+    }
+
+    public func journalTranscription(id: UUID) async throws -> JournalTranscriptionJob {
+        try StateJSON.decoder().decode(
+            JournalTranscriptionJob.self, from: await send(authorizedRequest(path: "jobs/\(id.uuidString)")))
+    }
+
     private func journalCapabilities(_ names: [String]) async throws -> Bool {
         let enabled = try await journalEnabledCapabilities()
         return names.allSatisfy { enabled.contains($0) }
