@@ -73,7 +73,8 @@ struct JournalTests {
         let pending = try StateJSON.decoder().decode(
             JournalTranscriptionJob.self, from: Data(#"{"state":"retry_wait"}"#.utf8))
         let silence = try StateJSON.decoder().decode(
-            JournalTranscriptionJob.self, from: Data(#"{"state":"completed","outcome":"no_speech","transcript":null}"#.utf8))
+            JournalTranscriptionJob.self,
+            from: Data(#"{"state":"completed","outcome":"no_speech","transcript":null}"#.utf8))
         let speech = try StateJSON.decoder().decode(
             JournalTranscriptionJob.self,
             from: Data(#"{"state":"completed","outcome":"transcribed","transcript":"Я уже дома."}"#.utf8))

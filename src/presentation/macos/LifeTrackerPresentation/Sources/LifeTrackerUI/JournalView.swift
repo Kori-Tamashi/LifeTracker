@@ -82,8 +82,9 @@ public struct JournalView: View {
                                 Button("Записать голосовую заметку", systemImage: "mic") {
                                     Task { await workspace.startRecording() }
                                 }
-                                .disabled(!connectionAvailable || workspace.delivery.backupPaused
-                                    || workspace.delivery.pending != nil)
+                                .disabled(
+                                    !connectionAvailable || workspace.delivery.backupPaused
+                                        || workspace.delivery.pending != nil)
                             }
                         }
                     }
@@ -135,8 +136,11 @@ public struct JournalView: View {
                                     if workspace.replyingTo == record.id {
                                         ProgressView("Готовится ответ").controlSize(.small)
                                     } else {
-                                        Button("Ответ локального ИИ") { Task { await workspace.requestReply(to: record) } }
-                                            .disabled(workspace.replyingTo != nil || workspace.delivery.backupPaused
+                                        Button("Ответ локального ИИ") {
+                                            Task { await workspace.requestReply(to: record) }
+                                        }
+                                        .disabled(
+                                            workspace.replyingTo != nil || workspace.delivery.backupPaused
                                                 || !connectionAvailable)
                                     }
                                 }

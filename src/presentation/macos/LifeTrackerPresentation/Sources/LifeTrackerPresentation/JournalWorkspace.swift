@@ -54,7 +54,8 @@ public final class JournalWorkspace {
         editing = delivery.pending?.diaryCorrection
     }
     public var canSend: Bool {
-        available == true && !loading && !audioWorking && !recording && !delivery.saving && delivery.pending == nil && !delivery.backupPaused
+        available == true && !loading && !audioWorking && !recording && !delivery.saving && delivery.pending == nil
+            && !delivery.backupPaused
             && !draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && draft.unicodeScalars.count <= 20000
             && (editing == nil || (correctionAvailable && draft != editing?.originalText))
     }
@@ -131,7 +132,8 @@ public final class JournalWorkspace {
     }
     public func startRecording() async {
         guard experimentalAudioAvailable, !audioWorking, !recording, !canRetryAudio,
-            editing == nil, !delivery.backupPaused, delivery.pending == nil else { return }
+            editing == nil, !delivery.backupPaused, delivery.pending == nil
+        else { return }
         audioWorking = true
         error = nil
         defer { audioWorking = false }
@@ -139,8 +141,7 @@ public final class JournalWorkspace {
             error = "Для записи нужен доступ к микрофону."
             return
         }
-        do { recorder = try JournalAudioRecorder() }
-        catch { self.error = "Не удалось начать запись." }
+        do { recorder = try JournalAudioRecorder() } catch { self.error = "Не удалось начать запись." }
     }
 
     public func discardRecording() {
@@ -151,8 +152,10 @@ public final class JournalWorkspace {
     public func finishRecording() async {
         guard let recorder, !audioWorking else { return }
         self.recorder = nil
-        do { pendingAudio = (UUID(), try recorder.finish()) }
-        catch { self.error = "Не удалось сохранить запись."; return }
+        do { pendingAudio = (UUID(), try recorder.finish()) } catch {
+            self.error = "Не удалось сохранить запись."
+            return
+        }
         await processAudio()
     }
 

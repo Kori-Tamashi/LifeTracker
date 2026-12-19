@@ -47,7 +47,9 @@ public struct JournalSupport: Sendable {
     public let history: Bool
     public let experimentalReply: Bool
     public let experimentalAudio: Bool
-    public init(text: Bool, correction: Bool, history: Bool, experimentalReply: Bool = false, experimentalAudio: Bool = false) {
+    public init(
+        text: Bool, correction: Bool, history: Bool, experimentalReply: Bool = false, experimentalAudio: Bool = false
+    ) {
         self.text = text
         self.correction = correction
         self.history = history

@@ -8,14 +8,16 @@ final class JournalAudioRecorder {
 
     init() throws {
         url = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString + ".wav")
-        recorder = try AVAudioRecorder(url: url, settings: [
-            AVFormatIDKey: kAudioFormatLinearPCM,
-            AVSampleRateKey: 16000,
-            AVNumberOfChannelsKey: 1,
-            AVLinearPCMBitDepthKey: 16,
-            AVLinearPCMIsFloatKey: false,
-            AVLinearPCMIsBigEndianKey: false,
-        ])
+        recorder = try AVAudioRecorder(
+            url: url,
+            settings: [
+                AVFormatIDKey: kAudioFormatLinearPCM,
+                AVSampleRateKey: 16000,
+                AVNumberOfChannelsKey: 1,
+                AVLinearPCMBitDepthKey: 16,
+                AVLinearPCMIsFloatKey: false,
+                AVLinearPCMIsBigEndianKey: false,
+            ])
         guard recorder.record(forDuration: 300) else {
             try? FileManager.default.removeItem(at: url)
             throw CocoaError(.fileWriteUnknown)
