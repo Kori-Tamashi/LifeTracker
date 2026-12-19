@@ -659,6 +659,11 @@ paths:
         in: path
         required: true
         schema: {type: string, format: uuid}
+      - name: Idempotency-Key
+        in: header
+        required: true
+        description: Replies are deduplicated by owner message ID and source revision within the profile.
+        schema: {type: string, minLength: 8, maxLength: 128}
       requestBody:
         required: true
         content:

@@ -92,6 +92,7 @@ internal static class JournalEndpoints
                 await ApiTransport.ErrorAsync(context, 503, "CAPABILITY_UNAVAILABLE", "Локальный ответ дневника пока недоступен.");
                 return;
             }
+            _ = ApiTransport.ScopedKey(context.Request, "journal.reply");
             var body = await ApiTransport.BodyAsync<JournalReplyRequest>(context.Request, context.RequestAborted);
             var reply = await generator.GenerateAsync(profileId, identity, body.ExpectedRevision, context.RequestAborted)
                 ?? throw new JournalMessageRevisionConflictException();

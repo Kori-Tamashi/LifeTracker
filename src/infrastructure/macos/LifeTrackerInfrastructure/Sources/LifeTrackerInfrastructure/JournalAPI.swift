@@ -22,6 +22,7 @@ extension LocalAPIClient: JournalServicing {
         var request = authorizedRequest(path: "messages/\(id.uuidString)/reply")
         request.httpMethod = "POST"
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        request.setValue("\(id.uuidString):\(revision)", forHTTPHeaderField: "Idempotency-Key")
         request.httpBody = try JSONEncoder().encode(["expected_revision": revision])
         return try StateJSON.decoder().decode(JournalMessage.self, from: await send(request))
     }
