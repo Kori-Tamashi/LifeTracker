@@ -326,6 +326,7 @@
         "dependencies": {
           "LifeTracker.Api": "[1.0.0, )",
           "LifeTracker.Journal.Infrastructure": "[1.0.0, )",
+          "LifeTracker.Operations.Infrastructure": "[1.0.0, )",
           "LifeTracker.State.Infrastructure": "[1.0.0, )"
         }
       },
