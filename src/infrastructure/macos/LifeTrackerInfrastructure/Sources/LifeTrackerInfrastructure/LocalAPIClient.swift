@@ -39,10 +39,10 @@ public struct LocalAPIClient: Sendable {
         try CurrentState.decode(await send(currentStateRequest()))
     }
 
-    func send(_ request: URLRequest) async throws -> Data {
+    func send(_ request: URLRequest, expectedStatus: Int = 200) async throws -> Data {
         let (data, response) = try await session.data(for: request)
         guard let response = response as? HTTPURLResponse else { throw ClientFailure.invalidResponse }
-        guard response.statusCode == 200 else {
+        guard response.statusCode == expectedStatus else {
             struct Failure: Decodable { let code: String }
             let code = (try? JSONDecoder().decode(Failure.self, from: data).code) ?? "UNKNOWN"
             throw Self.failure(status: response.statusCode, code: code)

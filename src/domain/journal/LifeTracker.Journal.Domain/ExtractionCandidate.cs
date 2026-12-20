@@ -52,9 +52,12 @@ public sealed record ExtractionCandidate
     public ClaimPolarity Polarity { get; }
     public ClaimModality Modality { get; }
     public EvidenceSpan Evidence { get; }
+    public Guid? PersonId { get; }
+    public Guid? EpisodeId { get; }
 
     public ExtractionCandidate(Guid id, ExtractionKind kind, string content, ClaimSubject subject,
-        ClaimPolarity polarity, EvidenceSpan evidence, ClaimModality modality = ClaimModality.Unspecified)
+        ClaimPolarity polarity, EvidenceSpan evidence, ClaimModality modality = ClaimModality.Unspecified,
+        Guid? personId = null, Guid? episodeId = null)
     {
         Id = Identifiers.RequireNonEmpty(id, nameof(id));
         if (!Enum.IsDefined(kind) || !Enum.IsDefined(subject) || !Enum.IsDefined(polarity) || !Enum.IsDefined(modality))
@@ -69,5 +72,7 @@ public sealed record ExtractionCandidate
         Polarity = polarity;
         Modality = modality;
         Evidence = evidence;
+        PersonId = personId is Guid person ? Identifiers.RequireNonEmpty(person, nameof(personId)) : null;
+        EpisodeId = episodeId is Guid episode ? Identifiers.RequireNonEmpty(episode, nameof(episodeId)) : null;
     }
 }

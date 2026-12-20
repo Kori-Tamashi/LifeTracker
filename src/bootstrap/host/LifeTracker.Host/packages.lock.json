@@ -113,6 +113,26 @@
       "lifetracker.kernel": {
         "type": "Project"
       },
+      "lifetracker.operations.application": {
+        "type": "Project",
+        "dependencies": {
+          "LifeTracker.Application.Abstractions": "[1.0.0, )",
+          "LifeTracker.Operations.Domain": "[1.0.0, )"
+        }
+      },
+      "lifetracker.operations.domain": {
+        "type": "Project",
+        "dependencies": {
+          "LifeTracker.Kernel": "[1.0.0, )"
+        }
+      },
+      "lifetracker.operations.infrastructure": {
+        "type": "Project",
+        "dependencies": {
+          "LifeTracker.Infrastructure.Shared": "[1.0.0, )",
+          "LifeTracker.Operations.Application": "[1.0.0, )"
+        }
+      },
       "lifetracker.state.application": {
         "type": "Project",
         "dependencies": {

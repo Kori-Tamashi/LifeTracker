@@ -3,7 +3,10 @@ namespace LifeTracker.Journal.Contracts;
 public sealed record AcceptJournalTextCommand(Guid ProfileId, Guid CommandId, string IdempotencyKey,
     Guid? ConversationId, string Text);
 public sealed record JournalTextReceipt(Guid CommandId, Guid MessageId, Guid ConversationId, int Revision, DateTimeOffset RecordedAt);
-public sealed record JournalTextRecord(Guid Id, Guid ConversationId, int Revision, string Role, string Text, DateTimeOffset RecordedAt);
+public sealed record JournalSavedReply(Guid Id, string Text, DateTimeOffset RecordedAt);
+public sealed record JournalTextRecord(Guid Id, Guid ConversationId, int Revision, string Role, string Text, DateTimeOffset RecordedAt,
+    [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    JournalSavedReply? SavedReply = null);
 
 public interface IAcceptJournalText
 {
@@ -37,4 +40,9 @@ public interface IGetJournalTextHistory
 {
     Task<JournalTextHistoryPage> ExecuteAsync(Guid profileId, Guid messageId, int limit = 25,
         int? beforeRevision = null, CancellationToken ct = default);
+}
+
+public interface IGenerateJournalReply
+{
+    Task<JournalTextRecord?> GenerateAsync(Guid profileId, Guid messageId, int expectedRevision, CancellationToken ct);
 }

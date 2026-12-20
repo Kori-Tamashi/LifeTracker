@@ -1,4 +1,5 @@
 using LifeTracker.Journal.Application;
+using LifeTracker.Journal.Contracts;
 
 namespace LifeTracker.Journal.Infrastructure;
 
@@ -31,23 +32,35 @@ public sealed partial class SqliteJournalRepository
                 watermark = Convert.ToInt64(await sequence.ExecuteScalarAsync(ct));
             }
             await using var command = Command("""
-                SELECT e.id,r.revision,r.status,r.body_json,original.recorded_ms FROM entities e
+                SELECT e.id,r.revision,r.status,r.body_json,original.recorded_ms,answer.entity_id,answer.status,answer.body_json FROM entities e
                 JOIN revisions r ON r.profile_id=e.profile_id AND r.entity_id=e.id
                 JOIN revisions original ON original.profile_id=e.profile_id AND original.entity_id=e.id AND original.revision=1
+                LEFT JOIN source_events reply ON reply.profile_id=e.profile_id AND reply.source=$reply
+                    AND reply.external_id=e.id || ':' || r.revision
+                LEFT JOIN revisions answer ON answer.profile_id=e.profile_id AND answer.revision=1
+                    AND answer.entity_id=json_extract(reply.receipt_json,'$.EntityId')
+                    AND EXISTS(SELECT 1 FROM state_commits c WHERE c.profile_id=answer.profile_id
+                        AND c.entity_id=answer.entity_id AND c.revision=answer.revision AND c.sequence<=$watermark)
                 WHERE e.profile_id=$p AND e.kind=$kind
                     AND r.revision=(SELECT MAX(c.revision) FROM state_commits c
                         WHERE c.profile_id=e.profile_id AND c.entity_id=e.id AND c.sequence<=$watermark)
                     AND json_extract(r.body_json,'$.Speaker')=0
                     AND ($last IS NULL OR original.recorded_ms<$last OR (original.recorded_ms=$last AND e.id>$id))
                 ORDER BY original.recorded_ms DESC,e.id ASC LIMIT $take;
-                """, null, ("$p", Id(profileId)), ("$kind", MessageKind), ("$watermark", watermark.Value),
+                """, null, ("$p", Id(profileId)), ("$kind", MessageKind), ("$watermark", watermark.Value), ("$reply", ReplySource),
                 ("$last", lastMilliseconds is null ? DBNull.Value : lastMilliseconds.Value), ("$id", lastId is null ? DBNull.Value : Id(lastId.Value)), ("$take", take));
             var items = new List<JournalFeedItem>();
             await using var reader = await command.ExecuteReaderAsync(ct);
             while (await reader.ReadAsync(ct))
             {
                 var raw = new Raw(Guid.Parse(reader.GetString(0)), reader.GetInt32(1), reader.GetString(2), reader.GetString(3));
-                items.Add(new(Message(profileId, raw), reader.GetInt64(4)));
+                JournalSavedReply? savedReply = null;
+                if (!reader.IsDBNull(5))
+                {
+                    var answer = Message(profileId, new Raw(Guid.Parse(reader.GetString(5)), 1, reader.GetString(6), reader.GetString(7)));
+                    savedReply = new(answer.Id, answer.Text, answer.RecordedAt);
+                }
+                items.Add(new(Message(profileId, raw), reader.GetInt64(4), savedReply));
             }
             return new JournalFeedSlice(watermark.Value, items.AsReadOnly());
         }, ct);

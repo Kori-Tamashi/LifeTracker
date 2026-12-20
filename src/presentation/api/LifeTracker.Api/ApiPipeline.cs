@@ -55,6 +55,7 @@ public static class ApiPipeline
                     InvalidHistoryCursorException => (400, "VALIDATION_ERROR", "Курсор недействителен; обновите историю."),
                     JsonException => (400, "VALIDATION_ERROR", "Некорректный JSON запроса."),
                     BadHttpRequestException bad => (bad.StatusCode == 413 ? 413 : 400, "VALIDATION_ERROR", "Некорректный HTTP-запрос."),
+                    JournalAudioConflictException => (409, "IDEMPOTENCY_CONFLICT", "Этот ключ уже использован для другого аудио."),
                     ArgumentException => (422, "VALIDATION_ERROR", "Некорректные значения запроса."),
                     _ => (503, "PROCESSING_UNAVAILABLE", "Обработка временно недоступна.")
                 };
@@ -103,12 +104,13 @@ public static class ApiPipeline
             await ApiTransport.WriteAsync(context, page);
         });
         JournalEndpoints.Map(app, profileId);
+        JournalAudioEndpoints.Map(app, profileId);
         app.MapGet("/api/v1/capabilities", (HttpContext context) => ApiTransport.WriteAsync(context, new
         {
             items = new object[] { new { name = "state", status = "enabled" }, new { name = "activity.apple", status = "unqualified" },
-                new { name = "journal", status = "disabled" }, new { name = "journal.text", status = "enabled" }, new { name = "journal.feed", status = "enabled" }, new { name = "journal.correct", status = "enabled" }, new { name = "journal.history", status = "enabled" }, new { name = "ai.dialogue", status = "unqualified" }, new { name = "finance", status = "disabled" }, new { name = "quests", status = "disabled" } }
+                new { name = "journal", status = "disabled" }, new { name = "journal.text", status = "enabled" }, new { name = "journal.feed", status = "enabled" }, new { name = "journal.correct", status = "enabled" }, new { name = "journal.history", status = "enabled" }, new { name = "ai.dialogue", status = "unqualified" }, new { name = "journal.audio.experimental", status = context.RequestServices.GetService(typeof(IJournalAudioJobs)) is null ? "disabled" : "enabled" }, new { name = "journal.reply.experimental", status = context.RequestServices.GetService(typeof(IGenerateJournalReply)) is null ? "disabled" : "enabled" }, new { name = "finance", status = "disabled" }, new { name = "quests", status = "disabled" } }
         }));
-        var enabled = new HashSet<string>(StringComparer.Ordinal) { "GET /state/current", "GET /assessments", "POST /assessments", "PATCH /assessments/{id}", "GET /capabilities", "POST /messages", "GET /messages", "GET /messages/{id}", "PATCH /messages/{id}", "GET /messages/{id}/history" };
+        var enabled = new HashSet<string>(StringComparer.Ordinal) { "GET /state/current", "GET /assessments", "POST /assessments", "PATCH /assessments/{id}", "GET /capabilities", "POST /messages", "GET /messages", "GET /messages/{id}", "PATCH /messages/{id}", "GET /messages/{id}/history", "POST /messages/{id}/reply", "POST /media", "GET /jobs/{id}" };
         using var stream = typeof(ApiPipeline).Assembly.GetManifestResourceStream("LifeTracker.Api.Routes.json")!;
         var routes = JsonSerializer.Deserialize<Route[]>(stream, new JsonSerializerOptions { PropertyNameCaseInsensitive = true })!;
         foreach (var route in routes.Where(r => !enabled.Contains(r.Method + " " + r.Path)))

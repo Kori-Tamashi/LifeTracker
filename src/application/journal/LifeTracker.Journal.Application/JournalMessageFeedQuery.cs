@@ -7,7 +7,7 @@ using LifeTracker.Journal.Domain;
 
 namespace LifeTracker.Journal.Application;
 
-public sealed record JournalFeedItem(JournalMessage Message, long RecordedMilliseconds);
+public sealed record JournalFeedItem(JournalMessage Message, long RecordedMilliseconds, JournalSavedReply? SavedReply = null);
 public sealed record JournalFeedSlice(long Watermark, IReadOnlyList<JournalFeedItem> Items);
 public sealed record JournalFeedCursor(long Watermark, long LastMilliseconds, Guid LastId, long Expires, string QueryHash);
 public interface IJournalFeedReader
@@ -33,7 +33,7 @@ public sealed class JournalMessageFeedQuery(IJournalFeedReader reader, IJournalF
             throw new InvalidJournalCursorException();
         }
         var slice = await reader.ReadFeedAsync(profileId, continuation?.Watermark, continuation?.LastMilliseconds, continuation?.LastId, limit + 1, ct);
-        var page = slice.Items.Take(limit).Select(item => item.Message).ToArray();
+        var page = slice.Items.Take(limit).ToArray();
         string? next = null;
         if (slice.Items.Count > limit)
         {
@@ -41,7 +41,7 @@ public sealed class JournalMessageFeedQuery(IJournalFeedReader reader, IJournalF
             next = codec.Encode(new(slice.Watermark, last.RecordedMilliseconds, last.Message.Id,
                 continuation?.Expires ?? clock.UtcNow.AddHours(24).ToUnixTimeSeconds(), hash));
         }
-        return new(Array.AsReadOnly(page.Select(message => new JournalTextRecord(message.Id, message.ConversationId, message.Revision,
-            "owner", message.Text, message.RecordedAt)).ToArray()), next);
+        return new(Array.AsReadOnly(page.Select(item => new JournalTextRecord(item.Message.Id, item.Message.ConversationId, item.Message.Revision,
+            "owner", item.Message.Text, item.Message.RecordedAt, item.SavedReply)).ToArray()), next);
     }
 }
