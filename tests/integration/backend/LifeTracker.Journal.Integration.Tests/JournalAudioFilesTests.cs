@@ -35,4 +35,29 @@ public sealed partial class SqliteJournalTests
         Assert.False(Directory.Exists(Path.GetDirectoryName(file)));
     }
 
+    [Theory]
+    [InlineData(0, "exit 1", null)]
+    [InlineData(1, "printf '   \n'", null)]
+    [InlineData(1, "printf 'Synthetic transcription\n'", "Synthetic transcription")]
+    public async Task VoiceTranscriberHandlesEmptyOutput(int segments, string decoderCommand, string? expected)
+    {
+        if (OperatingSystem.IsWindows()) { return; }
+
+        var detector = Path.Combine(root, "detect-speech");
+        var decoder = Path.Combine(root, "decode-speech");
+        var model = Path.Combine(root, "test-model");
+        var audio = Path.Combine(root, "test-audio");
+        await File.WriteAllTextAsync(detector, $"#!/bin/sh\nprintf 'Detected {segments} speech segments:\n'\n", Ct);
+        await File.WriteAllTextAsync(decoder, "#!/bin/sh\n" + decoderCommand + "\n", Ct);
+        await File.WriteAllTextAsync(model, "", Ct);
+        await File.WriteAllTextAsync(audio, "", Ct);
+        var executableMode = UnixFileMode.UserRead | UnixFileMode.UserExecute;
+        File.SetUnixFileMode(detector, executableMode);
+        File.SetUnixFileMode(decoder, executableMode);
+
+        var transcriber = new WhisperJournalAudioTranscriber(decoder, detector, model, model);
+
+        Assert.Equal(expected, await transcriber.TranscribeAsync(audio, Ct));
+    }
+
 }
