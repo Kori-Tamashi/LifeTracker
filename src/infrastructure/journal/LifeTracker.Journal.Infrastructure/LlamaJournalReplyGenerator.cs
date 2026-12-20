@@ -1,12 +1,15 @@
 using System.Net;
 using System.Net.Http.Json;
+using System.Text.Encodings.Web;
 using System.Text.Json;
+using System.Text.RegularExpressions;
+using System.Text.Unicode;
 using LifeTracker.Journal.Application;
 using LifeTracker.Journal.Domain;
 
 namespace LifeTracker.Journal.Infrastructure;
 
-public sealed class LlamaJournalReplyGenerator : IJournalReplyGenerator, IDisposable
+public sealed partial class LlamaJournalReplyGenerator : IJournalReplyGenerator, IDisposable
 {
     private const string Instruction = """
         Ты собеседник в личном дневнике. Отвечай по-русски, кратко и по существу.
@@ -14,6 +17,11 @@ public sealed class LlamaJournalReplyGenerator : IJournalReplyGenerator, IDispos
         Отделяй предположения от подтверждённых сведений. Не ставь диагнозы, не оценивай человека
         моральным вердиктом и не обещай, что данные сохранены. При нехватке сведений уточни вопрос.
         """;
+
+    private static readonly JsonSerializerOptions PromptJson = new()
+    {
+        Encoder = JavaScriptEncoder.Create(UnicodeRanges.BasicLatin, UnicodeRanges.Cyrillic),
+    };
 
     private readonly HttpClient client;
 
@@ -42,13 +50,13 @@ public sealed class LlamaJournalReplyGenerator : IJournalReplyGenerator, IDispos
             kind = hit.Candidate.Kind.ToString(),
             polarity = hit.Candidate.Polarity.ToString(),
             modality = hit.Candidate.Modality.ToString(),
-        });
+        }).ToArray();
         var payload = new
         {
             messages = new[]
             {
                 new { role = "system", content = Instruction },
-                new { role = "user", content = JsonSerializer.Serialize(new { message = request.OwnerText, memory }) },
+                new { role = "user", content = JsonSerializer.Serialize(new { message = request.OwnerText, memory }, PromptJson) },
             },
             max_tokens = 256,
             stream = false,
@@ -63,8 +71,32 @@ public sealed class LlamaJournalReplyGenerator : IJournalReplyGenerator, IDispos
             throw new InvalidDataException("Local model returned an empty answer.");
         }
         JournalMessage.ValidateText(answer);
+        var dates = CalendarDates(answer);
+        if (dates.Count != 0)
+        {
+            var supported = CalendarDates(request.OwnerText);
+            foreach (var item in memory)
+            {
+                supported.UnionWith(CalendarDates(item.quote));
+            }
+            if (!dates.IsSubsetOf(supported))
+            {
+                throw new InvalidDataException("Local model returned a calendar date absent from its input.");
+            }
+        }
         return answer;
     }
+
+    private static HashSet<string> CalendarDates(string text) =>
+        RussianCalendarDate().Matches(text)
+            .Select(match => match.Groups["day"].Value.TrimStart('0') + " "
+                + match.Groups["month"].Value.ToLowerInvariant())
+            .ToHashSet(StringComparer.Ordinal);
+
+    [GeneratedRegex(
+        @"\b(?<day>0?[1-9]|[12][0-9]|3[01])\s+(?<month>января|февраля|марта|апреля|мая|июня|июля|августа|сентября|октября|ноября|декабря)\b",
+        RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private static partial Regex RussianCalendarDate();
 
     public void Dispose() => client.Dispose();
 }

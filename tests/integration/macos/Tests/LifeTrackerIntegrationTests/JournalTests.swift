@@ -9,6 +9,8 @@ import Testing
 private actor JournalStub: AssessmentServicing, JournalServicing {
     var commands: [DesktopCommand] = []
     var cursors: [String?] = []
+    var transcriptionRequests: [UUID] = []
+    private let transcript: String?
     let failFirst: Bool
     let enabled: Bool
     let rejection: Int?
@@ -17,7 +19,7 @@ private actor JournalStub: AssessmentServicing, JournalServicing {
     let source: JournalMessage?
     init(
         failFirst: Bool = false, enabled: Bool = true, rejection: Int? = nil, invalidReceipt: Bool = false,
-        correctionEnabled: Bool = false, source: JournalMessage? = nil
+        correctionEnabled: Bool = false, source: JournalMessage? = nil, transcript: String? = nil
     ) {
         self.failFirst = failFirst
         self.enabled = enabled
@@ -25,6 +27,7 @@ private actor JournalStub: AssessmentServicing, JournalServicing {
         self.invalidReceipt = invalidReceipt
         self.correctionEnabled = correctionEnabled
         self.source = source
+        self.transcript = transcript
     }
     func submit(_ command: DesktopCommand) async throws -> AssessmentReceipt {
         commands.append(command)
@@ -41,6 +44,12 @@ private actor JournalStub: AssessmentServicing, JournalServicing {
     func journalMessage(id: UUID) async throws -> JournalMessage {
         guard let source, source.id == id else { throw ClientFailure.invalidResponse }
         return source
+    }
+    func journalTranscription(id: UUID) async throws -> JournalTranscriptionJob {
+        transcriptionRequests.append(id)
+        var payload = ["state": "completed"]
+        payload["transcript"] = transcript
+        return try StateJSON.decoder().decode(JournalTranscriptionJob.self, from: JSONEncoder().encode(payload))
     }
     func journalMessages(cursor: String?) async throws -> JournalMessagePage {
         cursors.append(cursor)
@@ -81,6 +90,54 @@ struct JournalTests {
         #expect(pending.state == "retry_wait" && pending.transcript == nil)
         #expect(silence.state == "completed" && silence.outcome == "no_speech" && silence.transcript == nil)
         #expect(speech.state == "completed" && speech.transcript == "Я уже дома.")
+    }
+
+    @Test @MainActor func recoveredTranscriptionCanBeEditedAndSavedOnce() async throws {
+        let root = try root()
+        defer { try? FileManager.default.removeItem(at: root) }
+        let id = UUID()
+        try FilePendingJournalTranscription(runtimeRoot: root).store(id)
+        let store = FilePendingJournalTranscription(runtimeRoot: root)
+        let service = JournalStub(transcript: "Синтетическая расшифровка.")
+        let state = try AssessmentWorkspace(service: service, journal: FilePendingAssessmentJournal(runtimeRoot: root))
+        let diary = JournalWorkspace(
+            service: service, delivery: state.delivery,
+            transcriptionStore: store, pendingTranscription: try store.load())
+        await diary.load()
+        #expect(diary.canRetryAudio)
+        await diary.processAudio()
+        #expect(diary.draft == "Синтетическая расшифровка.")
+        #expect(try store.load() == nil)
+        #expect(!diary.canRetryAudio)
+        await diary.processAudio()
+        #expect(await service.transcriptionRequests == [id])
+        diary.draft = "Исправленная синтетическая расшифровка."
+        await diary.send()
+        await diary.send()
+        let commands = await service.commands
+        #expect(commands.map(\.diaryText) == ["Исправленная синтетическая расшифровка."])
+        #expect(diary.draft.isEmpty)
+    }
+
+    @Test @MainActor func recoveredSilentRecordingKeepsTheExistingDraft() async throws {
+        let root = try root()
+        defer { try? FileManager.default.removeItem(at: root) }
+        let store = FilePendingJournalTranscription(runtimeRoot: root)
+        let id = UUID()
+        try store.store(id)
+        let service = JournalStub()
+        let state = try AssessmentWorkspace(service: service, journal: FilePendingAssessmentJournal(runtimeRoot: root))
+        let diary = JournalWorkspace(
+            service: service, delivery: state.delivery,
+            transcriptionStore: store, pendingTranscription: try store.load())
+        await diary.load()
+        diary.draft = "Уже набранный синтетический черновик."
+        await diary.processAudio()
+        #expect(diary.draft == "Уже набранный синтетический черновик.")
+        #expect(diary.error == "В записи не обнаружена речь.")
+        #expect(try store.load() == nil)
+        #expect(!diary.canRetryAudio)
+        #expect(await service.commands.isEmpty)
     }
 
     @Test func correctionEnvelopeCannotBeReadAsAnOlderDiaryOrChangedToCreation() throws {

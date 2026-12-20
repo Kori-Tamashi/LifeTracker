@@ -11,9 +11,10 @@ public static class OfflineProfileBackup
     private const string Database = "lifetracker.sqlite";
     private const string Credential = "owner.credential";
     private const string Pending = "desktop-pending-assessment.json";
+    private const string PendingTranscription = "desktop-pending-transcription.json";
     private const string ManifestName = "backup-manifest.json";
-    private static readonly HashSet<string> Artifacts = [Database, Credential, Pending];
-    private static readonly HashSet<string> RuntimeFiles = [Database, Credential, Pending, ".writer.lock",
+    private static readonly HashSet<string> Artifacts = [Database, Credential, Pending, PendingTranscription];
+    private static readonly HashSet<string> RuntimeFiles = [Database, Credential, Pending, PendingTranscription, ".writer.lock",
         "desktop-assessment.lock", "lifetracker.sqlite-wal", "lifetracker.sqlite-shm", "lifetracker.sqlite-journal", ".DS_Store"];
     private static readonly JsonSerializerOptions Json = new()
     {
@@ -63,9 +64,12 @@ public static class OfflineProfileBackup
                 store.Connection.BackupDatabase(connection);
             }
             await CopyAsync(Path.Combine(source, Credential), Path.Combine(stage, Credential), ct);
-            if (File.Exists(Path.Combine(source, Pending)))
+            foreach (var name in new[] { Pending, PendingTranscription })
             {
-                await CopyAsync(Path.Combine(source, Pending), Path.Combine(stage, Pending), ct);
+                if (File.Exists(Path.Combine(source, name)))
+                {
+                    await CopyAsync(Path.Combine(source, name), Path.Combine(stage, name), ct);
+                }
             }
             await ValidateDatabaseAsync(stage, profile, ct);
             var hashes = new Dictionary<string, string>(StringComparer.Ordinal);
@@ -84,7 +88,7 @@ public static class OfflineProfileBackup
     public static async Task<Manifest> VerifyAsync(string backupRoot, CancellationToken ct = default)
     {
         var backup = Root(backupRoot);
-        KnownFiles(backup, [Database, Credential, Pending, ManifestName, ".DS_Store"]);
+        KnownFiles(backup, [Database, Credential, Pending, PendingTranscription, ManifestName, ".DS_Store"]);
         var manifestPath = Path.Combine(backup, ManifestName);
         if (new FileInfo(manifestPath).Length > 16384)
         {

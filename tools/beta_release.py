@@ -22,6 +22,8 @@ MANUAL_CASES = {
     "automatic_backup",
     "draft_during_backup",
     "journal_source_history",
+    "journal_voice_note",
+    "journal_local_reply",
 }
 
 
