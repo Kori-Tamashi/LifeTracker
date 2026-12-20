@@ -9,7 +9,7 @@
     "state_restart": "pass",
     "state_revision": "pass",
     "menu_reopen": "pending",
-    "backup_restore": "pending",
+    "backup_restore": "pass",
     "automatic_backup": "pending",
     "draft_during_backup": "pending",
     "journal_source_history": "pass",
