@@ -79,12 +79,26 @@ def main():
         }
         journal = json.dumps(pending).encode()
         (source / "desktop-pending-assessment.json").write_bytes(journal)
+        transcription_name = "desktop-pending-transcription.json"
+        transcription = json.dumps(str(uuid.uuid4())).encode()
+        (source / transcription_name).write_bytes(transcription)
+        audio_dir = source / "journal-audio"
+        audio_dir.mkdir()
+        sample = audio_dir / "synthetic.wav"
+        sample.write_bytes(b"synthetic")
+        maintenance(dll, source, "backup", backup, success=False)
+        if backup.exists():
+            raise RuntimeError("Unexpected snapshot while raw audio is staged")
+        sample.unlink()
+        audio_dir.rmdir()
         maintenance(dll, source, "backup", backup)
         before = hashes(backup)
         maintenance(dll, source, "verify-backup", backup)
         maintenance(dll, source, "restore", backup, restored)
         if hashes(backup) != before or (restored / "desktop-pending-assessment.json").read_bytes() != journal:
             raise RuntimeError("Backup or pending journal changed")
+        if (restored / transcription_name).read_bytes() != transcription:
+            raise RuntimeError("Pending transcription receipt changed")
         if (restored / "owner.credential").read_text() != token:
             raise RuntimeError("Credential changed during restore")
         process, url = start(dll, restored)

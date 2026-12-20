@@ -58,6 +58,10 @@ public sealed class JournalAudioFiles(string profileRoot)
                 File.Delete(path);
             }
         }
+        if (!Directory.EnumerateFileSystemEntries(directory).Any())
+        {
+            Directory.Delete(directory);
+        }
     }
 
     private static bool IsDigest(string value) =>

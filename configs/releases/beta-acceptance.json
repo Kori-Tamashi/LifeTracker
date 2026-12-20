@@ -1,10 +1,10 @@
 {
   "format": 1,
-  "version": "0.1.0-beta.2",
-  "product_fingerprint": null,
+  "version": "0.1.0-beta.3",
+  "product_fingerprint": "f553269ad6b05d8dc1000f001f890094815a75320386fd92cb0c4abf2685f45f",
   "qualified_at": null,
   "tester": null,
-  "evidence": null,
+  "evidence": "docs/releases/beta.3-acceptance.md",
   "cases": {
     "state_restart": "pending",
     "state_revision": "pending",
@@ -12,6 +12,8 @@
     "backup_restore": "pending",
     "automatic_backup": "pending",
     "draft_during_backup": "pending",
-    "journal_source_history": "pending"
+    "journal_source_history": "pending",
+    "journal_voice_note": "pending",
+    "journal_local_reply": "pending"
   }
 }

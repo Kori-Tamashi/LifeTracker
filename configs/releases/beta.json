@@ -1,9 +1,9 @@
 {
-  "version": "0.1.0-beta.2",
+  "version": "0.1.0-beta.3",
   "channel": "beta",
   "app_version": "0.1.0",
-  "build_number": "2",
+  "build_number": "3",
   "minimum_macos": "26.0",
   "architecture": "arm64",
-  "notes": "docs/releases/v0.1.0-beta.2.md"
+  "notes": "docs/releases/v0.1.0-beta.3.md"
 }
