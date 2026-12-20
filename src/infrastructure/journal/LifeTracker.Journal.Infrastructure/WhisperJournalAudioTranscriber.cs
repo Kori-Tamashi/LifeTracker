@@ -37,6 +37,7 @@ public sealed partial class WhisperJournalAudioTranscriber : IJournalAudioTransc
         // Decode the original audio after VAD has established that speech is present.
         var transcript = (await RunAsync(whisper, ["-m", speechModel, "-f", localAudio, "-l", "auto", "-t", "4", "-nt"],
             budget.Token)).Trim();
+        if (transcript.Length == 0) { return null; }
         JournalMessage.ValidateText(transcript);
         return transcript;
     }
