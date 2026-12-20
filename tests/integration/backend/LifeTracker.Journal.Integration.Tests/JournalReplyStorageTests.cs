@@ -12,6 +12,7 @@ public sealed partial class SqliteJournalTests
         var first = Reply("First synthetic answer");
         Assert.Equal(first, await repository.AppendReplyAsync(first, messageId, 1, Ct));
         await Restart();
+        Assert.Equal(first, await repository.FindCurrentReplyAsync(profile, messageId, 1, Ct));
 
         var page = await repository.ReadFeedAsync(profile, null, null, null, 10, Ct);
         Assert.Equal(first.Id, Assert.Single(page.Items).SavedReply?.Id);
@@ -22,6 +23,8 @@ public sealed partial class SqliteJournalTests
         var messages = await repository.ReadMessagesAsync(profile, conversation, Ct);
         Assert.Equal(first.Id, Assert.Single(messages, message => message.Speaker == JournalSpeaker.Assistant).Id);
         await Correct(Correction());
+        Assert.Null(await repository.FindCurrentReplyAsync(profile, messageId, 1, Ct));
+        Assert.Null(await repository.FindCurrentReplyAsync(profile, messageId, 2, Ct));
         var updated = await repository.ReadFeedAsync(profile, null, null, null, 10, Ct);
         Assert.Null(Assert.Single(updated.Items).SavedReply);
     }

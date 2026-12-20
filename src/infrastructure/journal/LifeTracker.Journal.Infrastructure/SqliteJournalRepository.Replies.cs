@@ -1,10 +1,27 @@
 using LifeTracker.Journal.Domain;
+using Microsoft.Data.Sqlite;
 
 namespace LifeTracker.Journal.Infrastructure;
 
 public sealed partial class SqliteJournalRepository
 {
     private const string ReplySource = "journal.reply";
+
+    public Task<JournalMessage?> FindCurrentReplyAsync(
+        Guid profileId, Guid ownerMessageId, int ownerRevision, CancellationToken ct = default) =>
+        store.WithConnectionAsync<JournalMessage?>(async () =>
+        {
+            await using var tx = store.Connection.BeginTransaction(deferred: true);
+            var rows = await RowsAsync(profileId, MessageKind, ownerMessageId, currentOnly: true, tx, ct);
+            if (rows.SingleOrDefault() is not { } row || row.Revision != ownerRevision
+                || Message(profileId, row).Speaker != JournalSpeaker.Owner)
+            {
+                return null;
+            }
+
+            var receipt = await FindReplyReceiptAsync(profileId, ReplyTurnKey(ownerMessageId, ownerRevision), tx, ct);
+            return receipt is null ? null : await ReadMessageAsync(profileId, receipt.EntityId, 1, tx, ct);
+        }, ct);
 
     public Task<JournalMessage?> AppendReplyAsync(
         JournalMessage reply, Guid ownerMessageId, int ownerRevision, CancellationToken ct = default)
@@ -15,7 +32,7 @@ public sealed partial class SqliteJournalRepository
             throw new ArgumentException("Expected an initial assistant reply.", nameof(reply));
         }
         if (ownerRevision < 1) { throw new ArgumentOutOfRangeException(nameof(ownerRevision)); }
-        var turnKey = FormattableString.Invariant($"{Id(ownerMessageId)}:{ownerRevision}");
+        var turnKey = ReplyTurnKey(ownerMessageId, ownerRevision);
 
         return store.WithConnectionAsync<JournalMessage?>(async () =>
         {
@@ -25,13 +42,8 @@ public sealed partial class SqliteJournalRepository
             var owner = Message(reply.ProfileId, row);
             if (owner.ConversationId != reply.ConversationId || owner.Speaker != JournalSpeaker.Owner) { return null; }
 
-            await using var receiptQuery = Command("""
-                SELECT receipt_json FROM source_events
-                WHERE profile_id=$profile AND source=$source AND external_id=$turn;
-                """, tx, ("$profile", Id(reply.ProfileId)), ("$source", ReplySource), ("$turn", turnKey));
-            if (await receiptQuery.ExecuteScalarAsync(ct) is string prior)
+            if (await FindReplyReceiptAsync(reply.ProfileId, turnKey, tx, ct) is { } receipt)
             {
-                var receipt = Decode<WriteReceipt>(prior);
                 return await ReadMessageAsync(reply.ProfileId, receipt.EntityId, 1, tx, ct);
             }
 
@@ -45,5 +57,18 @@ public sealed partial class SqliteJournalRepository
             await tx.CommitAsync(ct);
             return reply;
         }, ct);
+    }
+
+    private static string ReplyTurnKey(Guid ownerMessageId, int ownerRevision) =>
+        FormattableString.Invariant($"{Id(ownerMessageId)}:{ownerRevision}");
+
+    private async Task<WriteReceipt?> FindReplyReceiptAsync(
+        Guid profileId, string turnKey, SqliteTransaction tx, CancellationToken ct)
+    {
+        await using var query = Command("""
+            SELECT receipt_json FROM source_events
+            WHERE profile_id=$profile AND source=$source AND external_id=$turn;
+            """, tx, ("$profile", Id(profileId)), ("$source", ReplySource), ("$turn", turnKey));
+        return await query.ExecuteScalarAsync(ct) is string receipt ? Decode<WriteReceipt>(receipt) : null;
     }
 }

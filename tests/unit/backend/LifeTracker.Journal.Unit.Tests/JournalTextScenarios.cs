@@ -25,6 +25,12 @@ public sealed class JournalTextScenarios
         public string? SearchQuery { get; private set; }
         public JournalReplyRequest? ReplyRequest { get; private set; }
         public (Guid Message, int Revision)? ReplySource { get; private set; }
+        public JournalMessage? SavedReply { get; set; }
+
+        public Task<JournalMessage?> FindCurrentReplyAsync(
+            Guid profileId, Guid ownerMessageId, int ownerRevision, CancellationToken ct = default) =>
+            Task.FromResult(SavedReply);
+
         public bool RejectReply { get; set; }
 
         public Task<IReadOnlyList<JournalSearchHit>> SearchMemoryAsync(
@@ -76,6 +82,19 @@ public sealed class JournalTextScenarios
     private static AcceptJournalTextCommand Command() => new(Profile, Guid.NewGuid(), "synthetic-text-key", null, "Synthetic owner note");
     private static JournalMessage Message(int revision = 1, Guid? profile = null, JournalSpeaker speaker = JournalSpeaker.Owner, Guid? id = null) =>
         JournalMessage.Rehydrate(profile ?? Profile, id ?? MessageId, JournalSamples.ConversationId, Guid.NewGuid(), speaker, "Revision " + revision, Now, revision);
+
+    [Fact]
+    public async Task SavedReplySkipsMemorySearchAndGeneration()
+    {
+        var savedReply = Message(speaker: JournalSpeaker.Assistant, id: Guid.NewGuid());
+        var ports = new Ports { Message = Message(), SavedReply = savedReply };
+        var handler = new GenerateJournalReplyHandler(ports, ports, ports, new Clock());
+
+        Assert.Equal(savedReply, await handler.ExecuteAsync(Profile, MessageId, 1, Ct));
+        Assert.Null(ports.SearchQuery);
+        Assert.Null(ports.ReplyRequest);
+        Assert.Null(ports.ReplySource);
+    }
 
     [Theory]
     [InlineData(false)]
