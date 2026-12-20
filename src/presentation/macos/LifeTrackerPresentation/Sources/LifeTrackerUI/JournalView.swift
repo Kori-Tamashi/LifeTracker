@@ -21,7 +21,7 @@ public struct JournalView: View {
                     HStack {
                         VStack(alignment: .leading, spacing: 6) {
                             Text("Дневник").font(.largeTitle.bold())
-                            Text("Ваши записи сохраняются на этом Mac. ИИ-анализ и голос появятся позже.")
+                            Text("Ваши записи сохраняются на этом Mac.")
                                 .foregroundStyle(.secondary)
                         }
                         Spacer()
