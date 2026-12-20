@@ -38,6 +38,12 @@ public sealed class GenerateJournalReplyHandler(
             return null;
         }
 
+        var savedReply = await journal.FindCurrentReplyAsync(profileId, messageId, expectedRevision, ct);
+        if (savedReply is not null)
+        {
+            return savedReply;
+        }
+
         // Search bounds its query independently of the length permitted for a journal entry.
         var query = owner.Text.Length <= 1000 ? owner.Text : owner.Text[..1000].TrimEnd();
         if (query.Length > 0 && char.IsHighSurrogate(query[^1])) { query = query[..^1]; }
