@@ -160,6 +160,21 @@ public sealed class SqliteJobQueue(SqliteStore store, IUtcClock clock, IRetryJit
         }, ct);
     }
 
+    public Task<bool> ReleaseAsync(LeaseToken token, CancellationToken ct)
+    {
+        ValidateToken(token);
+        return store.WithConnectionAsync(async () =>
+        {
+            var now = Now;
+            await using var command = Command("""
+                UPDATE jobs SET state='queued',ready_ms=$now,attempts=attempts-1,lease_owner=NULL,lease_until_ms=NULL
+                WHERE profile_id=$profile AND id=$job AND state='running' AND attempts>0
+                  AND lease_owner=$owner AND fence=$fence AND lease_until_ms>$now;
+                """, null, TokenParameters(token, now));
+            return await command.ExecuteNonQueryAsync(ct) == 1;
+        }, ct);
+    }
+
     public Task<bool> CompleteAsync(LeaseToken token, string resultJson, CancellationToken ct)
     {
         ct.ThrowIfCancellationRequested();

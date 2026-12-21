@@ -55,6 +55,25 @@ public sealed class DurableQueueTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task ReleasedLeaseCanBeReclaimedImmediatelyWithoutSpendingAnAttempt()
+    {
+        var input = Input();
+        await Queue.EnqueueAsync(input, Ct);
+        var first = Assert.IsType<ClaimedJob>(await Queue.ClaimAsync(profile, "worker-a", Lease, Ct));
+
+        Assert.True(await Queue.ReleaseAsync(first.Token, Ct));
+        Assert.False(await Queue.ReleaseAsync(first.Token, Ct));
+        var second = Assert.IsType<ClaimedJob>(await Queue.ClaimAsync(profile, "worker-b", Lease, Ct));
+
+        Assert.Equal(first.Token.JobId, second.Token.JobId);
+        Assert.Equal(first.Attempt, second.Attempt);
+        Assert.True(second.Token.Fence > first.Token.Fence);
+        Assert.False(await Queue.ReleaseAsync(first.Token, Ct));
+        Assert.False(await Queue.CompleteAsync(first.Token, "{}", Ct));
+        Assert.True(await Queue.CompleteAsync(second.Token, "{}", Ct));
+    }
+
+    [Fact]
     public async Task AcceptanceIsAtomicDurableAndIdempotent()
     {
         var input = Input();
@@ -97,12 +116,13 @@ public sealed class DurableQueueTests : IAsyncLifetime
     }
 
     [Fact]
-    public async Task ExpiredLeaseCannotCompleteEvenBeforeReclaim()
+    public async Task ExpiredLeaseCannotCompleteOrReleaseEvenBeforeReclaim()
     {
         var input = Input();
         await Queue.EnqueueAsync(input, Ct);
         var first = (await Queue.ClaimAsync(profile, "worker-a", Lease, Ct))!;
         clock.UtcNow = first.LeaseUntil;
+        Assert.False(await Queue.ReleaseAsync(first.Token, Ct));
         Assert.False(await Queue.CompleteAsync(first.Token, "{}", Ct));
         Assert.False(await Queue.HeartbeatAsync(first.Token, Lease, Ct));
         Assert.False(await Queue.FailAsync(first.Token, JobFailureKind.Timeout, Ct));
@@ -131,13 +151,14 @@ public sealed class DurableQueueTests : IAsyncLifetime
     }
 
     [Fact]
-    public async Task HeartbeatAndCompletionRequireExactProfileOwnerAndFence()
+    public async Task LeaseMutationsRequireExactProfileOwnerAndFence()
     {
         await Queue.EnqueueAsync(Input(), Ct);
         var claim = (await Queue.ClaimAsync(profile, "worker-a", Lease, Ct))!;
         foreach (var wrong in new[] { claim.Token with { Owner = "worker-b" }, claim.Token with { Fence = claim.Token.Fence + 1 },
             claim.Token with { ProfileId = Guid.NewGuid() }, claim.Token with { JobId = Guid.NewGuid() } })
         {
+            Assert.False(await Queue.ReleaseAsync(wrong, Ct));
             Assert.False(await Queue.HeartbeatAsync(wrong, Lease, Ct));
             Assert.False(await Queue.CompleteAsync(wrong, "{}", Ct));
         }
