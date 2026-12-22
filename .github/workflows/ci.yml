@@ -53,7 +53,7 @@ jobs:
         curl -fsSL https://github.com/rhysd/actionlint/releases/download/v1.7.12/actionlint_1.7.12_linux_amd64.tar.gz -o "$RUNNER_TEMP/actionlint.tar.gz"
         echo "8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8  $RUNNER_TEMP/actionlint.tar.gz" | sha256sum --check --strict
         tar -xzf "$RUNNER_TEMP/actionlint.tar.gz" -C "$RUNNER_TEMP" actionlint
-        "$RUNNER_TEMP/actionlint" -shellcheck= .github/workflows/ci.yml .github/workflows/cd.yml
+        "$RUNNER_TEMP/actionlint" -config-file configs/actionlint.yml -shellcheck= .github/workflows/ci.yml .github/workflows/cd.yml
     - name: Structural and dependency rules
       run: |
         python3 tools/check_project.py
