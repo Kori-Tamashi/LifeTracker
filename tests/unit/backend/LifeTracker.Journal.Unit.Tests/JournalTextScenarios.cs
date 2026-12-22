@@ -47,7 +47,7 @@ public sealed class JournalTextScenarios
         }
 
         public Task<JournalMessage?> AppendReplyAsync(
-            JournalMessage reply, Guid ownerMessageId, int ownerRevision, CancellationToken ct = default)
+            JournalMessage reply, Guid ownerMessageId, int ownerRevision, IReadOnlyList<JournalSearchHit> memory, CancellationToken ct = default)
         {
             ReplySource = (ownerMessageId, ownerRevision);
             return Task.FromResult(RejectReply ? null : reply);

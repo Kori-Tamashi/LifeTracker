@@ -1,5 +1,7 @@
 using System.Text.Json;
+using LifeTracker.Journal.Application;
 using LifeTracker.Journal.Domain;
+using LifeTracker.Journal.Infrastructure;
 using Xunit;
 
 namespace LifeTracker.Journal.Tests;
@@ -60,6 +62,83 @@ public sealed partial class SqliteJournalTests
 
         Assert.Equal(8, results.Count);
         Assert.Equal("Вернули книгу в библиотеку.", results[0].Candidate.Evidence.Quote);
+    }
+
+    [Fact]
+    public async Task SemanticSearchRanksParaphrasesUsingOnlyEligibleEvidence()
+    {
+        const string query = "Чем я убрал щепку из руки?";
+        const string relevantQuote = "Вытащил занозу пинцетом.";
+        const string irrelevantQuote = "Вернулся с прогулки.";
+        var relevant = await AddSearchRecord(profile, conversation, relevantQuote, null, Guid.NewGuid());
+        await AddSearchRecord(profile, conversation, irrelevantQuote, null, Guid.NewGuid());
+        await AddSearchRecord(profile, conversation, "Не проверено", null, Guid.NewGuid(), "pending");
+        await AddSearchRecord(profile, conversation, "Устаревшая цитата", null, Guid.NewGuid(), "superseded");
+        var encoder = new FixtureMemoryEncoder(new Dictionary<string, float[]>
+        {
+            [query] = [2, 0],
+            [relevantQuote] = [3, 0],
+            [irrelevantQuote] = [3, 4],
+        });
+        var semantic = new SqliteJournalRepository(store, encoder);
+
+        var hits = await semantic.SearchMemoryAsync(profile, query, ct: Ct);
+
+        Assert.Equal(2, hits.Count);
+        Assert.Equal(relevant, hits[0].Candidate.Id);
+        var repeated = await semantic.SearchMemoryAsync(profile, query, ct: Ct);
+        Assert.Equal(hits, repeated);
+        Assert.Single(encoder.Requests.SelectMany(batch => batch), text => text == relevantQuote);
+        Assert.Single(encoder.Requests.SelectMany(batch => batch), text => text == irrelevantQuote);
+
+        await Correct(Correction() with { MessageId = hits[0].Candidate.Evidence.MessageId });
+        var afterCorrection = Assert.Single(await semantic.SearchMemoryAsync(profile, query, ct: Ct));
+        Assert.Equal(irrelevantQuote, afterCorrection.Candidate.Evidence.Quote);
+    }
+
+    [Fact]
+    public async Task SemanticSearchEncodesLongQuotesInSmallerBatches()
+    {
+        const string query = "Что я записал?";
+        var vectors = new Dictionary<string, float[]> { [query] = [1, 0] };
+        for (var index = 0; index < 9; index++)
+        {
+            var quote = new string('а', 512) + index;
+            await AddSearchRecord(profile, conversation, quote, null, Guid.NewGuid());
+            vectors.Add(quote, [1, 0]);
+        }
+
+        var encoder = new FixtureMemoryEncoder(vectors);
+        var semantic = new SqliteJournalRepository(store, encoder);
+
+        await semantic.SearchMemoryAsync(profile, query, ct: Ct);
+
+        Assert.Equal(new[] { 1, 8, 1 }, encoder.Requests.Select(batch => batch.Length));
+    }
+
+    private sealed class FixtureMemoryEncoder(IReadOnlyDictionary<string, float[]> vectors) : IJournalMemoryEncoder
+    {
+        public List<string[]> Requests { get; } = [];
+
+        public Task<IReadOnlyList<float[]>> EncodeAsync(IReadOnlyList<string> texts, CancellationToken ct)
+        {
+            Requests.Add(texts.ToArray());
+            return Task.FromResult<IReadOnlyList<float[]>>(texts.Select(text => vectors[text]).ToArray());
+        }
+    }
+
+    [Fact]
+    public async Task SearchRanksSpecificTermsAboveRepeatedNarration()
+    {
+        var relevant = await AddSearchRecord(profile, conversation, "Музей открыл новую выставку.", null, Guid.NewGuid());
+        for (var index = 0; index < 9; index++)
+        {
+            await AddSearchRecord(profile, conversation, $"Сегодня я снова думал про расписание {index}.", null, Guid.NewGuid());
+        }
+
+        var hits = await repository.SearchMemoryAsync(profile, "Сегодня я снова думал про музей", ct: Ct);
+
+        Assert.Equal(relevant, hits[0].Candidate.Id);
     }
 
     [Fact]

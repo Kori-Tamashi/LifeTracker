@@ -1,3 +1,4 @@
+using LifeTracker.Journal.Application;
 using LifeTracker.Journal.Domain;
 using Microsoft.Data.Sqlite;
 
@@ -24,7 +25,7 @@ public sealed partial class SqliteJournalRepository
         }, ct);
 
     public Task<JournalMessage?> AppendReplyAsync(
-        JournalMessage reply, Guid ownerMessageId, int ownerRevision, CancellationToken ct = default)
+        JournalMessage reply, Guid ownerMessageId, int ownerRevision, IReadOnlyList<JournalSearchHit> memory, CancellationToken ct = default)
     {
         ArgumentNullException.ThrowIfNull(reply);
         if (reply.Speaker != JournalSpeaker.Assistant || reply.Revision != 1)
@@ -45,6 +46,15 @@ public sealed partial class SqliteJournalRepository
             if (await FindReplyReceiptAsync(reply.ProfileId, turnKey, tx, ct) is { } receipt)
             {
                 return await ReadMessageAsync(reply.ProfileId, receipt.EntityId, 1, tx, ct);
+            }
+
+            foreach (var entry in memory.DistinctBy(hit => (hit.ExtractionId, hit.Revision)))
+            {
+                var current = await RowsAsync(reply.ProfileId, ExtractionKindName, entry.ExtractionId, currentOnly: true, tx, ct);
+                if (current.SingleOrDefault() is not { Status: "accepted" } extraction || extraction.Revision != entry.Revision)
+                {
+                    return null;
+                }
             }
 
             var body = Encode(new MessageBody(1, reply.ConversationId, reply.SourceEventId, reply.Speaker, reply.Text, reply.RecordedAt));

@@ -54,6 +54,6 @@ public sealed class GenerateJournalReplyHandler(
         ArgumentException.ThrowIfNullOrWhiteSpace(answer);
         var reply = new JournalMessage(profileId, Guid.NewGuid(), owner.ConversationId, Guid.NewGuid(),
             JournalSpeaker.Assistant, answer, clock.UtcNow.ToUniversalTime());
-        return await journal.AppendReplyAsync(reply, owner.Id, expectedRevision, ct);
+        return await journal.AppendReplyAsync(reply, owner.Id, expectedRevision, memory, ct);
     }
 }
