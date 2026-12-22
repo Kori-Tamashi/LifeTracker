@@ -130,9 +130,7 @@ jobs:
         if-no-files-found: error
     name: build (ubuntu-24.04)
   build-macos:
-    needs:
-    - lint
-    - lint-macos
+    # Queue the scarce Apple Silicon runner immediately; ci-gate still requires both linters.
     runs-on: xcode-27
     timeout-minutes: 25
     steps:
