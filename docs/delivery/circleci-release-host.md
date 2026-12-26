@@ -26,3 +26,5 @@ CircleCI предоставляет только временную ARM64 VM (Xc
 - https://github.com/actions/runner/releases/tag/v2.339.1
 
 Это подготовленная конфигурация; выполнение на реальном хосте ещё не квалифицировано.
+
+The ephemeral registrations share a stable workspace path on one VM. Each job directory is removed before the next registration; this preserves absolute compiled paths without retaining the previous job files.

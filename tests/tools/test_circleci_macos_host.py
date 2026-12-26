@@ -72,6 +72,18 @@ class CircleHostTests(unittest.TestCase):
             with self.subTest(key=key), self.assertRaises(ValueError):
                 CONT.payload(environment | {key: value})
 
+    def test_jobs_keep_the_workspace_path_but_remove_previous_job_files(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            with HOST.job_directory(root) as first:
+                (first / "previous-job").write_text("synthetic")
+                expected = first
+            self.assertFalse(expected.exists())
+            with HOST.job_directory(root) as second:
+                self.assertEqual(second, expected)
+                self.assertEqual(list(second.iterdir()), [])
+            self.assertFalse(expected.exists())
+
     def test_host_has_finite_job_and_wall_clock_limits(self):
         self.assertEqual(HOST.MAX_JOBS, 13)
         self.assertEqual(HOST.MAX_SECONDS, 3600)

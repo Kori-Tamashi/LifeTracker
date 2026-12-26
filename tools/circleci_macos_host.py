@@ -1,9 +1,11 @@
 """Serve a bounded release run on a CircleCI Free macOS VM, keeping GitHub's gates."""
 
+import contextlib
 import hashlib
 import os
 import platform
 import re
+import shutil
 import signal
 import subprocess
 import tarfile
@@ -76,6 +78,17 @@ def serve(directory, environment, deadline):
                     process.wait()
 
 
+@contextlib.contextmanager
+def job_directory(root):
+    """Keep compiled absolute paths stable while isolating consecutive jobs."""
+    directory = root / "runner"
+    directory.mkdir()
+    try:
+        yield directory
+    finally:
+        shutil.rmtree(directory)
+
+
 def main():
     run_id, token = settings(os.environ)
     environment = child_environment(os.environ)
@@ -89,8 +102,7 @@ def main():
         for number in range(1, MAX_JOBS + 1):
             if deadline - time.monotonic() <= 60:
                 raise TimeoutError("Insufficient time to register another release job")
-            with tempfile.TemporaryDirectory(prefix="job-", dir=root) as working:
-                directory = Path(working)
+            with job_directory(root) as directory:
                 with tarfile.open(archive) as package:
                     package.extractall(directory, filter="data")
                 command = [
