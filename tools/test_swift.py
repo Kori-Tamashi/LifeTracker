@@ -49,9 +49,19 @@ def main():
     output.mkdir(parents=True, exist_ok=False)
     before = source_digest()
     package = ROOT / f"tests/{args.level}/macos"
+    report = Path(
+        subprocess.check_output(
+            ["sh", "tools/test_macos.sh", args.level, "--show-codecov-path"], cwd=ROOT, text=True
+        ).strip()
+    ).resolve()
+    if (
+        not report.is_relative_to((package / ".build").resolve())
+        or report.parent.name != "codecov"
+        or report.suffix != ".json"
+    ):
+        raise ValueError("SwiftPM coverage export must be inside this package's codecov directory")
     # SwiftPM merges profraw files; clearing only this generated directory prevents stale coverage.
-    for directory in (package / ".build").glob("*/debug/codecov"):
-        shutil.rmtree(directory)
+    shutil.rmtree(report.parent, ignore_errors=True)
     options = ["--enable-code-coverage"] + (["--skip-build"] if args.skip_build else [])
     if args.level == "integration":
         if not args.host or not args.host.is_file():
@@ -69,10 +79,9 @@ def main():
     total = passed_count(result.stdout)
     if source_digest() != before:
         raise ValueError("Swift sources changed during the test run")
-    reports = list((package / ".build").glob("*/debug/codecov/*.json"))
-    if len(reports) != 1:
-        raise ValueError("Exactly one fresh Swift coverage export is required")
-    shutil.copyfile(reports[0], output / "coverage.json")
+    if not report.is_file():
+        raise ValueError(f"SwiftPM did not produce a fresh coverage export: {report}")
+    shutil.copyfile(report, output / "coverage.json")
     manifest = {
         "format": 1,
         "level": args.level,
