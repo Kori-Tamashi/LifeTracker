@@ -71,3 +71,5 @@
 Изменены только конфигурация CI/CD, инфраструктурный launcher и его тесты. Исходники приложения и упаковщик не менялись; UI-приёмка сохранена, отпечаток пересчитан из-за инфраструктурной конфигурации. Успешное выполнение на новом реальном хосте требуется отдельно; локальные тесты его не заменяют.
 
 CircleCI continuation now declares the inherited setup parameter alongside its mapped release parameter. This changes host configuration only; accepted application sources and packaging remain unchanged.
+
+The CircleCI VM prepares the writable GitHub Python tool-cache path before runner registration. Application sources and packaging are unchanged.
