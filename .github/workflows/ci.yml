@@ -53,7 +53,7 @@ jobs:
         curl -fsSL https://github.com/rhysd/actionlint/releases/download/v1.7.12/actionlint_1.7.12_linux_amd64.tar.gz -o "$RUNNER_TEMP/actionlint.tar.gz"
         echo "8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8  $RUNNER_TEMP/actionlint.tar.gz" | sha256sum --check --strict
         tar -xzf "$RUNNER_TEMP/actionlint.tar.gz" -C "$RUNNER_TEMP" actionlint
-        "$RUNNER_TEMP/actionlint" -shellcheck= .github/workflows/ci.yml .github/workflows/cd.yml
+        "$RUNNER_TEMP/actionlint" -config-file configs/actionlint.yml -shellcheck= .github/workflows/ci.yml .github/workflows/cd.yml
     - name: Structural and dependency rules
       run: |
         python3 tools/check_project.py
@@ -83,7 +83,7 @@ jobs:
         python3 tools/publish_product.py check
         if [ -n "$PRODUCT_REF" ]; then git fetch --no-tags origin "$PRODUCT_REF"; python3 tools/publish_product.py compare --product-ref "$PRODUCT_REF"; fi
   lint-macos:
-    runs-on: macos-26
+    runs-on: xcode-27
     timeout-minutes: 5
     steps:
     - uses: actions/checkout@1af3b93b6815bc44a9784bd300feb67ff0d1eeb3
@@ -130,10 +130,8 @@ jobs:
         if-no-files-found: error
     name: build (ubuntu-24.04)
   build-macos:
-    needs:
-    - lint
-    - lint-macos
-    runs-on: macos-26
+    # Queue the scarce Apple Silicon runner immediately; ci-gate still requires both linters.
+    runs-on: xcode-27
     timeout-minutes: 25
     steps:
     - uses: actions/checkout@1af3b93b6815bc44a9784bd300feb67ff0d1eeb3
@@ -171,11 +169,11 @@ jobs:
         python3 tools/ci_artifacts.py pack "$RUNNER_TEMP/binaries" "${native[@]}"
     - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
       with:
-        name: binaries-macos-26-${{ inputs.source_revision || github.sha }}
+        name: binaries-xcode-27-${{ inputs.source_revision || github.sha }}
         path: ${{ runner.temp }}/binaries
         retention-days: 7
         if-no-files-found: error
-    name: build (macos-26)
+    name: build (xcode-27)
   unit-linux:
     needs: build-linux
     runs-on: ubuntu-24.04
@@ -214,7 +212,7 @@ jobs:
     name: unit (ubuntu-24.04)
   unit-macos:
     needs: build-macos
-    runs-on: macos-26
+    runs-on: xcode-27
     timeout-minutes: 15
     steps:
     - uses: actions/checkout@1af3b93b6815bc44a9784bd300feb67ff0d1eeb3
@@ -230,7 +228,7 @@ jobs:
         python-version: '3.13'
     - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
       with:
-        name: binaries-macos-26-${{ inputs.source_revision || github.sha }}
+        name: binaries-xcode-27-${{ inputs.source_revision || github.sha }}
         path: ${{ runner.temp }}/binaries
     - run: python3 tools/ci_artifacts.py unpack "$RUNNER_TEMP/binaries"
     - name: Backend unit and per-module coverage
@@ -248,11 +246,11 @@ jobs:
     - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
       if: always()
       with:
-        name: quality-unit-macos-26-${{ inputs.source_revision || github.sha }}
+        name: quality-unit-xcode-27-${{ inputs.source_revision || github.sha }}
         path: var/quality
         if-no-files-found: error
         retention-days: 7
-    name: unit (macos-26)
+    name: unit (xcode-27)
   integration-linux:
     needs: build-linux
     runs-on: ubuntu-24.04
@@ -294,7 +292,7 @@ jobs:
     name: integration (ubuntu-24.04)
   integration-macos:
     needs: build-macos
-    runs-on: macos-26
+    runs-on: xcode-27
     timeout-minutes: 15
     steps:
     - uses: actions/checkout@1af3b93b6815bc44a9784bd300feb67ff0d1eeb3
@@ -310,7 +308,7 @@ jobs:
         python-version: '3.13'
     - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
       with:
-        name: binaries-macos-26-${{ inputs.source_revision || github.sha }}
+        name: binaries-xcode-27-${{ inputs.source_revision || github.sha }}
         path: ${{ runner.temp }}/binaries
     - run: python3 tools/ci_artifacts.py unpack "$RUNNER_TEMP/binaries"
     - name: Backend integration and per-module coverage
@@ -331,11 +329,11 @@ jobs:
     - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
       if: always()
       with:
-        name: quality-integration-macos-26-${{ inputs.source_revision || github.sha }}
+        name: quality-integration-xcode-27-${{ inputs.source_revision || github.sha }}
         path: var/quality
         if-no-files-found: error
         retention-days: 7
-    name: integration (macos-26)
+    name: integration (xcode-27)
   e2e-linux:
     needs: build-linux
     runs-on: ubuntu-24.04
@@ -366,7 +364,7 @@ jobs:
     name: e2e (ubuntu-24.04)
   e2e-macos:
     needs: build-macos
-    runs-on: macos-26
+    runs-on: xcode-27
     timeout-minutes: 15
     steps:
     - uses: actions/checkout@1af3b93b6815bc44a9784bd300feb67ff0d1eeb3
@@ -382,7 +380,7 @@ jobs:
         python-version: '3.13'
     - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
       with:
-        name: binaries-macos-26-${{ inputs.source_revision || github.sha }}
+        name: binaries-xcode-27-${{ inputs.source_revision || github.sha }}
         path: ${{ runner.temp }}/binaries
     - run: python3 tools/ci_artifacts.py unpack "$RUNNER_TEMP/binaries"
     - name: End-to-end owner journeys and offline recovery
@@ -399,7 +397,7 @@ jobs:
         python3 tools/package_macos.py verify "$RUNNER_TEMP/installed/LifeTracker.app"
         DOTNET_ROOT=/nonexistent PATH=/usr/bin:/bin LIFETRACKER_E2E_HOST="$RUNNER_TEMP/installed/LifeTracker.app/Contents/Resources/Core/LifeTracker.Host" python3 -m unittest discover -s tests/e2e/api -v
         python3 tools/smoke_profile_backup.py "$RUNNER_TEMP/installed/LifeTracker.app/Contents/Resources/Core/LifeTracker.Host"
-    name: e2e (macos-26)
+    name: e2e (xcode-27)
   critical-mutations:
     needs: lint
     runs-on: ubuntu-24.04
@@ -458,7 +456,7 @@ jobs:
         PYCODE
   release-candidate:
     needs: ci-gate
-    runs-on: macos-26
+    runs-on: xcode-27
     timeout-minutes: 8
     steps:
     - uses: actions/checkout@1af3b93b6815bc44a9784bd300feb67ff0d1eeb3
@@ -471,7 +469,7 @@ jobs:
         python-version: '3.13'
     - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
       with:
-        name: binaries-macos-26-${{ inputs.source_revision || github.sha }}
+        name: binaries-xcode-27-${{ inputs.source_revision || github.sha }}
         path: ${{ runner.temp }}/binaries
     - run: python3 tools/ci_artifacts.py unpack "$RUNNER_TEMP/binaries"
     - name: Seal the already-tested application; no build commands

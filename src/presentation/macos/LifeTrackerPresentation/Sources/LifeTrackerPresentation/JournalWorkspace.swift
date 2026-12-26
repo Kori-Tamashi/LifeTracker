@@ -220,6 +220,9 @@ public final class JournalWorkspace {
                 throw ClientFailure.invalidResponse
             }
             replies[record.id] = (record.revision, reply)
+        } catch ClientFailure.rejected(.revisionConflict) {
+            await load()
+            self.error = "Запись или её контекст изменились. Запросите ответ повторно."
         } catch {
             self.error = "Не удалось получить локальный ответ. Проверьте модель или обновите запись."
         }

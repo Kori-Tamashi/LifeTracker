@@ -61,4 +61,26 @@ public sealed class JournalModelTransportTests
         Assert.Equal(ownerText, prompt.RootElement.GetProperty("message").GetString());
         Assert.Empty(prompt.RootElement.GetProperty("memory").EnumerateArray());
     }
+    [Fact]
+    public async Task JournalEncoderSendsAuthenticatedJsonWithContentLength()
+    {
+        const string text = "Синтетический запрос";
+        const string token = "synthetic-encoder-token";
+        var ct = TestContext.Current.CancellationToken;
+        await using var model = WebApplication.CreateSlimBuilder().Build();
+        model.Urls.Add("http://127.0.0.1:0");
+        model.MapPost("/embeddings", async (HttpRequest request) =>
+        {
+            if (request.ContentLength is null or <= 0) { return Results.StatusCode(411); }
+            if (request.Headers.Authorization != "Bearer " + token) { return Results.Unauthorized(); }
+            using var document = await JsonDocument.ParseAsync(request.Body, cancellationToken: ct);
+            if (document.RootElement.GetProperty("texts")[0].GetString() != text) { return Results.BadRequest(); }
+            return Results.Json(new[] { new float[1024] });
+        });
+        await model.StartAsync(ct);
+        using var adapter = new LocalJournalMemoryEncoder(new Uri(model.Urls.Single()).Port, token);
+
+        Assert.Equal(1024, Assert.Single(await adapter.EncodeAsync([text], ct)).Length);
+    }
+
 }

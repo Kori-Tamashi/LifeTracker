@@ -24,10 +24,9 @@ class PipelineStructureTests(unittest.TestCase):
             return set(needs).union(*(ancestors(parent) for parent in needs))
 
         for name in ["build-linux", "unit-linux", "integration-linux", "e2e-linux"]:
-            self.assertFalse(
-                any(jobs[parent].get("runs-on", "").startswith("macos") for parent in ancestors(name))
-            )
-        self.assertIn("lint-macos", ancestors("build-macos"))
+            for parent in ancestors(name):
+                self.assertTrue(jobs[parent]["runs-on"].startswith("ubuntu"))
+        self.assertFalse(ancestors("build-macos"))
 
     def test_aggregate_requires_every_product_job_and_candidate_waits_for_gate(self):
         jobs = self.ci["jobs"]

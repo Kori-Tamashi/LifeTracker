@@ -95,7 +95,7 @@ internal static class JournalEndpoints
             _ = ApiTransport.ScopedKey(context.Request, "journal.reply");
             var body = await ApiTransport.BodyAsync<JournalReplyRequest>(context.Request, context.RequestAborted);
             var reply = await generator.GenerateAsync(profileId, identity, body.ExpectedRevision, context.RequestAborted)
-                ?? throw new JournalMessageRevisionConflictException();
+                ?? throw new JournalReplyContextConflictException();
             await ApiTransport.WriteAsync(context, reply);
         });
         app.MapGet("/api/v1/messages/{id}/history", async (HttpContext context, string id, IGetJournalTextHistory query) =>
