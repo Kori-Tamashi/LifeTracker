@@ -61,7 +61,8 @@ def main():
     ):
         raise ValueError("SwiftPM coverage export must be inside this package's codecov directory")
     # SwiftPM merges profraw files; clearing only this generated directory prevents stale coverage.
-    shutil.rmtree(report.parent, ignore_errors=True)
+    if report.parent.exists():
+        shutil.rmtree(report.parent)
     options = ["--enable-code-coverage"] + (["--skip-build"] if args.skip_build else [])
     if args.level == "integration":
         if not args.host or not args.host.is_file():
