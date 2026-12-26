@@ -17,8 +17,14 @@ public interface IJournalRepository : IJournalReplyRepository
 
 public interface IJournalReplyRepository
 {
-    Task<JournalMessage?> AppendReplyAsync(JournalMessage reply, Guid ownerMessageId, int ownerRevision, CancellationToken ct = default);
+    Task<JournalMessage?> FindCurrentReplyAsync(Guid profileId, Guid ownerMessageId, int ownerRevision, CancellationToken ct = default);
+    Task<JournalMessage?> AppendReplyAsync(JournalMessage reply, Guid ownerMessageId, int ownerRevision, IReadOnlyList<JournalSearchHit> memory, CancellationToken ct = default);
     Task<IReadOnlyList<JournalSearchHit>> SearchMemoryAsync(Guid profileId, string query, Guid? personId = null, CancellationToken ct = default);
 }
 
 public sealed record JournalSearchHit(Guid ExtractionId, int Revision, ExtractionCandidate Candidate);
+
+public interface IJournalMemoryEncoder
+{
+    Task<IReadOnlyList<float[]>> EncodeAsync(IReadOnlyList<string> texts, CancellationToken ct);
+}

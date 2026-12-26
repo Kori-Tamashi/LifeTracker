@@ -17,7 +17,8 @@ using Microsoft.AspNetCore.Hosting.Server.Features;
 namespace LifeTracker.Host;
 
 public sealed record ApiHostSettings(string RuntimeRoot, int Port = 17841, int? ExperimentalJournalModelPort = null,
-    string? ExperimentalJournalAudioRoot = null);
+    string? ExperimentalJournalAudioRoot = null, int? ExperimentalJournalEncoderPort = null,
+    string? ExperimentalJournalEncoderToken = null);
 
 public sealed class LocalApiHost : IAsyncDisposable
 {
@@ -56,10 +57,18 @@ public sealed class LocalApiHost : IAsyncDisposable
             var journal = new SqliteJournalRepository(store);
             if (settings.ExperimentalJournalModelPort is { } modelPort)
             {
+                if (settings.ExperimentalJournalEncoderPort is { } encoderPort)
+                {
+                    ArgumentException.ThrowIfNullOrWhiteSpace(settings.ExperimentalJournalEncoderToken);
+                    builder.Services.AddSingleton<IJournalMemoryEncoder>(_ =>
+                        new LocalJournalMemoryEncoder(encoderPort, settings.ExperimentalJournalEncoderToken));
+                }
                 var replyClock = clock;
                 builder.Services.AddSingleton<IJournalReplyGenerator>(_ => new LlamaJournalReplyGenerator(modelPort));
                 builder.Services.AddSingleton<IGenerateJournalReply>(services =>
-                    new GenerateJournalReplyHandler(journal, journal, services.GetRequiredService<IJournalReplyGenerator>(), replyClock));
+                    new GenerateJournalReplyHandler(journal,
+                        new SqliteJournalRepository(store, services.GetService<IJournalMemoryEncoder>()),
+                        services.GetRequiredService<IJournalReplyGenerator>(), replyClock));
             }
             if (settings.ExperimentalJournalAudioRoot is { } audioRoot)
             {

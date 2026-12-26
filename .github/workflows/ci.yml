@@ -30,7 +30,7 @@ jobs:
           PY
   product:
     needs: source
-    uses: Kori-Tamashi/LifeTracker/.github/workflows/ci.yml@4f0640d6e5a82b975e6f9480a363035290784d00
+    uses: Kori-Tamashi/LifeTracker/.github/workflows/ci.yml@10468fa23f78c12346b3592b8c69b8aaec517d07
     with:
       source_revision: ${{ needs.source.outputs.revision }}
       product_ref: ${{ github.sha }}

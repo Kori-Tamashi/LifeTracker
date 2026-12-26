@@ -46,6 +46,7 @@ public static class ApiPipeline
                 var (status, code, message) = error switch
                 {
                     JournalMessageNotFoundException => (404, "NOT_FOUND", "Сообщение или разговор не найдены."),
+                    JournalReplyContextConflictException => (409, "REVISION_CONFLICT", "Запись или её контекст изменились. Запросите ответ повторно."),
                     JournalMessageRevisionConflictException => (409, "REVISION_CONFLICT", "Запись дневника уже изменена."),
                     JournalTextIdempotencyConflictException => (409, "IDEMPOTENCY_CONFLICT", "Команда конфликтует с ранее принятой."),
                     AssessmentNotFoundException => (404, "NOT_FOUND", "Оценка не найдена."),

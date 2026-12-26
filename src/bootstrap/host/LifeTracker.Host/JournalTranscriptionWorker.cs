@@ -17,6 +17,26 @@ internal sealed class JournalTranscriptionWorker(
             JournalAudioIntake.TranscriptionKind, ct);
         if (job is null) { return false; }
 
+        try
+        {
+            return await TranscribeClaimAsync(job, ct);
+        }
+        finally
+        {
+            if (ct.IsCancellationRequested)
+            {
+                using var releaseBudget = new CancellationTokenSource(TimeSpan.FromSeconds(2));
+                try { await queue.ReleaseAsync(job.Token, releaseBudget.Token); }
+                catch (OperationCanceledException) when (releaseBudget.IsCancellationRequested)
+                {
+                    // The persisted lease still makes the job recoverable after expiry.
+                }
+            }
+        }
+    }
+
+    private async Task<bool> TranscribeClaimAsync(ClaimedJob job, CancellationToken ct)
+    {
         string? transcript;
         try
         {
