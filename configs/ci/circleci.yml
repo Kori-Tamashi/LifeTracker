@@ -14,7 +14,6 @@ jobs:
       xcode: "26.6"
     resource_class: m4pro.medium
     environment:
-      AGENT_TOOLSDIRECTORY: /Users/runner/hostedtoolcache
       LIFETRACKER_GITHUB_RUN_ID: << pipeline.parameters.release_run_id >>
     steps:
       - checkout
@@ -22,8 +21,9 @@ jobs:
           name: Native host preflight
           command: |
             sh tools/verify_macos_runner.sh
-            sudo mkdir -p /Users/runner/hostedtoolcache
-            sudo chown "$(id -un)" /Users/runner/hostedtoolcache
+            tool_cache="$(dirname "$HOME")/runner/hostedtoolcache"
+            sudo mkdir -p "$tool_cache"
+            sudo chown "$(id -un)" "$tool_cache"
       - run:
           name: Serve the existing GitHub CI and CD jobs on a temporary Mac
           no_output_timeout: 5m

@@ -79,6 +79,7 @@ def serve(directory, environment, deadline):
 def main():
     run_id, token = settings(os.environ)
     environment = child_environment(os.environ)
+    environment["AGENT_TOOLSDIRECTORY"] = str(Path.home().parent / "runner" / "hostedtoolcache")
     deadline = time.monotonic() + MAX_SECONDS
     with tempfile.TemporaryDirectory(prefix="lifetracker-release-host-") as temporary:
         root = Path(temporary)
