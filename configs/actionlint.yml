@@ -1,4 +1,3 @@
-# Standard GitHub-hosted label absent from actionlint 1.7.12's bundled catalog.
+# Use standard labels from actionlint's runner catalog.
 self-hosted-runner:
-  labels:
-    - xcode-27
+  labels: []

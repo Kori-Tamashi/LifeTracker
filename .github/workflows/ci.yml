@@ -83,7 +83,8 @@ jobs:
         python3 tools/publish_product.py check
         if [ -n "$PRODUCT_REF" ]; then git fetch --no-tags origin "$PRODUCT_REF"; python3 tools/publish_product.py compare --product-ref "$PRODUCT_REF"; fi
   lint-macos:
-    runs-on: xcode-27
+    needs: build-macos
+    runs-on: macos-latest
     timeout-minutes: 5
     steps:
     - uses: actions/checkout@1af3b93b6815bc44a9784bd300feb67ff0d1eeb3
@@ -91,6 +92,8 @@ jobs:
         ref: ${{ inputs.source_revision || github.sha }}
         fetch-depth: 0
         persist-credentials: false
+    - name: Require native ARM64 macOS 26 or newer
+      run: sh tools/verify_macos_runner.sh
     - run: sh tools/format_swift.sh lint
   build-linux:
     needs:
@@ -130,8 +133,8 @@ jobs:
         if-no-files-found: error
     name: build (ubuntu-24.04)
   build-macos:
-    # Queue the scarce Apple Silicon runner immediately; ci-gate still requires both linters.
-    runs-on: xcode-27
+    # Queue one native job at a time to avoid expiring a tail of hosted-runner requests.
+    runs-on: macos-latest
     timeout-minutes: 25
     steps:
     - uses: actions/checkout@1af3b93b6815bc44a9784bd300feb67ff0d1eeb3
@@ -139,6 +142,8 @@ jobs:
         ref: ${{ inputs.source_revision || github.sha }}
         fetch-depth: 0
         persist-credentials: false
+    - name: Require native ARM64 macOS 26 or newer
+      run: sh tools/verify_macos_runner.sh
     - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1
       with:
         global-json-file: configs/dotnet/global.json
@@ -169,11 +174,11 @@ jobs:
         python3 tools/ci_artifacts.py pack "$RUNNER_TEMP/binaries" "${native[@]}"
     - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
       with:
-        name: binaries-xcode-27-${{ inputs.source_revision || github.sha }}
+        name: binaries-macos-latest-${{ inputs.source_revision || github.sha }}
         path: ${{ runner.temp }}/binaries
         retention-days: 7
         if-no-files-found: error
-    name: build (xcode-27)
+    name: build (macos-latest)
   unit-linux:
     needs: build-linux
     runs-on: ubuntu-24.04
@@ -211,8 +216,8 @@ jobs:
         retention-days: 7
     name: unit (ubuntu-24.04)
   unit-macos:
-    needs: build-macos
-    runs-on: xcode-27
+    needs: [build-macos, lint-macos]
+    runs-on: macos-latest
     timeout-minutes: 15
     steps:
     - uses: actions/checkout@1af3b93b6815bc44a9784bd300feb67ff0d1eeb3
@@ -220,6 +225,8 @@ jobs:
         ref: ${{ inputs.source_revision || github.sha }}
         fetch-depth: 0
         persist-credentials: false
+    - name: Require native ARM64 macOS 26 or newer
+      run: sh tools/verify_macos_runner.sh
     - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1
       with:
         global-json-file: configs/dotnet/global.json
@@ -228,7 +235,7 @@ jobs:
         python-version: '3.13'
     - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
       with:
-        name: binaries-xcode-27-${{ inputs.source_revision || github.sha }}
+        name: binaries-macos-latest-${{ inputs.source_revision || github.sha }}
         path: ${{ runner.temp }}/binaries
     - run: python3 tools/ci_artifacts.py unpack "$RUNNER_TEMP/binaries"
     - name: Backend unit and per-module coverage
@@ -246,11 +253,11 @@ jobs:
     - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
       if: always()
       with:
-        name: quality-unit-xcode-27-${{ inputs.source_revision || github.sha }}
+        name: quality-unit-macos-latest-${{ inputs.source_revision || github.sha }}
         path: var/quality
         if-no-files-found: error
         retention-days: 7
-    name: unit (xcode-27)
+    name: unit (macos-latest)
   integration-linux:
     needs: build-linux
     runs-on: ubuntu-24.04
@@ -291,8 +298,8 @@ jobs:
         retention-days: 7
     name: integration (ubuntu-24.04)
   integration-macos:
-    needs: build-macos
-    runs-on: xcode-27
+    needs: [build-macos, unit-macos]
+    runs-on: macos-latest
     timeout-minutes: 15
     steps:
     - uses: actions/checkout@1af3b93b6815bc44a9784bd300feb67ff0d1eeb3
@@ -300,6 +307,8 @@ jobs:
         ref: ${{ inputs.source_revision || github.sha }}
         fetch-depth: 0
         persist-credentials: false
+    - name: Require native ARM64 macOS 26 or newer
+      run: sh tools/verify_macos_runner.sh
     - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1
       with:
         global-json-file: configs/dotnet/global.json
@@ -308,7 +317,7 @@ jobs:
         python-version: '3.13'
     - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
       with:
-        name: binaries-xcode-27-${{ inputs.source_revision || github.sha }}
+        name: binaries-macos-latest-${{ inputs.source_revision || github.sha }}
         path: ${{ runner.temp }}/binaries
     - run: python3 tools/ci_artifacts.py unpack "$RUNNER_TEMP/binaries"
     - name: Backend integration and per-module coverage
@@ -329,11 +338,11 @@ jobs:
     - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
       if: always()
       with:
-        name: quality-integration-xcode-27-${{ inputs.source_revision || github.sha }}
+        name: quality-integration-macos-latest-${{ inputs.source_revision || github.sha }}
         path: var/quality
         if-no-files-found: error
         retention-days: 7
-    name: integration (xcode-27)
+    name: integration (macos-latest)
   e2e-linux:
     needs: build-linux
     runs-on: ubuntu-24.04
@@ -363,8 +372,8 @@ jobs:
         python3 tools/smoke_profile_backup.py "$LIFETRACKER_E2E_HOST"
     name: e2e (ubuntu-24.04)
   e2e-macos:
-    needs: build-macos
-    runs-on: xcode-27
+    needs: [build-macos, integration-macos]
+    runs-on: macos-latest
     timeout-minutes: 15
     steps:
     - uses: actions/checkout@1af3b93b6815bc44a9784bd300feb67ff0d1eeb3
@@ -372,6 +381,8 @@ jobs:
         ref: ${{ inputs.source_revision || github.sha }}
         fetch-depth: 0
         persist-credentials: false
+    - name: Require native ARM64 macOS 26 or newer
+      run: sh tools/verify_macos_runner.sh
     - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1
       with:
         global-json-file: configs/dotnet/global.json
@@ -380,7 +391,7 @@ jobs:
         python-version: '3.13'
     - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
       with:
-        name: binaries-xcode-27-${{ inputs.source_revision || github.sha }}
+        name: binaries-macos-latest-${{ inputs.source_revision || github.sha }}
         path: ${{ runner.temp }}/binaries
     - run: python3 tools/ci_artifacts.py unpack "$RUNNER_TEMP/binaries"
     - name: End-to-end owner journeys and offline recovery
@@ -397,7 +408,7 @@ jobs:
         python3 tools/package_macos.py verify "$RUNNER_TEMP/installed/LifeTracker.app"
         DOTNET_ROOT=/nonexistent PATH=/usr/bin:/bin LIFETRACKER_E2E_HOST="$RUNNER_TEMP/installed/LifeTracker.app/Contents/Resources/Core/LifeTracker.Host" python3 -m unittest discover -s tests/e2e/api -v
         python3 tools/smoke_profile_backup.py "$RUNNER_TEMP/installed/LifeTracker.app/Contents/Resources/Core/LifeTracker.Host"
-    name: e2e (xcode-27)
+    name: e2e (macos-latest)
   critical-mutations:
     needs: lint
     runs-on: ubuntu-24.04
@@ -456,7 +467,7 @@ jobs:
         PYCODE
   release-candidate:
     needs: ci-gate
-    runs-on: xcode-27
+    runs-on: macos-latest
     timeout-minutes: 8
     steps:
     - uses: actions/checkout@1af3b93b6815bc44a9784bd300feb67ff0d1eeb3
@@ -464,12 +475,14 @@ jobs:
         ref: ${{ inputs.source_revision || github.sha }}
         fetch-depth: 0
         persist-credentials: false
+    - name: Require native ARM64 macOS 26 or newer
+      run: sh tools/verify_macos_runner.sh
     - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
       with:
         python-version: '3.13'
     - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
       with:
-        name: binaries-xcode-27-${{ inputs.source_revision || github.sha }}
+        name: binaries-macos-latest-${{ inputs.source_revision || github.sha }}
         path: ${{ runner.temp }}/binaries
     - run: python3 tools/ci_artifacts.py unpack "$RUNNER_TEMP/binaries"
     - name: Seal the already-tested application; no build commands

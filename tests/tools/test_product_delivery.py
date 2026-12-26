@@ -99,6 +99,25 @@ class ProductPublicationTests(unittest.TestCase):
                         levels[caller["permissions"].get(permission, "none")], levels[level]
                     )
 
+    def test_native_jobs_use_free_hosted_arm64_with_serial_acquisition(self):
+        jobs = yaml.safe_load(self.source[".github/workflows/ci.yml"])["jobs"]
+        chain = ["build-macos", "lint-macos", "unit-macos", "integration-macos", "e2e-macos"]
+        for index, name in enumerate(chain + ["release-candidate"]):
+            job = jobs[name]
+            with self.subTest(job=name):
+                self.assertEqual(job["runs-on"], "macos-latest")
+                self.assertTrue(
+                    any(step.get("run") == "sh tools/verify_macos_runner.sh" for step in job["steps"])
+                )
+                if 0 < index < len(chain):
+                    needs = job["needs"]
+                    self.assertIn(chain[index - 1], [needs] if isinstance(needs, str) else needs)
+        required = set(jobs["ci-gate"]["needs"])
+        self.assertTrue(set(chain).issubset(required))
+        self.assertEqual(len(jobs), 13)
+        promotion = yaml.safe_load(self.source[".github/workflows/cd.yml"])["jobs"]["promote"]
+        self.assertEqual(promotion["runs-on"], "macos-latest")
+
     def test_ordinary_publication_keeps_workflow_bytes_pinned(self):
         source = dict(self.source)
         source["configs/delivery/bootstrap.json"] = json.dumps(
