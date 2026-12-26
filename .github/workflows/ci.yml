@@ -84,7 +84,7 @@ jobs:
         if [ -n "$PRODUCT_REF" ]; then git fetch --no-tags origin "$PRODUCT_REF"; python3 tools/publish_product.py compare --product-ref "$PRODUCT_REF"; fi
   lint-macos:
     needs: build-macos
-    runs-on: macos-latest
+    runs-on: [self-hosted, macOS, ARM64, "${{ github.ref == 'refs/heads/main' && 'lifetracker-beta4-main' || format('lifetracker-beta4-{0}', github.run_id) }}"]
     timeout-minutes: 5
     steps:
     - uses: actions/checkout@1af3b93b6815bc44a9784bd300feb67ff0d1eeb3
@@ -134,7 +134,7 @@ jobs:
     name: build (ubuntu-24.04)
   build-macos:
     # Queue one native job at a time to avoid expiring a tail of hosted-runner requests.
-    runs-on: macos-latest
+    runs-on: [self-hosted, macOS, ARM64, "${{ github.ref == 'refs/heads/main' && 'lifetracker-beta4-main' || format('lifetracker-beta4-{0}', github.run_id) }}"]
     timeout-minutes: 25
     steps:
     - uses: actions/checkout@1af3b93b6815bc44a9784bd300feb67ff0d1eeb3
@@ -217,7 +217,7 @@ jobs:
     name: unit (ubuntu-24.04)
   unit-macos:
     needs: [build-macos, lint-macos]
-    runs-on: macos-latest
+    runs-on: [self-hosted, macOS, ARM64, "${{ github.ref == 'refs/heads/main' && 'lifetracker-beta4-main' || format('lifetracker-beta4-{0}', github.run_id) }}"]
     timeout-minutes: 15
     steps:
     - uses: actions/checkout@1af3b93b6815bc44a9784bd300feb67ff0d1eeb3
@@ -299,7 +299,7 @@ jobs:
     name: integration (ubuntu-24.04)
   integration-macos:
     needs: [build-macos, unit-macos]
-    runs-on: macos-latest
+    runs-on: [self-hosted, macOS, ARM64, "${{ github.ref == 'refs/heads/main' && 'lifetracker-beta4-main' || format('lifetracker-beta4-{0}', github.run_id) }}"]
     timeout-minutes: 15
     steps:
     - uses: actions/checkout@1af3b93b6815bc44a9784bd300feb67ff0d1eeb3
@@ -373,7 +373,7 @@ jobs:
     name: e2e (ubuntu-24.04)
   e2e-macos:
     needs: [build-macos, integration-macos]
-    runs-on: macos-latest
+    runs-on: [self-hosted, macOS, ARM64, "${{ github.ref == 'refs/heads/main' && 'lifetracker-beta4-main' || format('lifetracker-beta4-{0}', github.run_id) }}"]
     timeout-minutes: 15
     steps:
     - uses: actions/checkout@1af3b93b6815bc44a9784bd300feb67ff0d1eeb3
@@ -467,7 +467,7 @@ jobs:
         PYCODE
   release-candidate:
     needs: ci-gate
-    runs-on: macos-latest
+    runs-on: [self-hosted, macOS, ARM64, "${{ github.ref == 'refs/heads/main' && 'lifetracker-beta4-main' || format('lifetracker-beta4-{0}', github.run_id) }}"]
     timeout-minutes: 8
     steps:
     - uses: actions/checkout@1af3b93b6815bc44a9784bd300feb67ff0d1eeb3

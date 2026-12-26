@@ -84,9 +84,13 @@ class RepositoryLayoutTests(unittest.TestCase):
                     Path("tests/core/Contract.cs"),
                     Path("tools/check_project.py"),
                     Path(".github/workflows/check.yml"),
+                    Path(".circleci/config.yml"),
                 ]
             ),
         )
+
+    def test_circleci_only_allows_the_required_entrypoint(self):
+        self.assertTrue(checker.validate_layout([Path(".circleci/extra.yml")]))
 
     def test_configs_are_explicit_and_root_is_minimal(self):
         self.assertEqual(

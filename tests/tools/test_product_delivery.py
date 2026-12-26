@@ -105,7 +105,8 @@ class ProductPublicationTests(unittest.TestCase):
         for index, name in enumerate(chain + ["release-candidate"]):
             job = jobs[name]
             with self.subTest(job=name):
-                self.assertEqual(job["runs-on"], "macos-latest")
+                self.assertEqual(job["runs-on"][:3], ["self-hosted", "macOS", "ARM64"])
+                self.assertIn("github.run_id", job["runs-on"][3])
                 self.assertTrue(
                     any(step.get("run") == "sh tools/verify_macos_runner.sh" for step in job["steps"])
                 )
@@ -116,7 +117,8 @@ class ProductPublicationTests(unittest.TestCase):
         self.assertTrue(set(chain).issubset(required))
         self.assertEqual(len(jobs), 13)
         promotion = yaml.safe_load(self.source[".github/workflows/cd.yml"])["jobs"]["promote"]
-        self.assertEqual(promotion["runs-on"], "macos-latest")
+        self.assertEqual(promotion["runs-on"][:3], ["self-hosted", "macOS", "ARM64"])
+        self.assertIn("inputs.run_id", promotion["runs-on"][3])
 
     def test_ordinary_publication_keeps_workflow_bytes_pinned(self):
         source = dict(self.source)

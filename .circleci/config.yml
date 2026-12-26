@@ -1,0 +1,27 @@
+# Required CircleCI entrypoint; the host configuration lives under configs/ci.
+version: 2.1
+setup: true
+parameters:
+  github_run_id:
+    type: string
+    default: ""
+jobs:
+  load-host-config:
+    docker:
+      - image: cimg/python:3.13
+    environment:
+      LIFETRACKER_GITHUB_RUN_ID: << pipeline.parameters.github_run_id >>
+    steps:
+      - checkout
+      - run: python3 tools/circleci_continue.py
+workflows:
+  host-config:
+    when:
+      matches:
+        pattern: "^[1-9][0-9]+$"
+        value: << pipeline.parameters.github_run_id >>
+    jobs:
+      - load-host-config:
+          filters:
+            branches:
+              only: release/0.1.0-beta.4

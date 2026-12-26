@@ -1,0 +1,35 @@
+version: 2.1
+
+parameters:
+  release_run_id:
+    type: string
+    default: ""
+
+jobs:
+  arm64-host:
+    macos:
+      xcode: "26.6"
+    resource_class: m4pro.medium
+    environment:
+      LIFETRACKER_GITHUB_RUN_ID: << pipeline.parameters.release_run_id >>
+    steps:
+      - checkout
+      - run:
+          name: Native host preflight
+          command: sh tools/verify_macos_runner.sh
+      - run:
+          name: Serve the existing GitHub CI and CD jobs on a temporary Mac
+          no_output_timeout: 5m
+          command: python3 tools/circleci_macos_host.py
+
+workflows:
+  release-host:
+    when:
+      matches:
+        pattern: "^[1-9][0-9]+$"
+        value: << pipeline.parameters.release_run_id >>
+    jobs:
+      - arm64-host:
+          filters:
+            branches:
+              only: release/0.1.0-beta.4

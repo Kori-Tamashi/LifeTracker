@@ -67,7 +67,7 @@ jobs:
 
   promote:
     needs: provenance
-    runs-on: macos-latest
+    runs-on: [self-hosted, macOS, ARM64, "${{ format('lifetracker-beta4-{0}', inputs.run_id) }}"]
     timeout-minutes: 12
     permissions:
       contents: write
