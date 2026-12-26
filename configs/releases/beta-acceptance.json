@@ -1,19 +1,19 @@
 {
   "format": 1,
-  "version": "0.1.0-beta.3",
-  "product_fingerprint": "f553269ad6b05d8dc1000f001f890094815a75320386fd92cb0c4abf2685f45f",
-  "qualified_at": "2026-12-20T12:10:24.495373+00:00",
-  "tester": "Codex and project owner",
-  "evidence": "docs/releases/beta.3-acceptance.md",
+  "version": "0.1.0-beta.4",
+  "product_fingerprint": "196856fdb63714cce17804bee30c68df5da58bbe89d8cf0ee1b8ddf7cf426f0f",
+  "qualified_at": null,
+  "tester": "Codex Computer Use",
+  "evidence": "docs/releases/beta.4-acceptance.md",
   "cases": {
     "state_restart": "pass",
     "state_revision": "pass",
-    "menu_reopen": "pass",
-    "backup_restore": "pass",
-    "automatic_backup": "pass",
-    "draft_during_backup": "pass",
+    "menu_reopen": "pending",
+    "backup_restore": "pending",
+    "automatic_backup": "pending",
+    "draft_during_backup": "pending",
     "journal_source_history": "pass",
-    "journal_voice_note": "pass",
-    "journal_local_reply": "pass"
+    "journal_voice_note": "pending",
+    "journal_local_reply": "pending"
   }
 }
