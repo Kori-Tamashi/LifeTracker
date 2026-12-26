@@ -64,6 +64,8 @@ class CircleHostTests(unittest.TestCase):
         result = CONT.payload(environment)
         self.assertEqual(result["parameters"], {"release_run_id": "12345"})
         self.assertIn("m4pro.medium", result["configuration"])
+        self.assertIn("  github_run_id:", result["configuration"])
+        self.assertIn("  release_run_id:", result["configuration"])
         for key, value in [("CIRCLE_BRANCH", "main"), ("CIRCLE_CONTINUATION_KEY", "")]:
             with self.subTest(key=key), self.assertRaises(ValueError):
                 CONT.payload(environment | {key: value})

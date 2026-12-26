@@ -1,7 +1,7 @@
 {
   "format": 1,
   "version": "0.1.0-beta.4",
-  "product_fingerprint": "b86c89b821dd0ec56451ff7d154149b71aa3a6a2a27dba31437005ea6a7b52d5",
+  "product_fingerprint": "19322b76e312c9a792c733c845677a464755afdff1cb31e4d3e78d0e88f4dab0",
   "qualified_at": "2026-12-26T14:57:52.126289+00:00",
   "tester": "Codex Computer Use and project owner",
   "evidence": "docs/releases/beta.4-acceptance.md",

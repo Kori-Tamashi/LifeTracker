@@ -1,6 +1,9 @@
 version: 2.1
 
 parameters:
+  github_run_id:
+    type: string
+    default: ""
   release_run_id:
     type: string
     default: ""

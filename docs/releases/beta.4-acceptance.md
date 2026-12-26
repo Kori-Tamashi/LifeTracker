@@ -69,3 +69,5 @@
 Последовательный GitHub macos-latest также не получил хост. Подготовлен CircleCI Free как поставщик временной macOS 26 ARM64 VM для прежних jobs GitHub Actions. Все 13 проверок, пороги покрытия и проверка происхождения релиза сохранены. В аккаунте подтверждены Free и 30 000 доступных кредитов; платный тариф не используется.
 
 Изменены только конфигурация CI/CD, инфраструктурный launcher и его тесты. Исходники приложения и упаковщик не менялись; UI-приёмка сохранена, отпечаток пересчитан из-за инфраструктурной конфигурации. Успешное выполнение на новом реальном хосте требуется отдельно; локальные тесты его не заменяют.
+
+CircleCI continuation now declares the inherited setup parameter alongside its mapped release parameter. This changes host configuration only; accepted application sources and packaging remain unchanged.
