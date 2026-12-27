@@ -115,7 +115,7 @@ def validate_layout(paths):
         for rel in paths
         if rel.name == "AGENTS.md"
         or (len(rel.parts) == 1 and rel.name not in entrypoints)
-        or (len(rel.parts) > 1 and rel.parts[0] not in roots)
+        or (len(rel.parts) > 1 and rel.parts[0] not in roots and rel != Path(".circleci/config.yml"))
     ]
     layers = {"domain", "application", "infrastructure", "presentation", "bootstrap"}
     errors.extend(

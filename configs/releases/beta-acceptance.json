@@ -1,10 +1,10 @@
 {
   "format": 1,
-  "version": "0.1.0-beta.3",
-  "product_fingerprint": "f553269ad6b05d8dc1000f001f890094815a75320386fd92cb0c4abf2685f45f",
-  "qualified_at": "2026-12-20T12:10:24.495373+00:00",
-  "tester": "Codex and project owner",
-  "evidence": "docs/releases/beta.3-acceptance.md",
+  "version": "0.1.0-beta.4",
+  "product_fingerprint": "65e2dcffa12fb289a5efeaf215248526850635e3c9c844e2db78764e9c3084ea",
+  "qualified_at": "2026-12-26T14:57:52.126289+00:00",
+  "tester": "Codex Computer Use and project owner",
+  "evidence": "docs/releases/beta.4-acceptance.md",
   "cases": {
     "state_restart": "pass",
     "state_revision": "pass",
