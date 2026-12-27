@@ -73,3 +73,5 @@
 CircleCI continuation now declares the inherited setup parameter alongside its mapped release parameter. This changes host configuration only; accepted application sources and packaging remain unchanged.
 
 The CircleCI VM prepares the writable GitHub Python tool-cache path before runner registration. Application sources and packaging are unchanged.
+
+Host preflight now ensures the official GitHub CLI is installed for publication. Only host infrastructure changed; accepted application sources and packaging remain unchanged.

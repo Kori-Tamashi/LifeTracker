@@ -64,6 +64,7 @@ class CircleHostTests(unittest.TestCase):
         result = CONT.payload(environment)
         self.assertEqual(result["parameters"], {"release_run_id": "12345"})
         self.assertIn("m4pro.medium", result["configuration"])
+        self.assertIn("command -v gh >/dev/null || brew install gh", result["configuration"])
         self.assertIn('tool_cache="$(dirname "$HOME")/runner/hostedtoolcache"', result["configuration"])
         self.assertIn('sudo mkdir -p "$tool_cache"', result["configuration"])
         self.assertIn("  github_run_id:", result["configuration"])

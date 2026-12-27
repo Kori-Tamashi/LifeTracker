@@ -21,6 +21,7 @@ jobs:
           name: Native host preflight
           command: |
             sh tools/verify_macos_runner.sh
+            command -v gh >/dev/null || brew install gh
             tool_cache="$(dirname "$HOME")/runner/hostedtoolcache"
             sudo mkdir -p "$tool_cache"
             sudo chown "$(id -un)" "$tool_cache"
