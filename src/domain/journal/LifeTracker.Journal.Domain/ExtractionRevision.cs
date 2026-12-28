@@ -95,6 +95,23 @@ public sealed class ExtractionRevision
             kind, false, editedCandidates ?? Candidates, InputMessageRevision);
     }
 
+    public ExtractionRevision CorrectAcceptedEvidence(int expectedRevision, IReadOnlyList<ExtractionCandidate> candidates,
+        int inputMessageRevision, DateTimeOffset at)
+    {
+        ArgumentNullException.ThrowIfNull(candidates);
+        if (expectedRevision != Revision || Acceptance != ExtractionAcceptance.Accepted)
+        {
+            throw new InvalidOperationException("Only the current accepted evidence can be corrected.");
+        }
+        if (inputMessageRevision < InputMessageRevision || candidates.Any(candidate => candidate is null)
+            || !candidates.Select(candidate => candidate.Id).Order().SequenceEqual(Candidates.Select(candidate => candidate.Id).Order()))
+        {
+            throw new ArgumentException("Correction must preserve candidate identities and source chronology.");
+        }
+        return new(ProfileId, Id, ConversationId, SourceEventId, ModelManifestId, checked(Revision + 1), at,
+            ExtractionAcceptance.Accepted, ExtractionReviewKind.Edited, false, candidates, inputMessageRevision);
+    }
+
     public ExtractionRevision SourceRevised(Guid messageId, int newMessageRevision, DateTimeOffset at, Guid? sourceEventId = null)
     {
         Identifiers.RequireNonEmpty(messageId, nameof(messageId));

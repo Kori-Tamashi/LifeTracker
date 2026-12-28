@@ -118,7 +118,8 @@ class ProductPublicationTests(unittest.TestCase):
         self.assertEqual(len(jobs), 13)
         promotion = yaml.safe_load(self.source[".github/workflows/cd.yml"])["jobs"]["promote"]
         self.assertEqual(promotion["runs-on"][:3], ["self-hosted", "macOS", "ARM64"])
-        self.assertIn("inputs.run_id", promotion["runs-on"][3])
+        self.assertIn("github.run_id", promotion["runs-on"][3])
+        self.assertNotIn("inputs.run_id", promotion["runs-on"][3])
 
     def test_ordinary_publication_keeps_workflow_bytes_pinned(self):
         source = dict(self.source)

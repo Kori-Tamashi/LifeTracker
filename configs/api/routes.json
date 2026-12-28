@@ -1,5 +1,17 @@
 [
   {
+    "path": "/behavior-patterns",
+    "method": "GET"
+  },
+  {
+    "path": "/behavior-patterns/{id}",
+    "method": "GET"
+  },
+  {
+    "path": "/behavior-patterns/evidence",
+    "method": "POST"
+  },
+  {
     "path": "/assessments",
     "method": "POST"
   },

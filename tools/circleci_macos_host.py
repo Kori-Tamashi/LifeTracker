@@ -19,7 +19,7 @@ VERSION = "2.339.1"
 SHA256 = "7858ee3f0b31047857e4d2a5ab1858ac57dc585152033cc3c806434376826962"
 URL = f"https://github.com/actions/runner/releases/download/v{VERSION}/actions-runner-osx-arm64-{VERSION}.tar.gz"
 MAX_SECONDS = 60 * 60
-MAX_JOBS = 13  # Six source checks, six product checks and one promotion.
+MAX_JOBS = 6  # One CI native chain; CD promotion requests one job on its own host.
 TOKEN = "LIFETRACKER_RUNNER_REGISTRATION_TOKEN"
 
 
@@ -28,13 +28,24 @@ def settings(environment):
     token = environment.get(TOKEN, "")
     if environment.get("CIRCLECI") != "true":
         raise ValueError("This launcher runs only inside the approved CircleCI host job")
-    if environment.get("CIRCLE_BRANCH") != "release/0.1.0-beta.4":
-        raise ValueError("Only the beta.4 release branch may allocate this host")
+    if not re.fullmatch(
+        r"(?:develop|codex/[A-Za-z0-9._/-]+|(?:release|hotfix)/[0-9][A-Za-z0-9._-]*)",
+        environment.get("CIRCLE_BRANCH", ""),
+    ):
+        raise ValueError("Only an engineering branch may allocate this host")
     if not re.fullmatch(r"[1-9][0-9]+", run_id) or not token.strip():
         raise ValueError("A GitHub run ID and a fresh masked registration token are required")
     if platform.system() != "Darwin" or platform.machine() != "arm64":
         raise ValueError("Native Apple Silicon macOS is required")
+    job_limit(environment)
     return run_id, token
+
+
+def job_limit(environment):
+    value = environment.get("LIFETRACKER_NATIVE_JOBS", str(MAX_JOBS))
+    if value not in {str(number) for number in range(1, MAX_JOBS + 1)}:
+        raise ValueError("A host may serve between one and six native jobs")
+    return int(value)
 
 
 def child_environment(environment):
@@ -91,6 +102,7 @@ def job_directory(root):
 
 def main():
     run_id, token = settings(os.environ)
+    jobs = job_limit(os.environ)
     environment = child_environment(os.environ)
     environment["AGENT_TOOLSDIRECTORY"] = str(Path.home().parent / "runner" / "hostedtoolcache")
     deadline = time.monotonic() + MAX_SECONDS
@@ -99,7 +111,7 @@ def main():
         archive = root / "runner.tar.gz"
         urllib.request.urlretrieve(URL, archive)
         verify_archive(archive)
-        for number in range(1, MAX_JOBS + 1):
+        for number in range(1, jobs + 1):
             if deadline - time.monotonic() <= 60:
                 raise TimeoutError("Insufficient time to register another release job")
             with job_directory(root) as directory:
@@ -114,9 +126,9 @@ def main():
                     "--token",
                     token,
                     "--name",
-                    f"lifetracker-beta4-{run_id}-{number}",
+                    f"lifetracker-ci-{run_id}-{number}",
                     "--labels",
-                    f"lifetracker-beta4-{run_id},lifetracker-beta4-main",
+                    f"lifetracker-ci-{run_id}",
                     "--work",
                     "_work",
                 ]
@@ -125,7 +137,7 @@ def main():
                 )
                 if result.returncode:
                     raise RuntimeError("Runner registration failed; request a fresh registration token")
-                print(f"Serving native release job {number}/{MAX_JOBS}", flush=True)
+                print(f"Serving native release job {number}/{jobs}", flush=True)
                 serve(directory, environment, deadline)
 
 

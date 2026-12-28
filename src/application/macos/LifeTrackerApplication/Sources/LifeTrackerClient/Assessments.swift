@@ -84,6 +84,17 @@ public struct DesktopCommand: Codable, Sendable {
             payload: Body(expectedRevision: target.revision, text: text))
     }
 
+    public static func behaviorEvidence(_ draft: BehaviorEvidenceDraft) throws -> Self {
+        try draft.validate()
+        return try Self(path: "behavior-patterns/evidence", method: "POST", payload: draft)
+    }
+
+    public var isBehaviorEvidence: Bool { path == "behavior-patterns/evidence" && method == "POST" }
+    public var behaviorEvidenceDraft: BehaviorEvidenceDraft? {
+        guard isBehaviorEvidence else { return nil }
+        return try? StateJSON.decoder().decode(BehaviorEvidenceDraft.self, from: body)
+    }
+
     public var isDiaryCorrection: Bool {
         method == "PATCH" && path.hasPrefix("messages/")
             && UUID(uuidString: String(path.dropFirst("messages/".count))) != nil
@@ -105,11 +116,15 @@ public struct DesktopCommand: Codable, Sendable {
         return try? JSONDecoder().decode(Body.self, from: body).text
     }
     public func validateDelivery() throws {
+        if isBehaviorEvidence {
+            guard let draft = behaviorEvidenceDraft else { throw ClientFailure.invalidResponse }
+            try draft.validate()
+        }
         if isDiaryCorrection && (diaryCorrection == nil || diaryText == nil) { throw ClientFailure.invalidResponse }
         let assessmentPatch =
             method == "PATCH" && path.hasPrefix("assessments/")
             && UUID(uuidString: String(path.dropFirst("assessments/".count))) != nil
-        guard isDiary || (path == "assessments" && method == "POST") || assessmentPatch else {
+        guard isDiary || isBehaviorEvidence || (path == "assessments" && method == "POST") || assessmentPatch else {
             throw ClientFailure.invalidResponse
         }
     }
@@ -127,7 +142,7 @@ public struct DesktopCommand: Codable, Sendable {
         if values.contains(.format) && version == nil { throw ClientFailure.invalidResponse }
         let stored: StoredCommand
         if version != nil {
-            guard version == 2 || version == 3 else { throw ClientFailure.invalidResponse }
+            guard version == 2 || version == 3 || version == 4 else { throw ClientFailure.invalidResponse }
             stored = try values.decode(StoredCommand.self, forKey: .command)
         } else {
             stored = try StoredCommand(from: decoder)
@@ -137,16 +152,16 @@ public struct DesktopCommand: Codable, Sendable {
         method = stored.method
         body = stored.body
         guard
-            (version == nil && !isDiary) || (version == 2 && isDiary && !isDiaryCorrection)
-                || (version == 3 && isDiaryCorrection)
+            (version == nil && !isDiary && !isBehaviorEvidence) || (version == 2 && isDiary && !isDiaryCorrection)
+                || (version == 3 && isDiaryCorrection) || (version == 4 && isBehaviorEvidence)
         else { throw ClientFailure.invalidResponse }
         try validateDelivery()
     }
     public func encode(to encoder: Encoder) throws {
         let stored = StoredCommand(id: id, path: path, method: method, body: body)
-        if isDiary {
+        if isDiary || isBehaviorEvidence {
             var values = encoder.container(keyedBy: CodingKeys.self)
-            try values.encode(isDiaryCorrection ? 3 : 2, forKey: .format)
+            try values.encode(isBehaviorEvidence ? 4 : isDiaryCorrection ? 3 : 2, forKey: .format)
             try values.encode(stored, forKey: .command)
         } else {
             try stored.encode(to: encoder)

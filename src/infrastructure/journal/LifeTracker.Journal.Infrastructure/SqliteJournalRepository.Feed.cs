@@ -32,11 +32,17 @@ public sealed partial class SqliteJournalRepository
                 watermark = Convert.ToInt64(await sequence.ExecuteScalarAsync(ct));
             }
             await using var command = Command("""
-                SELECT e.id,r.revision,r.status,r.body_json,original.recorded_ms,answer.entity_id,answer.status,answer.body_json FROM entities e
+                WITH memory AS (SELECT COUNT(*) AS epoch FROM revisions mr JOIN entities me
+                    ON me.profile_id=mr.profile_id AND me.id=mr.entity_id
+                    WHERE me.profile_id=$p AND me.kind=$extraction)
+                SELECT e.id,r.revision,r.status,r.body_json,original.recorded_ms,answer.entity_id,answer.status,answer.body_json FROM entities e CROSS JOIN memory
                 JOIN revisions r ON r.profile_id=e.profile_id AND r.entity_id=e.id
                 JOIN revisions original ON original.profile_id=e.profile_id AND original.entity_id=e.id AND original.revision=1
                 LEFT JOIN source_events reply ON reply.profile_id=e.profile_id AND reply.source=$reply
-                    AND reply.external_id=e.id || ':' || r.revision
+                    AND (reply.external_id=e.id || ':' || r.revision || ':' || memory.epoch
+                        OR (memory.epoch=0 AND reply.external_id=e.id || ':' || r.revision
+                            AND NOT EXISTS(SELECT 1 FROM source_events modern WHERE modern.profile_id=e.profile_id
+                                AND modern.source=$reply AND modern.external_id=e.id || ':' || r.revision || ':0')))
                 LEFT JOIN revisions answer ON answer.profile_id=e.profile_id AND answer.revision=1
                     AND answer.entity_id=json_extract(reply.receipt_json,'$.EntityId')
                     AND EXISTS(SELECT 1 FROM state_commits c WHERE c.profile_id=answer.profile_id
@@ -47,7 +53,7 @@ public sealed partial class SqliteJournalRepository
                     AND json_extract(r.body_json,'$.Speaker')=0
                     AND ($last IS NULL OR original.recorded_ms<$last OR (original.recorded_ms=$last AND e.id>$id))
                 ORDER BY original.recorded_ms DESC,e.id ASC LIMIT $take;
-                """, null, ("$p", Id(profileId)), ("$kind", MessageKind), ("$watermark", watermark.Value), ("$reply", ReplySource),
+                """, null, ("$p", Id(profileId)), ("$kind", MessageKind), ("$watermark", watermark.Value), ("$reply", ReplySource), ("$extraction", ExtractionKindName),
                 ("$last", lastMilliseconds is null ? DBNull.Value : lastMilliseconds.Value), ("$id", lastId is null ? DBNull.Value : Id(lastId.Value)), ("$take", take));
             var items = new List<JournalFeedItem>();
             await using var reader = await command.ExecuteReaderAsync(ct);

@@ -1,6 +1,12 @@
 version: 2.1
 
 parameters:
+  native_jobs:
+    type: integer
+    default: 6
+  host_jobs:
+    type: integer
+    default: 6
   github_run_id:
     type: string
     default: ""
@@ -14,6 +20,7 @@ jobs:
       xcode: "26.6"
     resource_class: m4pro.medium
     environment:
+      LIFETRACKER_NATIVE_JOBS: << pipeline.parameters.host_jobs >>
       LIFETRACKER_GITHUB_RUN_ID: << pipeline.parameters.release_run_id >>
     steps:
       - checkout
@@ -40,4 +47,4 @@ workflows:
       - arm64-host:
           filters:
             branches:
-              only: release/0.1.0-beta.4
+              only: /(?:develop|codex\/[A-Za-z0-9._\/-]+|(?:release|hotfix)\/[0-9][A-Za-z0-9._-]*)/

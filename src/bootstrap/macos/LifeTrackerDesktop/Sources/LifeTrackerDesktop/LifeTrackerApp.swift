@@ -153,7 +153,8 @@ final class DesktopSession: BackupSession {
             workspace = stateWorkspace
             journal = JournalWorkspace(
                 service: client, delivery: stateWorkspace.delivery,
-                transcriptionStore: transcriptionStore, pendingTranscription: pendingTranscription)
+                transcriptionStore: transcriptionStore, pendingTranscription: pendingTranscription,
+                behaviorService: client)
             activeRoot = root
             UserDefaults.standard.set(root.path, forKey: rootKey)
             UserDefaults.standard.set(port, forKey: portKey)

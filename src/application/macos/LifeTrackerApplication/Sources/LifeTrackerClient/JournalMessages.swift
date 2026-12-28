@@ -47,14 +47,17 @@ public struct JournalSupport: Sendable {
     public let history: Bool
     public let experimentalReply: Bool
     public let experimentalAudio: Bool
+    public let behavior: Bool
     public init(
-        text: Bool, correction: Bool, history: Bool, experimentalReply: Bool = false, experimentalAudio: Bool = false
+        text: Bool, correction: Bool, history: Bool, experimentalReply: Bool = false, experimentalAudio: Bool = false,
+        behavior: Bool = false
     ) {
         self.text = text
         self.correction = correction
         self.history = history
         self.experimentalReply = experimentalReply
         self.experimentalAudio = experimentalAudio
+        self.behavior = behavior
     }
 }
 public struct JournalTranscriptionJob: Decodable, Sendable {

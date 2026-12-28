@@ -38,6 +38,7 @@ public sealed class GenerateJournalReplyHandler(
             return null;
         }
 
+        var memoryEpoch = await journal.ReadMemoryEpochAsync(profileId, ct);
         var savedReply = await journal.FindCurrentReplyAsync(profileId, messageId, expectedRevision, ct);
         if (savedReply is not null)
         {
@@ -54,6 +55,6 @@ public sealed class GenerateJournalReplyHandler(
         ArgumentException.ThrowIfNullOrWhiteSpace(answer);
         var reply = new JournalMessage(profileId, Guid.NewGuid(), owner.ConversationId, Guid.NewGuid(),
             JournalSpeaker.Assistant, answer, clock.UtcNow.ToUniversalTime());
-        return await journal.AppendReplyAsync(reply, owner.Id, expectedRevision, memory, ct);
+        return await journal.AppendReplyAsync(reply, owner.Id, expectedRevision, memory, memoryEpoch, ct);
     }
 }
