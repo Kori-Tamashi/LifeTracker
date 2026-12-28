@@ -17,8 +17,9 @@ public interface IJournalRepository : IJournalReplyRepository
 
 public interface IJournalReplyRepository
 {
+    Task<long> ReadMemoryEpochAsync(Guid profileId, CancellationToken ct = default);
     Task<JournalMessage?> FindCurrentReplyAsync(Guid profileId, Guid ownerMessageId, int ownerRevision, CancellationToken ct = default);
-    Task<JournalMessage?> AppendReplyAsync(JournalMessage reply, Guid ownerMessageId, int ownerRevision, IReadOnlyList<JournalSearchHit> memory, CancellationToken ct = default);
+    Task<JournalMessage?> AppendReplyAsync(JournalMessage reply, Guid ownerMessageId, int ownerRevision, IReadOnlyList<JournalSearchHit> memory, long expectedMemoryEpoch, CancellationToken ct = default);
     Task<IReadOnlyList<JournalSearchHit>> SearchMemoryAsync(Guid profileId, string query, Guid? personId = null, CancellationToken ct = default);
 }
 

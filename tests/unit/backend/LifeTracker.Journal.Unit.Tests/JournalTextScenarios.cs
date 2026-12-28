@@ -27,6 +27,8 @@ public sealed class JournalTextScenarios
         public (Guid Message, int Revision)? ReplySource { get; private set; }
         public JournalMessage? SavedReply { get; set; }
 
+        public Task<long> ReadMemoryEpochAsync(Guid profileId, CancellationToken ct = default) => Task.FromResult(0L);
+
         public Task<JournalMessage?> FindCurrentReplyAsync(
             Guid profileId, Guid ownerMessageId, int ownerRevision, CancellationToken ct = default) =>
             Task.FromResult(SavedReply);
@@ -47,7 +49,7 @@ public sealed class JournalTextScenarios
         }
 
         public Task<JournalMessage?> AppendReplyAsync(
-            JournalMessage reply, Guid ownerMessageId, int ownerRevision, IReadOnlyList<JournalSearchHit> memory, CancellationToken ct = default)
+            JournalMessage reply, Guid ownerMessageId, int ownerRevision, IReadOnlyList<JournalSearchHit> memory, long expectedMemoryEpoch, CancellationToken ct = default)
         {
             ReplySource = (ownerMessageId, ownerRevision);
             return Task.FromResult(RejectReply ? null : reply);

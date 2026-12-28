@@ -282,7 +282,7 @@ public sealed partial class ApiFlowTests : IAsyncLifetime
     public async Task EveryDeclaredUnimplementedRouteReportsCapabilityUnavailable()
     {
         using var manifest = JsonDocument.Parse(await File.ReadAllTextAsync(Path.Combine(AppContext.BaseDirectory, "Fixtures/routes.json"), Ct));
-        var supported = new HashSet<string> { "GET /state/current", "GET /assessments", "POST /assessments", "PATCH /assessments/{id}", "GET /capabilities", "POST /messages", "GET /messages", "GET /messages/{id}", "PATCH /messages/{id}", "GET /messages/{id}/history" };
+        var supported = new HashSet<string> { "GET /state/current", "GET /assessments", "POST /assessments", "PATCH /assessments/{id}", "GET /capabilities", "POST /messages", "GET /messages", "GET /messages/{id}", "PATCH /messages/{id}", "GET /messages/{id}/history", "GET /behavior-patterns", "GET /behavior-patterns/{id}", "POST /behavior-patterns/evidence" };
         var count = 0;
         foreach (var row in manifest.RootElement.EnumerateArray())
         {

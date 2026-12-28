@@ -2,6 +2,9 @@
 version: 2.1
 setup: true
 parameters:
+  native_jobs:
+    type: integer
+    default: 6
   github_run_id:
     type: string
     default: ""
@@ -10,6 +13,7 @@ jobs:
     docker:
       - image: cimg/python:3.13
     environment:
+      LIFETRACKER_NATIVE_JOBS: << pipeline.parameters.native_jobs >>
       LIFETRACKER_GITHUB_RUN_ID: << pipeline.parameters.github_run_id >>
     steps:
       - checkout
@@ -24,4 +28,4 @@ workflows:
       - load-host-config:
           filters:
             branches:
-              only: release/0.1.0-beta.4
+              only: /(?:develop|codex\/[A-Za-z0-9._\/-]+|(?:release|hotfix)\/[0-9][A-Za-z0-9._-]*)/

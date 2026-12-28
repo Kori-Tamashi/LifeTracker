@@ -10,6 +10,179 @@ servers:
 security:
 - OwnerToken: []
 paths:
+  /behavior-patterns:
+    get:
+      operationId: ListBehaviorPatterns
+      tags:
+      - journal
+      description: List owner observations. Confirmed occurrence dates and episode identities
+        are explicitly supplied by the owner; no automatic personality inference.
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: array
+                maxItems: 100
+                items:
+                  $ref: '#/components/schemas/BehaviorPatternSummary'
+        '400':
+          description: Request refused or temporarily unavailable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Request refused or temporarily unavailable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Request refused or temporarily unavailable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Request refused or temporarily unavailable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '503':
+          description: Request refused or temporarily unavailable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /behavior-patterns/{id}:
+    get:
+      operationId: GetBehaviorPattern
+      tags:
+      - journal
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BehaviorPatternRecord'
+        '400':
+          description: Request refused or temporarily unavailable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Request refused or temporarily unavailable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Request refused or temporarily unavailable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Request refused or temporarily unavailable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '503':
+          description: Request refused or temporarily unavailable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /behavior-patterns/evidence:
+    post:
+      operationId: PutBehaviorEvidence
+      tags:
+      - journal
+      description: Atomically confirm or correct owner evidence with optimistic pattern/message
+        revisions. An exact unique quote is required. Future dates are refused. Replays
+        return the original receipt.
+      parameters:
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema:
+          type: string
+          minLength: 8
+          maxLength: 128
+      - name: X-Command-ID
+        in: header
+        required: false
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BehaviorEvidenceRequest'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Receipt'
+        '400':
+          description: Request refused or temporarily unavailable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Request refused or temporarily unavailable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Request refused or temporarily unavailable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Request refused or temporarily unavailable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Request refused or temporarily unavailable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: Request refused or temporarily unavailable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '503':
+          description: Request refused or temporarily unavailable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
   /assessments:
     post:
       operationId: RecordAssessment
@@ -4094,6 +4267,196 @@ components:
       description: Local-paired device credential scoped to Health import only; LAN
         endpoint uses TLS and pairing public-key pin, disabled unless qualified.
   schemas:
+    BehaviorPatternSummary:
+      type: object
+      additionalProperties: false
+      required:
+      - id
+      - title
+      - revision
+      - evidence_count
+      properties:
+        id:
+          type: string
+          format: uuid
+        title:
+          type: string
+          minLength: 1
+          maxLength: 120
+        revision:
+          type: integer
+          minimum: 1
+        evidence_count:
+          type: integer
+          minimum: 0
+          maximum: 200
+    BehaviorPatternAssessment:
+      type: object
+      additionalProperties: false
+      required:
+      - status
+      - confidence
+      - independent_episodes
+      - calendar_days
+      - has_contradictions
+      properties:
+        status:
+          type: string
+          enum:
+          - insufficient_evidence
+          - supported
+          - disputed
+        confidence:
+          type: string
+          enum:
+          - low
+          - medium
+          - high
+          description: Qualitative sufficiency, not a probability or diagnosis.
+        independent_episodes:
+          type: integer
+          minimum: 0
+        calendar_days:
+          type: integer
+          minimum: 0
+        has_contradictions:
+          type: boolean
+    BehaviorEvidenceRecord:
+      type: object
+      additionalProperties: false
+      required:
+      - extraction_id
+      - episode_id
+      - message_id
+      - message_revision
+      - current_message_revision
+      - description
+      - quote
+      - occurred_on
+      - relation
+      - occurred
+      - is_stale
+      properties:
+        extraction_id:
+          type: string
+          format: uuid
+        episode_id:
+          type: string
+          format: uuid
+        message_id:
+          type: string
+          format: uuid
+        message_revision:
+          type: integer
+          minimum: 1
+        current_message_revision:
+          type: integer
+          minimum: 1
+        description:
+          type: string
+        quote:
+          type: string
+        occurred_on:
+          type: string
+          format: date
+        relation:
+          type: string
+          enum:
+          - supports
+          - contradicts
+        occurred:
+          type: boolean
+        is_stale:
+          type: boolean
+        exclusion_reason:
+          type: string
+          nullable: true
+          enum:
+          - ineligible_claim
+          - unknown_episode_or_date
+          - future_date
+          - conflicting_episode_date
+          - contradicted_episode
+          - null
+    BehaviorPatternRecord:
+      type: object
+      additionalProperties: false
+      required:
+      - id
+      - title
+      - revision
+      - assessment
+      - evidence
+      properties:
+        id:
+          type: string
+          format: uuid
+        title:
+          type: string
+        revision:
+          type: integer
+          minimum: 1
+        assessment:
+          $ref: '#/components/schemas/BehaviorPatternAssessment'
+        evidence:
+          type: array
+          maxItems: 200
+          items:
+            $ref: '#/components/schemas/BehaviorEvidenceRecord'
+    BehaviorEvidenceRequest:
+      type: object
+      additionalProperties: false
+      required:
+      - message_id
+      - expected_message_revision
+      - description
+      - quote
+      - occurred_on
+      - occurred
+      - contradicts
+      properties:
+        pattern_id:
+          type: string
+          format: uuid
+          nullable: true
+        expected_pattern_revision:
+          type: integer
+          minimum: 1
+          nullable: true
+        title:
+          type: string
+          minLength: 1
+          maxLength: 120
+          nullable: true
+        message_id:
+          type: string
+          format: uuid
+        expected_message_revision:
+          type: integer
+          minimum: 1
+        extraction_id:
+          type: string
+          format: uuid
+          nullable: true
+        description:
+          type: string
+          minLength: 1
+          maxLength: 500
+        quote:
+          type: string
+          minLength: 1
+          maxLength: 1000
+        occurred_on:
+          type: string
+          format: date
+        episode_id:
+          type: string
+          format: uuid
+          nullable: true
+        occurred:
+          type: boolean
+        contradicts:
+          type: boolean
     JournalTextHistoryPage:
       type: object
       additionalProperties: false

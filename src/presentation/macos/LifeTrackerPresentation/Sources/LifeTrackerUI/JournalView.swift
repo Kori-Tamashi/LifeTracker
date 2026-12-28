@@ -7,6 +7,8 @@ public struct JournalView: View {
     @Bindable var workspace: JournalWorkspace
     let connectionAvailable: Bool
     let refreshToken: UUID
+    @State private var showObservations = false
+    @State private var showEvidenceEditor = false
 
     public init(workspace: JournalWorkspace, connectionAvailable: Bool, refreshToken: UUID) {
         self.workspace = workspace
@@ -25,6 +27,10 @@ public struct JournalView: View {
                                 .foregroundStyle(.secondary)
                         }
                         Spacer()
+                        if workspace.behaviorAvailable && workspace.behavior != nil {
+                            Button("Наблюдения", systemImage: "text.book.closed") { showObservations = true }
+                                .disabled(workspace.delivery.backupPaused || !connectionAvailable)
+                        }
                         Button("Обновить", systemImage: "arrow.clockwise") { Task { await workspace.load() } }
                             .disabled(workspace.loading || workspace.delivery.backupPaused || !connectionAvailable)
                     }
@@ -148,6 +154,16 @@ public struct JournalView: View {
                                     Button("Исправить") { Task { await workspace.beginEditing(record) } }
                                         .disabled(!workspace.canStartEditing || !connectionAvailable)
                                 }
+                                if workspace.behaviorAvailable, let behavior = workspace.behavior {
+                                    Button("В наблюдение") {
+                                        Task {
+                                            await behavior.begin(record)
+                                            showEvidenceEditor = behavior.editorSource != nil
+                                        }
+                                    }.disabled(
+                                        behavior.loading || workspace.delivery.pending != nil
+                                            || workspace.delivery.backupPaused || !connectionAvailable)
+                                }
                                 if workspace.historyAvailable {
                                     Button("История версий") { workspace.historyTarget = record }
                                         .disabled(workspace.delivery.backupPaused || !connectionAvailable)
@@ -167,6 +183,16 @@ public struct JournalView: View {
             }
         }
         .task { await workspace.load() }
+        .sheet(isPresented: $showObservations) {
+            if let behavior = workspace.behavior {
+                BehaviorPatternsView(workspace: behavior, connectionAvailable: connectionAvailable)
+            }
+        }
+        .sheet(isPresented: $showEvidenceEditor, onDismiss: { workspace.behavior?.closeEditor() }) {
+            if let behavior = workspace.behavior {
+                BehaviorEvidenceEditor(workspace: behavior, connectionAvailable: connectionAvailable)
+            }
+        }
         .sheet(item: $workspace.historyTarget, onDismiss: { workspace.history.close() }) { record in
             JournalHistoryView(
                 workspace: workspace.history, record: record,

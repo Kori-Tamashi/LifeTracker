@@ -5,7 +5,7 @@ import os
 import sys
 import tempfile
 import unittest
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from urllib.error import HTTPError
 from urllib.request import Request
@@ -110,3 +110,63 @@ class OwnerJourney(unittest.TestCase):
         self.assertEqual(1, len(feed))
         self.assertEqual(correction["text"], feed[0]["text"])
         self.assertEqual(2, self.request("messages/" + identifier)["revision"])
+
+    def test_behavior_evidence_recurrence_correction_restart_and_reconfirmation(self):
+        today = datetime.now(timezone(timedelta(hours=3))).date()
+        pattern_id = None
+        source_ids = []
+        for index, day in enumerate([today, today - timedelta(days=1), today - timedelta(days=1)]):
+            text = f"Синтетическая прогулка номер {index}."
+            message = self.request("messages", {"text": text})["resource_id"]
+            source_ids.append(message)
+            body = {
+                "message_id": message,
+                "expected_message_revision": 1,
+                "description": "Прогулка",
+                "quote": text,
+                "occurred_on": day.isoformat(),
+                "occurred": True,
+                "contradicts": False,
+            }
+            if pattern_id is None:
+                body["title"] = "Синтетические прогулки"
+            else:
+                body.update(pattern_id=pattern_id, expected_pattern_revision=index)
+            receipt = self.request("behavior-patterns/evidence", body)
+            pattern_id = receipt["resource_id"]
+        pattern = self.request("behavior-patterns/" + pattern_id)
+        self.assertEqual("supported", pattern["assessment"]["status"])
+        self.assertEqual(3, pattern["assessment"]["independent_episodes"])
+        first = next(item for item in pattern["evidence"] if item["message_id"] == source_ids[0])
+        corrected = "Синтетическая прогулка после уточнения."
+        self.request("messages/" + source_ids[0], {"expected_revision": 1, "text": corrected}, "PATCH")
+        self.close()
+        self.open()
+        stale = self.request("behavior-patterns/" + pattern_id)
+        self.assertEqual("insufficient_evidence", stale["assessment"]["status"])
+        stale_fact = next(item for item in stale["evidence"] if item["message_id"] == source_ids[0])
+        self.assertTrue(stale_fact["is_stale"])
+        self.assertEqual("ineligible_claim", stale_fact["exclusion_reason"])
+        command = str(uuid4())
+        confirmation = {
+            "pattern_id": pattern_id,
+            "expected_pattern_revision": 3,
+            "message_id": source_ids[0],
+            "expected_message_revision": 2,
+            "extraction_id": first["extraction_id"],
+            "episode_id": first["episode_id"],
+            "description": "Уточнённая прогулка",
+            "quote": corrected,
+            "occurred_on": first["occurred_on"],
+            "occurred": True,
+            "contradicts": False,
+        }
+        receipt = self.request("behavior-patterns/evidence", confirmation, command=command)
+        self.assertEqual(4, receipt["revision"])
+        self.close()
+        self.open()
+        self.assertEqual(receipt, self.request("behavior-patterns/evidence", confirmation, command=command))
+        restored = self.request("behavior-patterns/" + pattern_id)
+        self.assertEqual("supported", restored["assessment"]["status"])
+        self.assertEqual(3, len(restored["evidence"]))
+        self.assertFalse(any(item["is_stale"] for item in restored["evidence"]))

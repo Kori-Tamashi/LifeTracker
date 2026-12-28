@@ -34,7 +34,7 @@ class CircleHostTests(unittest.TestCase):
             self.assertEqual(HOST.settings(self.environment())[0], "12345")
             for key, value in [
                 ("CIRCLECI", "false"),
-                ("CIRCLE_BRANCH", "develop"),
+                ("CIRCLE_BRANCH", "main"),
                 ("CIRCLE_BRANCH", "pull/1"),
                 ("LIFETRACKER_GITHUB_RUN_ID", "123; other-command"),
                 (HOST.TOKEN, ""),
@@ -62,7 +62,7 @@ class CircleHostTests(unittest.TestCase):
     def test_continuation_preserves_run_id_without_conflicting_setup_parameters(self):
         environment = self.environment() | {"CIRCLE_CONTINUATION_KEY": "synthetic-key"}
         result = CONT.payload(environment)
-        self.assertEqual(result["parameters"], {"release_run_id": "12345"})
+        self.assertEqual(result["parameters"], {"release_run_id": "12345", "host_jobs": 6})
         self.assertIn("m4pro.medium", result["configuration"])
         self.assertIn("command -v gh >/dev/null || brew install gh", result["configuration"])
         self.assertIn('tool_cache="$(dirname "$HOME")/runner/hostedtoolcache"', result["configuration"])
@@ -85,8 +85,34 @@ class CircleHostTests(unittest.TestCase):
                 self.assertEqual(list(second.iterdir()), [])
             self.assertFalse(expected.exists())
 
+    def test_engineering_branches_and_explicit_job_budget_are_validated(self):
+        with (
+            patch.object(HOST.platform, "system", return_value="Darwin"),
+            patch.object(HOST.platform, "machine", return_value="arm64"),
+        ):
+            for branch in [
+                "develop",
+                "codex/behavior-evidence-policy",
+                "release/0.1.0-beta.5",
+                "hotfix/0.1.1",
+            ]:
+                self.assertEqual(HOST.settings(self.environment() | {"CIRCLE_BRANCH": branch})[0], "12345")
+            for budget in ["0", "7", "-1", "1;command", "01"]:
+                with self.subTest(budget=budget), self.assertRaises(ValueError):
+                    HOST.settings(self.environment() | {"LIFETRACKER_NATIVE_JOBS": budget})
+            self.assertEqual(HOST.job_limit({"LIFETRACKER_NATIVE_JOBS": "1"}), 1)
+        result = CONT.payload(
+            self.environment() | {"CIRCLE_CONTINUATION_KEY": "synthetic-key", "LIFETRACKER_NATIVE_JOBS": "1"}
+        )
+        self.assertEqual(result["parameters"]["host_jobs"], 1)
+        with self.assertRaises(ValueError):
+            CONT.payload(
+                self.environment()
+                | {"CIRCLE_CONTINUATION_KEY": "synthetic-key", "LIFETRACKER_NATIVE_JOBS": "7"}
+            )
+
     def test_host_has_finite_job_and_wall_clock_limits(self):
-        self.assertEqual(HOST.MAX_JOBS, 13)
+        self.assertEqual(HOST.MAX_JOBS, 6)
         self.assertEqual(HOST.MAX_SECONDS, 3600)
 
 
