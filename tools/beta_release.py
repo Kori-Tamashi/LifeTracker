@@ -24,6 +24,9 @@ MANUAL_CASES = {
     "journal_source_history",
     "journal_voice_note",
     "journal_local_reply",
+    "journal_behavior_evidence",
+    "journal_behavior_reconfirmation",
+    "journal_memory_reply_refresh",
 }
 
 
