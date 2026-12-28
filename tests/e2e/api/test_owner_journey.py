@@ -13,6 +13,7 @@ from uuid import uuid4
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "tools"))
 from smoke_local_api import OPENER, start, stop
+from smoke_profile_backup import maintenance
 
 
 class OwnerJourney(unittest.TestCase):
@@ -170,3 +171,24 @@ class OwnerJourney(unittest.TestCase):
         self.assertEqual("supported", restored["assessment"]["status"])
         self.assertEqual(3, len(restored["evidence"]))
         self.assertFalse(any(item["is_stale"] for item in restored["evidence"]))
+
+        # A restored profile must retain the new module and its command receipts, not only State rows.
+        self.close()
+        original_root = self.root
+        with tempfile.TemporaryDirectory(prefix="lifetracker-behavior-backup-synthetic-") as temporary:
+            backup = Path(temporary) / "backup"
+            restored_root = Path(temporary) / "restored"
+            maintenance(self.host, original_root, "backup", backup)
+            maintenance(self.host, original_root, "verify-backup", backup)
+            maintenance(self.host, original_root, "restore", backup, restored_root)
+            try:
+                self.root = restored_root
+                self.open()
+                self.assertEqual(restored, self.request("behavior-patterns/" + pattern_id))
+                self.assertEqual(
+                    receipt, self.request("behavior-patterns/evidence", confirmation, command=command)
+                )
+                self.assertEqual(2, self.request("messages/" + source_ids[0])["revision"])
+            finally:
+                self.close()
+                self.root = original_root

@@ -164,3 +164,41 @@ struct DeliveryCoordinatorTests {
         #expect(delivery.pending == nil && delivery.savedCount == 1 && delivery.error == nil)
     }
 }
+
+extension DeliveryCoordinatorTests {
+    @Test(arguments: [true, false]) @MainActor
+    func manualMaintenanceReleasesLeaseBeforeStoppingAndResumesOnlyOnFailure(_ stopped: Bool) async throws {
+        let journal = MemoryPendingJournal()
+        let service = DeliveryServiceFixture()
+        let coordinator = try DeliveryCoordinator(service: service, journal: journal)
+        let result = try await coordinator.stopForMaintenance {
+            #expect(journal.suspended && coordinator.backupPaused)
+            return stopped
+        }
+        #expect(result == stopped && journal.suspended == stopped && coordinator.backupPaused == stopped)
+        if stopped { #expect(!(await coordinator.save(try CommandMother.assessment()))) }
+        #expect(await service.commands.isEmpty)
+    }
+
+    @Test @MainActor func failedLeaseReleaseNeverStopsCoreAndFailedResumeKeepsWritesBlocked() async throws {
+        let journal = MemoryPendingJournal()
+        let coordinator = try DeliveryCoordinator(service: DeliveryServiceFixture(), journal: journal)
+        journal.suspendFails = true
+        var called = false
+        do {
+            _ = try await coordinator.stopForMaintenance {
+                called = true
+                return true
+            }
+            Issue.record("A failed lease release must reject maintenance")
+        } catch {}
+        #expect(!called && !coordinator.backupPaused)
+        journal.suspendFails = false
+        journal.resumeFails = true
+        do {
+            _ = try await coordinator.stopForMaintenance { false }
+            Issue.record("A failed lease recovery must remain blocked")
+        } catch {}
+        #expect(coordinator.backupPaused && coordinator.problem == .leaseUnavailable)
+    }
+}

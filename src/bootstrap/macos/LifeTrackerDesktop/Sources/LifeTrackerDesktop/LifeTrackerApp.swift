@@ -178,8 +178,20 @@ final class DesktopSession: BackupSession {
     }
 
     func stopForMaintenance() async {
-        guard !maintenanceBusy, workspace?.saving != true else { return }
-        if await runtime.stop() { clearWorkspaces() }
+        guard !maintenanceBusy, workspace?.saving != true, journal?.busy != true else { return }
+        maintenanceBusy = true
+        defer { maintenanceBusy = false }
+        do {
+            let stopped: Bool
+            if let workspace {
+                stopped = try await workspace.delivery.stopForMaintenance { await runtime.stop() }
+            } else {
+                stopped = await runtime.stop()
+            }
+            if stopped { clearWorkspaces() }
+        } catch {
+            backupError = "Не удалось освободить журнал профиля. Закройте другие клиенты и повторите остановку."
+        }
     }
 
     func maintain(_ operation: ProfileMaintenanceOperation) async -> Bool {

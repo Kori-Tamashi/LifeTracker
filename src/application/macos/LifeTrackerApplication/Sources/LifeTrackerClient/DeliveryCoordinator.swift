@@ -66,6 +66,16 @@ public final class DeliveryCoordinator {
         return false
     }
 
+    /// Release explicitly: a closed SwiftUI screen may still retain this coordinator.
+    public func stopForMaintenance(_ stop: () async -> Bool) async throws -> Bool {
+        try beginBackupPause()
+        guard await stop() else {
+            try endBackupPause()
+            return false
+        }
+        return true
+    }
+
     public func beginBackupPause() throws {
         guard !saving, !backupPaused, let lease = journal as? any BackupPausableJournal else {
             throw ClientFailure.invalidResponse
