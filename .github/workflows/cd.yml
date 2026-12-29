@@ -18,7 +18,7 @@ permissions:
   pull-requests: read
 jobs:
   promote:
-    uses: Kori-Tamashi/LifeTracker/.github/workflows/cd.yml@10468fa23f78c12346b3592b8c69b8aaec517d07
+    uses: Kori-Tamashi/LifeTracker/.github/workflows/cd.yml@2252ea3d529961f59c54084d1b64b5e76b4170b6
     with:
       run_id: ${{ inputs.run_id }}
       mode: ${{ inputs.mode }}
