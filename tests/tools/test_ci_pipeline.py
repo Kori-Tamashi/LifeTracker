@@ -56,3 +56,8 @@ class PipelineStructureTests(unittest.TestCase):
                 for step in job["steps"]:
                     if "uses" in step:
                         self.assertRegex(step["uses"], r"^[^@]+@[0-9a-f]{40}$")
+
+    def test_only_standard_github_hosted_runners_are_used(self):
+        for workflow in (self.ci, self.cd):
+            for job in workflow["jobs"].values():
+                self.assertIn(job["runs-on"], {"ubuntu-24.04", "macos-26"})

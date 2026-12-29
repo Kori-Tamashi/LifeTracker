@@ -67,7 +67,7 @@ jobs:
 
   promote:
     needs: provenance
-    runs-on: [self-hosted, macOS, ARM64, "${{ format('lifetracker-ci-{0}', github.run_id) }}"]
+    runs-on: macos-26
     timeout-minutes: 12
     permissions:
       contents: write
