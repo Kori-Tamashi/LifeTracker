@@ -1,7 +1,7 @@
 {
   "format": 1,
   "version": "0.1.0-beta.5",
-  "product_fingerprint": "bd1f21863585cad991c594b26aa8072299b5e4b31ffebdbc9a1e46a39f3d59f3",
+  "product_fingerprint": "f71a31c66279a5c5dc4d82bfe78ba68c18d3dd779481c126dc2262973fa70a8a",
   "qualified_at": "2026-12-29T17:58:54.543418+00:00",
   "tester": "Codex GUI with owner confirmation",
   "evidence": "docs/releases/beta.5-acceptance.md",
