@@ -97,6 +97,36 @@ public sealed partial class SqliteJournalTests
     }
 
     [Fact]
+    public async Task SemanticSearchExcludesSourceCorrectedWhileEncoding()
+    {
+        const string query = "Что было на прогулке?";
+        const string quote = "Гулял у реки.";
+        await AddSearchRecord(profile, conversation, quote, null, Guid.NewGuid());
+        var original = Assert.Single(await repository.SearchMemoryAsync(profile, "гулял", ct: Ct));
+        var encoder = new CorrectingMemoryEncoder(async () =>
+            await Correct(Correction() with { MessageId = original.Candidate.Evidence.MessageId }));
+        var semantic = new SqliteJournalRepository(store, encoder);
+
+        Assert.Empty(await semantic.SearchMemoryAsync(profile, query, ct: Ct));
+        Assert.True(encoder.Corrected);
+    }
+
+    private sealed class CorrectingMemoryEncoder(Func<Task> correct) : IJournalMemoryEncoder
+    {
+        public bool Corrected { get; private set; }
+
+        public async Task<IReadOnlyList<float[]>> EncodeAsync(IReadOnlyList<string> texts, CancellationToken ct)
+        {
+            if (!Corrected)
+            {
+                await correct();
+                Corrected = true;
+            }
+            return texts.Select(_ => new float[] { 1, 0 }).ToArray();
+        }
+    }
+
+    [Fact]
     public async Task SemanticSearchEncodesLongQuotesInSmallerBatches()
     {
         const string query = "Что я записал?";
