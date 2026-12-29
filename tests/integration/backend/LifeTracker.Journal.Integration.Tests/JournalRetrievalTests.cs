@@ -1,4 +1,5 @@
 using System.Text.Json;
+using LifeTracker.Infrastructure.Shared;
 using LifeTracker.Journal.Application;
 using LifeTracker.Journal.Domain;
 using LifeTracker.Journal.Infrastructure;
@@ -8,8 +9,10 @@ namespace LifeTracker.Journal.Tests;
 
 public sealed partial class SqliteJournalTests
 {
-    [Fact]
-    public async Task SearchIncludesPastConversationsAndExcludesOtherProfilesAndPeople()
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task SearchIncludesPastConversationsAndExcludesOtherProfilesAndPeople(bool semanticSearch)
     {
         var friend = Guid.NewGuid();
         var colleague = Guid.NewGuid();
@@ -26,9 +29,16 @@ public sealed partial class SqliteJournalTests
         await AddSearchRecord(profile, past, "Гулял с Анной у реки.", friend, episode);
         await AddSearchRecord(profile, conversation, "Та же прогулка с Анной.", friend, episode);
         await AddSearchRecord(profile, conversation, "Гулял с коллегой Анной.", colleague, Guid.NewGuid());
-        await AddSearchRecord(otherProfile, past, "Гулял с Анной у реки.", friend, episode);
+        await AddSearchRecord(otherProfile, past, "Гулял с Анной в другом профиле.", friend, episode);
 
-        var result = Assert.Single(await repository.SearchMemoryAsync(profile, "гулял", friend, Ct));
+        var encoder = new FixtureMemoryEncoder(new Dictionary<string, float[]>
+        {
+            ["гулял"] = [1, 0],
+            ["Гулял с Анной у реки."] = [1, 0],
+            ["Та же прогулка с Анной."] = [0, 1],
+        });
+        var search = semanticSearch ? new SqliteJournalRepository(store, encoder) : repository;
+        var result = Assert.Single(await search.SearchMemoryAsync(profile, "гулял", friend, Ct));
         Assert.Equal(past, result.Candidate.Evidence.ConversationId);
         Assert.Equal(profile, result.Candidate.Evidence.ProfileId);
         Assert.Equal(friend, result.Candidate.PersonId);
@@ -94,6 +104,86 @@ public sealed partial class SqliteJournalTests
         await Correct(Correction() with { MessageId = hits[0].Candidate.Evidence.MessageId });
         var afterCorrection = Assert.Single(await semantic.SearchMemoryAsync(profile, query, ct: Ct));
         Assert.Equal(irrelevantQuote, afterCorrection.Candidate.Evidence.Quote);
+    }
+
+    [Fact]
+    public async Task SemanticSearchExcludesSourceCorrectedWhileEncoding()
+    {
+        const string query = "Что было на прогулке?";
+        const string quote = "Гулял у реки.";
+        await AddSearchRecord(profile, conversation, quote, null, Guid.NewGuid());
+        var original = Assert.Single(await repository.SearchMemoryAsync(profile, "гулял", ct: Ct));
+        var encoder = new CorrectingMemoryEncoder(async () =>
+            await Correct(Correction() with { MessageId = original.Candidate.Evidence.MessageId }));
+        var semantic = new SqliteJournalRepository(store, encoder);
+
+        Assert.Empty(await semantic.SearchMemoryAsync(profile, query, ct: Ct));
+        Assert.True(encoder.Corrected);
+    }
+
+    [Fact]
+    public async Task SemanticSearchRebuildsVectorsFromRestoredAcceptedSources()
+    {
+        const string query = "Чем достал щепку?";
+        const string quote = "Вытащил занозу пинцетом.";
+        await AddSearchRecord(profile, conversation, quote, null, Guid.NewGuid());
+        var vectors = new Dictionary<string, float[]> { [query] = [1, 0], [quote] = [1, 0] };
+        var encoder = new FixtureMemoryEncoder(vectors);
+        var semantic = new SqliteJournalRepository(store, encoder);
+        var original = Assert.Single(await semantic.SearchMemoryAsync(profile, query, ct: Ct));
+        await ProfileCredential.LoadOrCreateAsync(ProfileRoot, true, Ct);
+        await store.DisposeAsync();
+        var backup = Path.Combine(root, "semantic-backup");
+        var restored = Path.Combine(root, "semantic-restored");
+        await OfflineProfileBackup.CreateAsync(ProfileRoot, backup, Ct);
+        store = await SqliteStore.OpenExistingAsync(ProfileRoot, Ct);
+        repository = new(store);
+        await Correct(Correction() with { MessageId = original.Candidate.Evidence.MessageId });
+        await AddSearchRecord(profile, conversation, "Запись после резервной копии.", null, Guid.NewGuid());
+        await store.DisposeAsync();
+        await OfflineProfileBackup.RestoreAsync(backup, restored, Ct);
+        store = await SqliteStore.OpenExistingAsync(restored, Ct);
+        var restoredEncoder = new FixtureMemoryEncoder(vectors);
+        var restoredSearch = new SqliteJournalRepository(store, restoredEncoder);
+
+        var result = Assert.Single(await restoredSearch.SearchMemoryAsync(profile, query, ct: Ct));
+
+        Assert.Equal(original, result);
+        Assert.Single(restoredEncoder.Requests.SelectMany(batch => batch), text => text == quote);
+    }
+
+    [Fact]
+    public async Task UnavailableSemanticEncoderDoesNotChangeAcceptedMemory()
+    {
+        await AddSearchRecord(profile, conversation, "Гулял у реки.", null, Guid.NewGuid());
+        var original = Assert.Single(await repository.SearchMemoryAsync(profile, "гулял", ct: Ct));
+        var semantic = new SqliteJournalRepository(store, new UnavailableMemoryEncoder());
+
+        await Assert.ThrowsAsync<HttpRequestException>(() => semantic.SearchMemoryAsync(profile, "гулял", ct: Ct));
+
+        var lexical = Assert.Single(await repository.SearchMemoryAsync(profile, "гулял", ct: Ct));
+        Assert.Equal(original, lexical);
+    }
+
+    private sealed class UnavailableMemoryEncoder : IJournalMemoryEncoder
+    {
+        public Task<IReadOnlyList<float[]>> EncodeAsync(IReadOnlyList<string> texts, CancellationToken ct) =>
+            Task.FromException<IReadOnlyList<float[]>>(new HttpRequestException("Synthetic encoder unavailable."));
+    }
+
+    private sealed class CorrectingMemoryEncoder(Func<Task> correct) : IJournalMemoryEncoder
+    {
+        public bool Corrected { get; private set; }
+
+        public async Task<IReadOnlyList<float[]>> EncodeAsync(IReadOnlyList<string> texts, CancellationToken ct)
+        {
+            if (!Corrected)
+            {
+                await correct();
+                Corrected = true;
+            }
+            return texts.Select(_ => new float[] { 1, 0 }).ToArray();
+        }
     }
 
     [Fact]

@@ -23,7 +23,13 @@ public sealed partial class SqliteJournalRepository
         if (candidates.Count == 0) { return []; }
         if (memoryEncoder is not null)
         {
-            return OrderSearchHits(await ScoreMemoryAsync(memoryEncoder, query, candidates, ct));
+            var scored = await ScoreMemoryAsync(memoryEncoder, query, candidates, ct);
+            // Encoding runs outside SQLite; source eligibility may change while it is in flight.
+            var current = await ReadSearchCandidatesAsync(profileId, personId, ct);
+            var eligible = current.Select(item => (item.Hit.ExtractionId, item.Hit.Candidate.Id,
+                item.Hit.Candidate.Evidence)).ToHashSet();
+            return OrderSearchHits(scored.Where(item => eligible.Contains((item.Hit.ExtractionId,
+                item.Hit.Candidate.Id, item.Hit.Candidate.Evidence))));
         }
 
         var terms = SearchTerms(query);
