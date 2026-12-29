@@ -218,3 +218,58 @@ struct LiveRuntimeTests {
     }
 
 }
+
+extension LiveRuntimeTests {
+    @Test(.enabled(if: ProcessInfo.processInfo.environment["LIFETRACKER_INTEGRATION_URL"] != nil))
+    @MainActor func manualStopWithRetainedScreenAllowsBackupAndReplaysRestoredBehaviorCommand() async throws {
+        let environment = ProcessInfo.processInfo.environment
+        let executable = URL(fileURLWithPath: try #require(environment["LIFETRACKER_INTEGRATION_DOTNET"]))
+        let dll = try #require(environment["LIFETRACKER_INTEGRATION_DLL"])
+        let port = try #require(environment["LIFETRACKER_MANAGED_TEST_PORT"].flatMap(Int.init))
+        let parent = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        let source = parent.appendingPathComponent("source")
+        let backup = parent.appendingPathComponent("backup")
+        let restored = parent.appendingPathComponent("restored")
+        defer { try? FileManager.default.removeItem(at: parent) }
+        let runtime = NativeRuntime()
+        let tool = OfflineProfileMaintenance(executable: executable, hostArguments: [dll])
+        do {
+            await runtime.start(
+                NativeHostConfiguration(executable: executable, arguments: [dll], root: source, port: port))
+            let client = try #require(runtime.client)
+            let text = "Синтетическая прогулка для проверки сохранённого подтверждения."
+            _ = try await client.submit(.journalText(text))
+            let note = try #require(try await client.journalMessages().items.first { $0.text == text })
+            let command = try DesktopCommand.behaviorEvidence(
+                BehaviorEvidenceDraft(
+                    patternId: nil, expectedPatternRevision: nil, title: "Синтетическое наблюдение",
+                    messageId: note.id, expectedMessageRevision: note.revision, extractionId: nil,
+                    description: "Прогулка", quote: note.text, occurredOn: BehaviorCalendar.day(.now),
+                    episodeId: nil, occurred: true, contradicts: false))
+            let journal = try FilePendingAssessmentJournal(runtimeRoot: source)
+            try journal.store(command)
+            let retainedScreen = try PendingDelivery(service: client, journal: journal)
+            #expect(try await retainedScreen.stopForMaintenance { await runtime.stop() })
+            #expect(retainedScreen.backupPaused && retainedScreen.pending?.id == command.id)
+            try await tool.run(.backup(source: source, destination: backup))
+            try await tool.run(.verify(backup: backup))
+            try await tool.run(.restore(backup: backup, destination: restored))
+            await runtime.start(
+                NativeHostConfiguration(executable: executable, arguments: [dll], root: restored, port: port))
+            let restoredClient = try #require(runtime.client)
+            let restoredJournal = try FilePendingAssessmentJournal(runtimeRoot: restored)
+            #expect(try restoredJournal.load()?.body == command.body)
+            let resumed = try PendingDelivery(service: restoredClient, journal: restoredJournal)
+            #expect(await resumed.retrySave())
+            #expect(resumed.pending == nil && resumed.savedCount == 1)
+            _ = try await restoredClient.submit(command)
+            #expect(try await restoredClient.behaviorPatterns().count == 1)
+            #expect(retainedScreen.pending?.id == command.id && retainedScreen.backupPaused)
+            try resumed.beginBackupPause()
+            #expect(await runtime.stop())
+        } catch {
+            _ = await runtime.stop()
+            throw error
+        }
+    }
+}

@@ -1,10 +1,10 @@
 {
   "format": 1,
-  "version": "0.1.0-beta.4",
-  "product_fingerprint": "65e2dcffa12fb289a5efeaf215248526850635e3c9c844e2db78764e9c3084ea",
-  "qualified_at": "2026-12-26T14:57:52.126289+00:00",
-  "tester": "Codex Computer Use and project owner",
-  "evidence": "docs/releases/beta.4-acceptance.md",
+  "version": "0.1.0-beta.5",
+  "product_fingerprint": "f71a31c66279a5c5dc4d82bfe78ba68c18d3dd779481c126dc2262973fa70a8a",
+  "qualified_at": "2026-12-29T17:58:54.543418+00:00",
+  "tester": "Codex GUI with owner confirmation",
+  "evidence": "docs/releases/beta.5-acceptance.md",
   "cases": {
     "state_restart": "pass",
     "state_revision": "pass",
@@ -14,6 +14,9 @@
     "draft_during_backup": "pass",
     "journal_source_history": "pass",
     "journal_voice_note": "pass",
-    "journal_local_reply": "pass"
+    "journal_local_reply": "pass",
+    "journal_behavior_evidence": "pass",
+    "journal_behavior_reconfirmation": "pass",
+    "journal_memory_reply_refresh": "pass"
   }
 }

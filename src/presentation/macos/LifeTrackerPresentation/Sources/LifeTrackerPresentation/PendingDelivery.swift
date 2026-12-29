@@ -23,6 +23,9 @@ public final class PendingDelivery {
         await coordinator.save(command)
     }
     @discardableResult public func retrySave() async -> Bool { await coordinator.retrySave() }
+    public func stopForMaintenance(_ stop: () async -> Bool) async throws -> Bool {
+        try await coordinator.stopForMaintenance(stop)
+    }
     public func beginBackupPause() throws { try coordinator.beginBackupPause() }
     public func endBackupPause() throws { try coordinator.endBackupPause() }
 

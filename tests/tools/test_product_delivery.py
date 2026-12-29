@@ -99,27 +99,24 @@ class ProductPublicationTests(unittest.TestCase):
                         levels[caller["permissions"].get(permission, "none")], levels[level]
                     )
 
-    def test_native_jobs_use_free_hosted_arm64_with_serial_acquisition(self):
-        jobs = yaml.safe_load(self.source[".github/workflows/ci.yml"])["jobs"]
-        chain = ["build-macos", "lint-macos", "unit-macos", "integration-macos", "e2e-macos"]
-        for index, name in enumerate(chain + ["release-candidate"]):
-            job = jobs[name]
-            with self.subTest(job=name):
-                self.assertEqual(job["runs-on"][:3], ["self-hosted", "macOS", "ARM64"])
-                self.assertIn("github.run_id", job["runs-on"][3])
-                self.assertTrue(
-                    any(step.get("run") == "sh tools/verify_macos_runner.sh" for step in job["steps"])
-                )
-                if 0 < index < len(chain):
-                    needs = job["needs"]
-                    self.assertIn(chain[index - 1], [needs] if isinstance(needs, str) else needs)
-        required = set(jobs["ci-gate"]["needs"])
-        self.assertTrue(set(chain).issubset(required))
-        self.assertEqual(len(jobs), 13)
-        promotion = yaml.safe_load(self.source[".github/workflows/cd.yml"])["jobs"]["promote"]
-        self.assertEqual(promotion["runs-on"][:3], ["self-hosted", "macOS", "ARM64"])
-        self.assertIn("github.run_id", promotion["runs-on"][3])
-        self.assertNotIn("inputs.run_id", promotion["runs-on"][3])
+    def test_native_checks_run_in_one_cd_runner_before_promotion(self):
+        ci = yaml.safe_load(self.source[".github/workflows/ci.yml"])["jobs"]
+        self.assertEqual(len(ci), 7)
+        self.assertTrue(all(job["runs-on"] == "ubuntu-24.04" for job in ci.values()))
+        job = yaml.safe_load(self.source[".github/workflows/cd.yml"])["jobs"]["promote"]
+        self.assertEqual(job["runs-on"], "macos-26")
+        commands = "\n".join(step.get("run", "") for step in job["steps"])
+        for command in [
+            "verify_macos_runner.sh",
+            "test_swift.py unit",
+            "test_swift.py integration",
+            "check_swift_coverage.py unit",
+            "check_swift_coverage.py integration",
+            "smoke_profile_backup.py",
+            "delivery.py seal",
+        ]:
+            self.assertIn(command, commands)
+            self.assertLess(commands.index(command), commands.index("delivery.py promote"))
 
     def test_ordinary_publication_keeps_workflow_bytes_pinned(self):
         source = dict(self.source)
@@ -207,6 +204,14 @@ class DeliveryProvenanceTests(unittest.TestCase):
             with self.subTest(files=files), self.assertRaisesRegex(ValueError, "authorized"):
                 DELIVERY.require_stable_workflows(files, tree)
 
+    def test_native_candidate_cannot_cross_cd_run_or_attempt(self):
+        record = {"native_run_id": "42", "native_run_attempt": 2}
+        with patch.dict("os.environ", {"GITHUB_RUN_ID": "42", "GITHUB_RUN_ATTEMPT": "2"}):
+            DELIVERY.require_native_attempt(record)
+            for invalid in [{}, {**record, "native_run_id": "43"}, {**record, "native_run_attempt": 1}]:
+                with self.subTest(record=invalid), self.assertRaises(ValueError):
+                    DELIVERY.require_native_attempt(invalid)
+
     def run_record(self):
         return {
             "status": "completed",
@@ -220,11 +225,11 @@ class DeliveryProvenanceTests(unittest.TestCase):
         }
 
     def jobs(self):
-        names = ["lint", "lint-macos", "critical-mutations", "ci-gate", "release-candidate"]
+        names = ["lint", "critical-mutations", "ci-gate"]
         names += [
             f"{name} ({platform})"
             for name in ["build", "unit", "integration", "e2e"]
-            for platform in ["ubuntu-24.04", "macos-26"]
+            for platform in ["ubuntu-24.04"]
         ]
         return {"jobs": [{"name": name, "conclusion": "success"} for name in names]}
 

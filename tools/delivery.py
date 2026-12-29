@@ -71,8 +71,10 @@ def seal(app, output):
         "format": 1,
         "source_revision": revision,
         "source_tree": git("rev-parse", "HEAD^{tree}").strip(),
-        "ci_run_id": os.environ["GITHUB_RUN_ID"],
-        "ci_run_attempt": int(os.environ["GITHUB_RUN_ATTEMPT"]),
+        "ci_run_id": os.environ["CI_RUN_ID"],
+        "native_run_id": os.environ["GITHUB_RUN_ID"],
+        "native_run_attempt": int(os.environ["GITHUB_RUN_ATTEMPT"]),
+        "ci_run_attempt": int(os.environ["CI_RUN_ATTEMPT"]),
         "version": value["version"],
         "archive": archive.name,
         "archive_sha256": hashlib.sha256(archive.read_bytes()).hexdigest(),
@@ -162,14 +164,12 @@ def require_ci(run_id, revision, attempt, mode="showcase"):
     jobs = gh(f"repos/{REPOSITORY}/actions/runs/{run_id}/attempts/{attempt}/jobs?per_page=100")["jobs"]
     required = {
         "lint": 1,
-        "lint-macos": 1,
-        "build": 2,
-        "unit": 2,
-        "integration": 2,
-        "e2e": 2,
+        "build": 1,
+        "unit": 1,
+        "integration": 1,
+        "e2e": 1,
         "critical-mutations": 1,
         "ci-gate": 1,
-        "release-candidate": 1,
     }
     for name, count in required.items():
         selected = [job for job in jobs if job["name"] == name or job["name"].startswith(name + " (")]
@@ -235,6 +235,13 @@ def publish_tree(files, revision):
     return commit
 
 
+def require_native_attempt(record):
+    if str(record.get("native_run_id")) != os.environ.get("GITHUB_RUN_ID") or str(
+        record.get("native_run_attempt")
+    ) != os.environ.get("GITHUB_RUN_ATTEMPT"):
+        raise ValueError("Candidate must be qualified in this CD run and attempt")
+
+
 def promote(candidate, mode):
     if os.environ.get("GITHUB_REPOSITORY") != REPOSITORY:
         raise ValueError("Promotion is only enabled in the product repository")
@@ -245,6 +252,7 @@ def promote(candidate, mode):
     if not re.fullmatch(r"[0-9]+", run_id):
         raise ValueError("Invalid CI run identifier")
     record, archive = verify_candidate(candidate, revision, run_id)
+    require_native_attempt(record)
     require_ci(run_id, revision, record["ci_run_attempt"], mode)
     value = config()
     tag = "v" + value["version"]
