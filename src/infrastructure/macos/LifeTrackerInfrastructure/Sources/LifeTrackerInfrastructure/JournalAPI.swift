@@ -16,7 +16,8 @@ extension LocalAPIClient: JournalServicing {
             text: names.contains("journal.text") && names.contains("journal.feed"),
             correction: names.contains("journal.correct"), history: names.contains("journal.history"),
             experimentalReply: names.contains("journal.reply.experimental"),
-            experimentalAudio: names.contains("journal.audio.experimental"))
+            experimentalAudio: names.contains("journal.audio.experimental"),
+            behavior: names.contains("journal.behavior"))
     }
     public func generateJournalReply(id: UUID, revision: Int) async throws -> JournalMessage {
         var request = authorizedRequest(path: "messages/\(id.uuidString)/reply")

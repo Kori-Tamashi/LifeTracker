@@ -91,6 +91,8 @@ public sealed class LocalApiHost : IAsyncDisposable
             builder.Services.AddSingleton<IGetJournalMessage>(new GetJournalMessageQuery(journal));
             builder.Services.AddSingleton<ICorrectJournalText>(new CorrectJournalMessageHandler(journal, clock));
             builder.Services.AddSingleton<IGetJournalTextHistory>(new JournalTextHistoryQuery(journal));
+            builder.Services.AddSingleton<IPutBehaviorEvidence>(new PutBehaviorEvidenceHandler(journal, clock));
+            builder.Services.AddSingleton<IReadBehaviorPatterns>(new ReadBehaviorPatternsQuery(journal, clock));
             builder.Services.AddSingleton<IUtcClock>(clock);
             builder.Services.AddSingleton<IRecordAssessments>(new RecordAssessmentsHandler(repository, clock));
             builder.Services.AddSingleton<IReviseAssessment>(new ReviseAssessmentHandler(repository, clock));

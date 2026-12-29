@@ -13,6 +13,8 @@ public final class JournalWorkspace {
     public private(set) var available: Bool?
     public private(set) var correctionAvailable = false
     public private(set) var historyAvailable = false
+    public private(set) var behaviorAvailable = false
+    public let behavior: BehaviorWorkspace?
     public private(set) var experimentalReplyAvailable = false
     public private(set) var experimentalAudioAvailable = false
     public private(set) var audioWorking = false
@@ -26,7 +28,9 @@ public final class JournalWorkspace {
     private var replies: [UUID: (revision: Int, message: JournalMessage)] = [:]
     public var historyTarget: JournalMessage?
     public let history: JournalHistoryWorkspace
-    public var busy: Bool { loading || history.loading || replyingTo != nil || audioWorking || recording }
+    public var busy: Bool {
+        loading || history.loading || behavior?.loading == true || replyingTo != nil || audioWorking || recording
+    }
     public private(set) var editing: JournalEditTarget?
     public private(set) var error: String?
     public let delivery: PendingDelivery
@@ -41,12 +45,14 @@ public final class JournalWorkspace {
 
     public init(
         service: any JournalServicing, delivery: PendingDelivery,
-        transcriptionStore: (any PendingJournalTranscriptionStore)?, pendingTranscription: UUID?
+        transcriptionStore: (any PendingJournalTranscriptionStore)?, pendingTranscription: UUID?,
+        behaviorService: (any BehaviorPatternServicing)? = nil
     ) {
         self.transcriptionStore = transcriptionStore
         transcriptionId = pendingTranscription
         self.service = service
         self.delivery = delivery
+        behavior = behaviorService.map { BehaviorWorkspace(service: $0, delivery: delivery) }
         history = JournalHistoryWorkspace(service: service, delivery: delivery)
         draft = delivery.pending?.diaryText ?? ""
         draftCommandId = delivery.pending?.isDiary == true ? delivery.pending?.id : nil
@@ -119,11 +125,15 @@ public final class JournalWorkspace {
                 available = support.text
                 correctionAvailable = support.correction
                 historyAvailable = support.history
+                behaviorAvailable = support.behavior
                 experimentalReplyAvailable = support.experimentalReply
                 experimentalAudioAvailable = support.experimentalAudio
             }
             guard available == true else { return }
             let page = try await service.journalMessages(cursor: reset ? nil : nextCursor)
+            // A refreshed server page is authoritative: memory corrections may invalidate a reply
+            // without changing the owner note's revision.
+            for item in page.items { replies.removeValue(forKey: item.id) }
             if reset { records = page.items } else { records.append(contentsOf: page.items) }
             nextCursor = page.nextCursor
         } catch {
