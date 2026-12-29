@@ -1,6 +1,6 @@
 using System.Text.Json;
-using LifeTracker.Journal.Application;
 using LifeTracker.Infrastructure.Shared;
+using LifeTracker.Journal.Application;
 using LifeTracker.Journal.Domain;
 using LifeTracker.Journal.Infrastructure;
 using Xunit;
