@@ -1,6 +1,186 @@
 name: CD
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: product-promotion
+  cancel-in-progress: false
+jobs:
+  provenance:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      source: ${{ steps.source.outputs.sha }}
+    steps:
+    - id: source
+      name: Require successful CI on an eligible engineering branch
+      env:
+        GH_TOKEN: ${{ github.token }}
+        RUN_ID: ${{ inputs.run_id }}
+        REPOSITORY: ${{ github.repository }}
+        PROMOTION_MODE: ${{ inputs.mode }}
+      shell: bash
+      run: "set -euo pipefail\n[[ \"$RUN_ID\" =~ ^[0-9]+$ ]]\ngh api \"repos/$REPOSITORY/actions/runs/$RUN_ID\" > \"$RUNNER_TEMP/run.json\"\
+        \npython3 - <<'PY'\nimport json, os, re\nfrom pathlib import Path\nrun = json.loads((Path(os.environ['RUNNER_TEMP'])\
+        \ / 'run.json').read_text())\nbranch, mode = run['head_branch'], os.environ['PROMOTION_MODE']\neligible = branch ==\
+        \ 'develop' if mode == 'showcase' else (\n    mode == 'release' and re.fullmatch(r'(release|hotfix)/\\d+\\.\\d+\\\
+        .\\d+-beta\\.[1-9]\\d*', branch))\nvalid = (eligible and run['conclusion'] == 'success' and run['status'] == 'completed'\n\
+        \    and run['event'] in {'push', 'workflow_dispatch'}\n    and run['head_repository']['full_name'] == os.environ['REPOSITORY']\n\
+        \    and run['path'] == '.github/workflows/ci.yml' and run['name'] == 'CI'\n    and re.fullmatch('[0-9a-f]{40}', run['head_sha']))\n\
+        if not valid: raise SystemExit('Selected CI is not an eligible successful source')\nwith open(os.environ['GITHUB_OUTPUT'],\
+        \ 'a') as output: output.write('sha=' + run['head_sha'] + '\\n')\nPY\n"
+  promote:
+    needs: provenance
+    runs-on: macos-26
+    timeout-minutes: 60
+    permissions:
+      contents: write
+      actions: read
+    steps:
+    - uses: actions/checkout@1af3b93b6815bc44a9784bd300feb67ff0d1eeb3
+      with:
+        ref: ${{ needs.provenance.outputs.source }}
+        fetch-depth: 0
+        persist-credentials: false
+    - name: Require native ARM64 macOS 26 or newer
+      run: sh tools/verify_macos_runner.sh
+    - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1
+      with:
+        global-json-file: configs/dotnet/global.json
+    - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+      with:
+        python-version: '3.13'
+    - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830
+      with:
+        path: ~/.nuget/packages
+        key: nuget-${{ runner.os }}-${{ hashFiles('**/packages.lock.json', 'configs/dotnet/global.json') }}
+    - name: Build backend once for this platform
+      run: 'sh tools/dotnet.sh restore --locked-mode
 
-on:
+        sh tools/dotnet.sh build --no-restore --configuration Debug -m:1 -nr:false -p:UseSharedCompilation=false
+
+        '
+    - name: Build native product and test harnesses
+      if: runner.os == 'macOS'
+      run: 'swift build --package-path src/bootstrap/macos/LifeTrackerDesktop --configuration release -Xswiftc -warnings-as-errors
+
+        sh tools/test_macos.sh unit --build-only --enable-code-coverage
+
+        sh tools/test_macos.sh integration --build-only --enable-code-coverage
+
+        python3 tools/package_macos.py prepare-core --output var/build/Core
+
+        python3 tools/package_macos.py build --prebuilt --core-directory var/build/Core
+
+        python3 tools/package_macos.py verify var/build/LifeTracker.app
+
+        '
+    - run: sh tools/format_swift.sh lint
+    - name: Backend unit and per-module coverage
+      env:
+        LIFETRACKER_CONTRACT_OUTPUT: ${{ runner.temp }}/http-contracts.json
+      run: 'python3 tools/test_backend.py unit --configuration Debug --coverage --output var/quality/unit
+
+        python3 tools/check_coverage.py unit var/quality/unit
+
+        python3 tools/test_backend.py architecture --configuration Debug --output var/quality/architecture
+
+        '
+    - name: Native unit, no recompilation or skipped live cases
+      if: runner.os == 'macOS'
+      run: 'python3 tools/test_swift.py unit --skip-build --output var/quality/swift-unit
+
+        python3 tools/check_swift_coverage.py unit var/quality/swift-unit
+
+        '
+    - name: Backend integration and per-module coverage
+      env:
+        LIFETRACKER_CONTRACT_OUTPUT: ${{ runner.temp }}/http-contracts.json
+      run: 'python3 tools/test_backend.py integration --configuration Debug --coverage --output var/quality/integration
+
+        python3 tools/check_coverage.py integration var/quality/integration
+
+        '
+    - name: Validate real HTTP response schemas
+      run: 'python3 -m pip install -r tools/requirements-design.txt
+
+        python3 tools/validate_runtime_contract.py "$RUNNER_TEMP/http-contracts.json"
+
+        '
+    - name: Native integration, no recompilation or skipped live cases
+      if: runner.os == 'macOS'
+      run: 'python3 tools/test_swift.py integration --skip-build --host var/build/LifeTracker.app/Contents/Resources/Core/LifeTracker.Host.dll
+        --output var/quality/swift-integration
+
+        python3 tools/check_swift_coverage.py integration var/quality/swift-integration
+
+        '
+    - name: End-to-end owner journeys and offline recovery
+      env:
+        LIFETRACKER_E2E_HOST: src/bootstrap/host/LifeTracker.Host/bin/Debug/net10.0/LifeTracker.Host.dll
+      run: 'python3 -m unittest discover -s tests/e2e/api -v
+
+        python3 tools/smoke_profile_backup.py "$LIFETRACKER_E2E_HOST"
+
+        '
+    - name: Verify repeated native install and packaged Core journeys
+      if: runner.os == 'macOS'
+      run: 'python3 tools/package_macos.py install var/build/LifeTracker.app --destination "$RUNNER_TEMP/installed/LifeTracker.app"
+
+        python3 tools/package_macos.py install var/build/LifeTracker.app --destination "$RUNNER_TEMP/installed/LifeTracker.app"
+
+        python3 tools/package_macos.py verify "$RUNNER_TEMP/installed/LifeTracker.app"
+
+        DOTNET_ROOT=/nonexistent PATH=/usr/bin:/bin LIFETRACKER_E2E_HOST="$RUNNER_TEMP/installed/LifeTracker.app/Contents/Resources/Core/LifeTracker.Host"
+        python3 -m unittest discover -s tests/e2e/api -v
+
+        python3 tools/smoke_profile_backup.py "$RUNNER_TEMP/installed/LifeTracker.app/Contents/Resources/Core/LifeTracker.Host"
+
+        '
+    - name: Retain native qualification reports
+      if: always()
+      uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      with:
+        name: native-quality-${{ needs.provenance.outputs.source }}-${{ github.run_attempt }}
+        path: var/quality
+        if-no-files-found: error
+        retention-days: 14
+    - name: Seal native-qualified candidate
+      env:
+        CI_RUN_ID: ${{ inputs.run_id }}
+        GH_TOKEN: ${{ github.token }}
+      run: 'export CI_RUN_ATTEMPT=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$CI_RUN_ID" --jq .run_attempt)
+
+        python3 tools/delivery.py seal --app var/build/LifeTracker.app --output var/candidate
+
+        '
+    - name: Verify and promote tested bytes, no compiler or dependency restore
+      env:
+        GH_TOKEN: ${{ github.token }}
+        CI_RUN_ID: ${{ inputs.run_id }}
+        PROMOTION_MODE: ${{ inputs.mode }}
+        GITHUB_REPOSITORY: ${{ github.repository }}
+      run: python3 tools/delivery.py promote --candidate var/candidate --mode "$PROMOTION_MODE"
+  cleanup:
+    needs:
+    - provenance
+    - promote
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      pull-requests: read
+    steps:
+    - uses: actions/checkout@1af3b93b6815bc44a9784bd300feb67ff0d1eeb3
+      with:
+        ref: ${{ needs.provenance.outputs.source }}
+        fetch-depth: 0
+        persist-credentials: false
+    - name: Remove only completed branches with exact head leases
+      env:
+        GITHUB_TOKEN: ${{ github.token }}
+      run: python3 tools/prune_merged_branches.py
+'on':
   workflow_dispatch:
     inputs:
       run_id:
@@ -12,7 +192,9 @@ on:
         default: showcase
         required: true
         type: choice
-        options: [showcase, release]
+        options:
+        - showcase
+        - release
   workflow_call:
     inputs:
       run_id:
@@ -21,96 +203,3 @@ on:
       mode:
         required: true
         type: string
-
-permissions:
-  contents: read
-  actions: read
-
-concurrency:
-  group: product-promotion
-  cancel-in-progress: false
-
-jobs:
-  provenance:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 5
-    outputs:
-      source: ${{ steps.source.outputs.sha }}
-    steps:
-      - id: source
-        name: Require successful CI on an eligible engineering branch
-        env:
-          GH_TOKEN: ${{ github.token }}
-          RUN_ID: ${{ inputs.run_id }}
-          REPOSITORY: ${{ github.repository }}
-          PROMOTION_MODE: ${{ inputs.mode }}
-        shell: bash
-        run: |
-          set -euo pipefail
-          [[ "$RUN_ID" =~ ^[0-9]+$ ]]
-          gh api "repos/$REPOSITORY/actions/runs/$RUN_ID" > "$RUNNER_TEMP/run.json"
-          python3 - <<'PY'
-          import json, os, re
-          from pathlib import Path
-          run = json.loads((Path(os.environ['RUNNER_TEMP']) / 'run.json').read_text())
-          branch, mode = run['head_branch'], os.environ['PROMOTION_MODE']
-          eligible = branch == 'develop' if mode == 'showcase' else (
-              mode == 'release' and re.fullmatch(r'(release|hotfix)/\d+\.\d+\.\d+-beta\.[1-9]\d*', branch))
-          valid = (eligible and run['conclusion'] == 'success' and run['status'] == 'completed'
-              and run['event'] in {'push', 'workflow_dispatch'}
-              and run['head_repository']['full_name'] == os.environ['REPOSITORY']
-              and run['path'] == '.github/workflows/ci.yml' and run['name'] == 'CI'
-              and re.fullmatch('[0-9a-f]{40}', run['head_sha']))
-          if not valid: raise SystemExit('Selected CI is not an eligible successful source')
-          with open(os.environ['GITHUB_OUTPUT'], 'a') as output: output.write('sha=' + run['head_sha'] + '\n')
-          PY
-
-  promote:
-    needs: provenance
-    runs-on: macos-26
-    timeout-minutes: 12
-    permissions:
-      contents: write
-      actions: read
-    steps:
-      - uses: actions/checkout@1af3b93b6815bc44a9784bd300feb67ff0d1eeb3
-        with:
-          ref: ${{ needs.provenance.outputs.source }}
-          fetch-depth: 0
-          persist-credentials: false
-      - name: Require native ARM64 macOS 26 or newer
-        run: sh tools/verify_macos_runner.sh
-      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
-        with:
-          python-version: '3.13'
-      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
-        with:
-          github-token: ${{ github.token }}
-          run-id: ${{ inputs.run_id }}
-          name: release-candidate-${{ needs.provenance.outputs.source }}
-          path: ${{ runner.temp }}/candidate
-      - name: Verify and promote tested bytes, no compiler or dependency restore
-        env:
-          GH_TOKEN: ${{ github.token }}
-          CI_RUN_ID: ${{ inputs.run_id }}
-          PROMOTION_MODE: ${{ inputs.mode }}
-          GITHUB_REPOSITORY: ${{ github.repository }}
-        run: python3 tools/delivery.py promote --candidate "$RUNNER_TEMP/candidate" --mode "$PROMOTION_MODE"
-
-  cleanup:
-    needs: [provenance, promote]
-    runs-on: ubuntu-24.04
-    timeout-minutes: 5
-    permissions:
-      contents: write
-      pull-requests: read
-    steps:
-      - uses: actions/checkout@1af3b93b6815bc44a9784bd300feb67ff0d1eeb3
-        with:
-          ref: ${{ needs.provenance.outputs.source }}
-          fetch-depth: 0
-          persist-credentials: false
-      - name: Remove only completed branches with exact head leases
-        env:
-          GITHUB_TOKEN: ${{ github.token }}
-        run: python3 tools/prune_merged_branches.py

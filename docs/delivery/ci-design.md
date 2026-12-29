@@ -2,21 +2,20 @@
 
 В engineering-дереве ровно два workflow: `.github/workflows/ci.yml` и `cd.yml`. Реализация цикла после beta.2 описана ниже; фактическое прохождение нового удалённого CI фиксируется отдельно, наличие YAML не считается успешным прогоном.
 
-## CI
+## CI и macOS-квалификация в CD
 
-| Job | Проверки |
-| --- | --- |
-| lint | Структура, .NET/Swift зависимости, Ruff, .NET format, actionlint, tooling tests, OpenAPI, BPMN, публикационный allowlist |
-| lint-macos | Строгий swift-format |
-| build × Linux/macOS | Locked restore, одна общая Debug-сборка backend для тестов; на Mac — Release native продукт, self-contained Core и два coverage harness |
-| unit × Linux/macOS | Готовые .NET DLL, ≥90% Domain/Application каждого модуля, architecture; на Mac — Swift unit без I/O и свой coverage gate |
-| integration × Linux/macOS | Реальные SQLite/HTTP/transactions, ≥75% Infrastructure каждого модуля и валидация захваченных HTTP responses; Swift live/файлы/процессы на Mac, без skips |
-| e2e × Linux/macOS | Внешний процесс: состояние и дневник → исправление → restart → replay; backup/restore, повторная установка .app, сценарии со встроенным native Core |
-| critical-mutations | Baseline и восемь reviewed mutants в одноразовых копиях; compiler/runner error — invalid |
-| ci-gate | Все перечисленные обязательные jobs должны завершиться success, включая обе платформы |
-| release-candidate | После gate запечатывает уже проверенный .app в пользовательский ZIP, добавляет отдельное CI provenance; ничего не компилирует |
+По решению владельца Linux CI достаточен для интеграции. Семь обязательных jobs:
+`lint`, `build-linux`, `unit-linux`, `integration-linux`, `e2e-linux`,
+`critical-mutations`, `ci-gate`. Unit сохраняет ≥90% Domain/Application каждого
+модуля, integration — ≥75% Infrastructure; architecture и E2E независимы.
 
-Общая сборка и runtime-specific Release-поставка — разные конфигурации. Debug нужен для полного измерения строк без Release-оптимизаций; Swift test harnesses также Debug с coverage. Компиляция происходит только в build job (и отдельно в mutation job по определению эксперимента). Unit/integration/e2e/CD не вызывают build/restore. Production Release Core отдельно проходит E2E из установленного пакета.
+CD выбирает точный успешный Linux CI run/attempt. Одна стандартная macOS job
+последовательно собирает backend, приложение и coverage harnesses, проверяет
+Swift lint, unit, integration, architecture, E2E, установленный пакет и backup.
+Проверки используют готовые сборки. Затем запечатывается кандидат и публикуются
+те же байты без повторной компиляции. Отчёты macOS сохраняются артефактом.
+Provenance связывает Linux CI и текущий CD run/attempt с одним source SHA.
+Кандидат другого CD run/attempt отклоняется до публикации.
 
 `tools/ci_artifacts.py` передаёт бинарники и SwiftPM outputs в tar: source SHA, ОС, архитектура, одинаковый workspace path (SwiftPM metadata) и SHA-256 проверяются при распаковке. NuGet cache привязан к OS и lockfiles; cache экономит скачивание, не заменяет проверку зависимостей. Файлы внутри ZIP и подпись .app проверяются отдельно. Docker не добавлен: текущие интеграции используют настоящие SQLite/loopback-процессы, а macOS/Swift всё равно требуют native runner. Замеры runner durations и размеров артефактов следует использовать для дальнейшей оптимизации, а не обещать выигрыш без измерений.
 
