@@ -390,12 +390,15 @@ public sealed partial class SqliteJournalRepository(SqliteStore store, IJournalM
 
     private async Task<List<Raw>> RowsAsync(Guid profile, string kind, Guid? id, bool currentOnly, SqliteTransaction? tx, CancellationToken ct)
     {
+        // Separate point reads from profile scans so SQLite can use the full composite keys.
+        var identityFilter = id.HasValue ? " AND e.id=$id" : "";
+        var revisionFilter = currentOnly ? " AND r.revision=e.current_revision" : "";
         await using var command = Command("""
             SELECT e.id,r.revision,r.status,r.body_json FROM entities e
             JOIN revisions r ON r.profile_id=e.profile_id AND r.entity_id=e.id
-            WHERE e.profile_id=$p AND e.kind=$kind AND ($id IS NULL OR e.id=$id)
-            AND ($current=0 OR r.revision=e.current_revision) ORDER BY e.id,r.revision;
-            """, tx, ("$p", Id(profile)), ("$kind", kind), ("$id", id is null ? DBNull.Value : Id(id.Value)), ("$current", currentOnly ? 1 : 0));
+            WHERE e.profile_id=$p AND e.kind=$kind
+            """ + identityFilter + revisionFilter + " ORDER BY e.id,r.revision;",
+            tx, ("$p", Id(profile)), ("$kind", kind), ("$id", id is null ? DBNull.Value : Id(id.Value)));
         var result = new List<Raw>();
         await using var reader = await command.ExecuteReaderAsync(ct);
         while (await reader.ReadAsync(ct)) { result.Add(new(Guid.Parse(reader.GetString(0)), reader.GetInt32(1), reader.GetString(2), reader.GetString(3))); }
