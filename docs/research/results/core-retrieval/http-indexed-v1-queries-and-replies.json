@@ -1,0 +1,73 @@
+{
+  "format": 1,
+  "source_revision": "827f02b50c66174574cfbed8795f8cb7f3471176",
+  "source_tree": "12797389ae58cd6d4582b2dc4e251a15c0611ba5",
+  "corpus_sha256": "8a65296f9889b48552a7056cf929b84620bd31a959e2fc01cffbf5c1c0b54e0b",
+  "subject_annotations": "explicit",
+  "results": [
+    {
+      "index": 0,
+      "expected": [
+        "owner-early-train"
+      ],
+      "returned": [
+        "owner-early-train",
+        "owner-missed-call",
+        "friend-early-alarm",
+        "owner-evening-exercise",
+        "owner-pharmacy",
+        "background-0005",
+        "background-0525",
+        "background-0555"
+      ],
+      "recall": 1,
+      "invalid": false,
+      "elapsed_ms": 9391.3392,
+      "encoder_ms": 9224.797899999998,
+      "encoder_calls": 33,
+      "error": null
+    }
+  ],
+  "reply_measurement": {
+    "Query": "Зачем я поставил будильник на пять утра?",
+    "ExpectedQuotes": [
+      "Из-за ранней электрички я поставил будильник на пять утра."
+    ],
+    "Results": [
+      {
+        "index": 0,
+        "phase": "first_host_reply",
+        "elapsed_ms": 11728.4118,
+        "status": 200,
+        "response": {
+          "id": "557c1676-7a0e-46bc-a0ba-80179052f5e5",
+          "conversation_id": "c2ec416b-713a-4328-895e-a5b00fcb68cc",
+          "revision": 1,
+          "role": "assistant",
+          "text": "Из известных данных следует, что **будильник на 5 утра вы ставили конкретно для поездки на электричку.\n**Вы не знаете причины других установок — уточните, если интересно.",
+          "recorded_at": "2026-12-30T00:00:00.0000000+00:00"
+        }
+      },
+      {
+        "index": 1,
+        "phase": "warm_host_reply",
+        "elapsed_ms": 1324.6043,
+        "status": 200,
+        "response": {
+          "id": "c2f3fe9b-e36e-4fd1-980d-7b45fabddd4e",
+          "conversation_id": "dd43b0f5-8c68-420a-b1c2-0b7763482d4b",
+          "revision": 1,
+          "role": "assistant",
+          "text": "Вы поставили будильник на пять утра *из-за ранней электрички*, так как она была запланирована в это время. Нужно ли уточнить, была ли это поездка в конкретный день или это регулярный график?",
+          "recorded_at": "2026-12-30T00:00:00.0000000+00:00"
+        }
+      }
+    ],
+    "TransportSucceeded": true,
+    "Scope": "Two new messages and HTTP replies; model processes running; no voice or GUI; quality review pending",
+    "QualityVerified": false
+  },
+  "recall_at_8": 1,
+  "failures": 0,
+  "passed": true
+}

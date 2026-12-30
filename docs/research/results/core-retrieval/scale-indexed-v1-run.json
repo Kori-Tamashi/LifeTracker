@@ -1,0 +1,21 @@
+{
+  "format": 1,
+  "source_revision": "1ce6c7830603f17b3cf2fa287da526744b4be73c",
+  "machine": "arm64",
+  "macos": "26.7.3",
+  "versions": {
+    "torch": "2.14.1",
+    "transformers": "5.20.2"
+  },
+  "encoder_script_sha256": "92483caadc1ff87d5c55d7f93d900d82e382468dadc0a8bccd63008617e37095",
+  "tokenizer_sha256": "21106b6d7dab2952c1d496fb21d5dc9db75c28ed361a05f5020bbba27810dd08",
+  "scope": "Core repository retrieval regression; previously used synthetic corpus; not independent acceptance",
+  "encoder_startup_seconds": 3.822916582925245,
+  "exit_code": 0,
+  "sampled_peak_rss_kib": {
+    "encoder": 2209680,
+    "probe": 161056
+  },
+  "resource_sampling_seconds": 0.2,
+  "wall_seconds": 16.130775332916528
+}

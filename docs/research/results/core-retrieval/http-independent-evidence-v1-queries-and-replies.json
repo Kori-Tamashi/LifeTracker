@@ -1,0 +1,71 @@
+{
+  "format": 1,
+  "source_revision": "47622c967346cf7091006209dcbc2e212d724919",
+  "source_tree": "b9088ad97cf4fadd5b538d5dbb3cfd82207e3df3",
+  "corpus_sha256": "8a65296f9889b48552a7056cf929b84620bd31a959e2fc01cffbf5c1c0b54e0b",
+  "subject_annotations": "explicit",
+  "results": [
+    {
+      "index": 0,
+      "expected": [
+        "owner-early-train"
+      ],
+      "returned": [
+        "owner-early-train",
+        "owner-missed-call",
+        "friend-early-alarm",
+        "owner-evening-exercise",
+        "owner-pharmacy",
+        "background-0005",
+        "background-0525",
+        "background-0555"
+      ],
+      "recall": 1,
+      "invalid": false,
+      "elapsed_ms": 16274.4032,
+      "error": null
+    }
+  ],
+  "reply_measurement": {
+    "Query": "Зачем я поставил будильник на пять утра?",
+    "ExpectedQuotes": [
+      "Из-за ранней электрички я поставил будильник на пять утра."
+    ],
+    "Results": [
+      {
+        "index": 0,
+        "phase": "first_host_reply",
+        "elapsed_ms": 18610.8939,
+        "status": 200,
+        "response": {
+          "id": "99f5a2bf-52c1-4502-9717-70260805112a",
+          "conversation_id": "90cf2b30-d626-4adf-9477-a1a60f6ce99c",
+          "revision": 1,
+          "role": "assistant",
+          "text": "Вы поставили будильник на пять утра **из-за ранней электрички**. Прямой связи с другими событиями в этих записях нет. Уточните, если нужно проверить другие возможные причины.",
+          "recorded_at": "2026-12-30T00:00:00.0000000+00:00"
+        }
+      },
+      {
+        "index": 1,
+        "phase": "warm_host_reply",
+        "elapsed_ms": 7006.4945,
+        "status": 200,
+        "response": {
+          "id": "3b3e1760-7b4a-44f8-9377-477759977608",
+          "conversation_id": "d8d4dd35-cd70-4791-89f9-80cbdc6b6663",
+          "revision": 1,
+          "role": "assistant",
+          "text": "В этот раз будильник на пять утра поставили **только из-за ранней электрички**. Анна или другие планы не относятся к вашему действию.",
+          "recorded_at": "2026-12-30T00:00:00.0000000+00:00"
+        }
+      }
+    ],
+    "TransportSucceeded": true,
+    "Scope": "Two new messages and HTTP replies; model processes running; no voice or GUI; quality review pending",
+    "QualityVerified": false
+  },
+  "recall_at_8": 1,
+  "failures": 0,
+  "passed": true
+}

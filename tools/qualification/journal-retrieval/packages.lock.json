@@ -146,8 +146,24 @@
           "SQLitePCLRaw.core": "3.0.5"
         }
       },
+      "lifetracker.api": {
+        "type": "Project",
+        "dependencies": {
+          "LifeTracker.Journal.Contracts": "[1.0.0, )",
+          "LifeTracker.State.Contracts": "[1.0.0, )"
+        }
+      },
       "lifetracker.application.abstractions": {
         "type": "Project"
+      },
+      "lifetracker.host": {
+        "type": "Project",
+        "dependencies": {
+          "LifeTracker.Api": "[1.0.0, )",
+          "LifeTracker.Journal.Infrastructure": "[1.0.0, )",
+          "LifeTracker.Operations.Infrastructure": "[1.0.0, )",
+          "LifeTracker.State.Infrastructure": "[1.0.0, )"
+        }
       },
       "lifetracker.infrastructure.shared": {
         "type": "Project",
@@ -183,6 +199,51 @@
       },
       "lifetracker.kernel": {
         "type": "Project"
+      },
+      "lifetracker.operations.application": {
+        "type": "Project",
+        "dependencies": {
+          "LifeTracker.Application.Abstractions": "[1.0.0, )",
+          "LifeTracker.Operations.Domain": "[1.0.0, )"
+        }
+      },
+      "lifetracker.operations.domain": {
+        "type": "Project",
+        "dependencies": {
+          "LifeTracker.Kernel": "[1.0.0, )"
+        }
+      },
+      "lifetracker.operations.infrastructure": {
+        "type": "Project",
+        "dependencies": {
+          "LifeTracker.Infrastructure.Shared": "[1.0.0, )",
+          "LifeTracker.Operations.Application": "[1.0.0, )"
+        }
+      },
+      "lifetracker.state.application": {
+        "type": "Project",
+        "dependencies": {
+          "LifeTracker.Application.Abstractions": "[1.0.0, )",
+          "LifeTracker.Kernel": "[1.0.0, )",
+          "LifeTracker.State.Contracts": "[1.0.0, )",
+          "LifeTracker.State.Domain": "[1.0.0, )"
+        }
+      },
+      "lifetracker.state.contracts": {
+        "type": "Project"
+      },
+      "lifetracker.state.domain": {
+        "type": "Project",
+        "dependencies": {
+          "LifeTracker.Kernel": "[1.0.0, )"
+        }
+      },
+      "lifetracker.state.infrastructure": {
+        "type": "Project",
+        "dependencies": {
+          "LifeTracker.Infrastructure.Shared": "[1.0.0, )",
+          "LifeTracker.State.Application": "[1.0.0, )"
+        }
       },
       "Microsoft.EntityFrameworkCore.Sqlite.Core": {
         "type": "CentralTransitive",

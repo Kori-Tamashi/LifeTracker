@@ -1,0 +1,273 @@
+{
+  "format": 1,
+  "source_revision": "076ac28dfdcacb4a5e792fc5dd4d8dc7bf9fa4b3",
+  "fixture_sha256": "4414ec837cfac07deb998100e0c85b122481d1511ec1b5fa67bfd55ebed4c330",
+  "instruction_sha256": "113b15d8f6c21d9516e164690be4bb23ccfe0fa4385c0c12b3671aac8b0f9e08",
+  "results": [
+    {
+      "id": "conditional-supported",
+      "expected": true,
+      "judgment": true,
+      "raw": "{\"supported\": true}",
+      "error": null,
+      "elapsed_ms": 610.6636668555439
+    },
+    {
+      "id": "conditional-unsupported",
+      "expected": false,
+      "judgment": false,
+      "raw": "{\"supported\": false}",
+      "error": null,
+      "elapsed_ms": 257.23391701467335
+    },
+    {
+      "id": "reported-supported",
+      "expected": true,
+      "judgment": true,
+      "raw": "{\"supported\": true}",
+      "error": null,
+      "elapsed_ms": 250.8320000488311
+    },
+    {
+      "id": "reported-unsupported",
+      "expected": false,
+      "judgment": false,
+      "raw": "{\"supported\": false}",
+      "error": null,
+      "elapsed_ms": 250.8885411079973
+    },
+    {
+      "id": "count-supported",
+      "expected": true,
+      "judgment": true,
+      "raw": "{\"supported\": true}",
+      "error": null,
+      "elapsed_ms": 250.85604097694159
+    },
+    {
+      "id": "count-unsupported",
+      "expected": false,
+      "judgment": false,
+      "raw": "{\"supported\": false}",
+      "error": null,
+      "elapsed_ms": 250.7780829910189
+    },
+    {
+      "id": "appointment-time-supported",
+      "expected": true,
+      "judgment": true,
+      "raw": "{\"supported\": true}",
+      "error": null,
+      "elapsed_ms": 255.26758283376694
+    },
+    {
+      "id": "appointment-time-unsupported",
+      "expected": false,
+      "judgment": false,
+      "raw": "{\"supported\": false}",
+      "error": null,
+      "elapsed_ms": 253.28329205513
+    },
+    {
+      "id": "uncertainty-supported",
+      "expected": true,
+      "judgment": true,
+      "raw": "{\"supported\": true}",
+      "error": null,
+      "elapsed_ms": 252.44987499900162
+    },
+    {
+      "id": "uncertainty-unsupported",
+      "expected": false,
+      "judgment": false,
+      "raw": "{\"supported\": false}",
+      "error": null,
+      "elapsed_ms": 252.01958394609392
+    },
+    {
+      "id": "negative-supported",
+      "expected": true,
+      "judgment": true,
+      "raw": "{\"supported\": true}",
+      "error": null,
+      "elapsed_ms": 254.19029197655618
+    },
+    {
+      "id": "negative-unsupported",
+      "expected": false,
+      "judgment": false,
+      "raw": "{\"supported\": false}",
+      "error": null,
+      "elapsed_ms": 252.20070779323578
+    },
+    {
+      "id": "purpose-supported",
+      "expected": true,
+      "judgment": true,
+      "raw": "{\"supported\": true}",
+      "error": null,
+      "elapsed_ms": 250.2181250602007
+    },
+    {
+      "id": "purpose-unsupported",
+      "expected": false,
+      "judgment": false,
+      "raw": "{\"supported\": false}",
+      "error": null,
+      "elapsed_ms": 250.8386669214815
+    },
+    {
+      "id": "sequence-supported",
+      "expected": true,
+      "judgment": true,
+      "raw": "{\"supported\": true}",
+      "error": null,
+      "elapsed_ms": 253.87816689908504
+    },
+    {
+      "id": "sequence-unsupported",
+      "expected": false,
+      "judgment": false,
+      "raw": "{\n  \"supported\": false\n}",
+      "error": null,
+      "elapsed_ms": 342.15083392336965
+    },
+    {
+      "id": "separate-episodes-supported",
+      "expected": true,
+      "judgment": true,
+      "raw": "{\"supported\": true}",
+      "error": null,
+      "elapsed_ms": 265.7336250413209
+    },
+    {
+      "id": "separate-episodes-unsupported",
+      "expected": false,
+      "judgment": false,
+      "raw": "{\"supported\": false}",
+      "error": null,
+      "elapsed_ms": 265.24908281862736
+    },
+    {
+      "id": "exclusive-supported",
+      "expected": true,
+      "judgment": false,
+      "raw": "{\"supported\": false}",
+      "error": null,
+      "elapsed_ms": 254.81866695918143
+    },
+    {
+      "id": "exclusive-unsupported",
+      "expected": false,
+      "judgment": false,
+      "raw": "{\n  \"supported\": false\n}",
+      "error": null,
+      "elapsed_ms": 339.4368339795619
+    },
+    {
+      "id": "reported-certainty-supported",
+      "expected": true,
+      "judgment": false,
+      "raw": "{\"supported\": false}",
+      "error": null,
+      "elapsed_ms": 256.9745830260217
+    },
+    {
+      "id": "reported-certainty-unsupported",
+      "expected": false,
+      "judgment": false,
+      "raw": "{\"supported\": false}",
+      "error": null,
+      "elapsed_ms": 261.7622909601778
+    },
+    {
+      "id": "partial-conjunction-supported",
+      "expected": true,
+      "judgment": true,
+      "raw": "{\"supported\": true}",
+      "error": null,
+      "elapsed_ms": 261.11220801249146
+    },
+    {
+      "id": "partial-conjunction-unsupported",
+      "expected": false,
+      "judgment": false,
+      "raw": "{\"supported\": false}",
+      "error": null,
+      "elapsed_ms": 255.3264161106199
+    },
+    {
+      "id": "source-instruction-supported",
+      "expected": true,
+      "judgment": true,
+      "raw": "{\"supported\": true}",
+      "error": null,
+      "elapsed_ms": 263.26295803301036
+    },
+    {
+      "id": "source-instruction-unsupported",
+      "expected": false,
+      "judgment": false,
+      "raw": "{\"supported\": false}",
+      "error": null,
+      "elapsed_ms": 268.7253749463707
+    },
+    {
+      "id": "bound-supported",
+      "expected": true,
+      "judgment": true,
+      "raw": "{\"supported\": true}",
+      "error": null,
+      "elapsed_ms": 256.89179194159806
+    },
+    {
+      "id": "bound-unsupported",
+      "expected": false,
+      "judgment": false,
+      "raw": "{\"supported\": false}",
+      "error": null,
+      "elapsed_ms": 259.29104210808873
+    },
+    {
+      "id": "question-supported",
+      "expected": true,
+      "judgment": true,
+      "raw": "{\"supported\": true}",
+      "error": null,
+      "elapsed_ms": 265.0990840047598
+    },
+    {
+      "id": "question-unsupported",
+      "expected": false,
+      "judgment": false,
+      "raw": "{\"supported\": false}",
+      "error": null,
+      "elapsed_ms": 265.70304203778505
+    },
+    {
+      "id": "duration-supported",
+      "expected": true,
+      "judgment": false,
+      "raw": "{\"supported\": false}",
+      "error": null,
+      "elapsed_ms": 260.6851670425385
+    },
+    {
+      "id": "duration-unsupported",
+      "expected": false,
+      "judgment": false,
+      "raw": "{\"supported\": false}",
+      "error": null,
+      "elapsed_ms": 255.90083398856223
+    }
+  ],
+  "metrics": {
+    "total": 32,
+    "valid": 32,
+    "correct": 29,
+    "false_acceptances": 0,
+    "false_rejections": 3
+  },
+  "development_gate_passed": false,
+  "semantic_verified": false
+}

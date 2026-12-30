@@ -1,0 +1,22 @@
+{
+  "source_revision": "827f02b50c66174574cfbed8795f8cb7f3471176",
+  "model_sha256": "33e7a72cf5e6e2cfc2f2847075acc013d68bba023e35310cef86b5cf8fdca761",
+  "runtime": "llama.cpp b12870",
+  "macos": "26.7.3",
+  "machine": "arm64",
+  "versions": {
+    "torch": "2.14.1",
+    "transformers": "5.20.2"
+  },
+  "scope": "Two new messages and replies after lookup regression; not p95 or voice qualification",
+  "model_ready_seconds": 0.8512460421770811,
+  "both_ready_seconds": 4.341956042218953,
+  "exit_code": 0,
+  "sampled_peak_rss_kib": {
+    "encoder": 2120176,
+    "model": 5741328,
+    "probe": 173424
+  },
+  "sampling_seconds": 0.2,
+  "wall_seconds": 28.413480542134494
+}

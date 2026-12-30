@@ -1,0 +1,154 @@
+#!/usr/bin/env python3
+"""Replay saved synthetic replies through citation and local entailment checks."""
+
+import argparse
+import hashlib
+import json
+import subprocess
+import tempfile
+import time
+import urllib.parse
+import urllib.request
+from pathlib import Path
+
+from probe_grounded_reply import NoRedirect
+from probe_reply_entailment import INSTRUCTION, parse_judgment
+
+ROOT = Path(__file__).resolve().parents[1]
+REFUSAL = "Не удалось подтвердить ответ по записям. Уточните вопрос или проверьте источники."
+
+
+def check_reply(raw, sources, validate, judge):
+    """Return an entire checked answer or a fixed refusal, never unchecked model text."""
+    result = {"status": "refused", "display_text": REFUSAL, "checks": [], "error": None}
+    try:
+        indexed = {source["source_id"]: source for source in sources}
+        if len(indexed) != len(sources):
+            raise ValueError("Duplicate authoritative source IDs.")
+        validated = validate(raw, {key: source["quote"] for key, source in indexed.items()})
+        claims = validated["claims"]
+        if not claims:
+            return result
+        for claim in claims:
+            ids = list(dict.fromkeys(item["source_id"] for item in claim["citations"]))
+            # Preserve attribution, negation and episode context outside short citation excerpts.
+            evidence = [indexed[key] for key in ids]
+            judgment = judge(claim["text"], evidence)
+            result["checks"].append({"claim": claim["text"], **judgment})
+        if all(check["supported"] is True for check in result["checks"]):
+            result["status"] = "accepted_by_experimental_verifier"
+            result["display_text"] = "\n".join(claim["text"] for claim in claims)
+        # Model-generated clarification can itself contain unchecked factual presuppositions.
+    except (OSError, ValueError, KeyError, IndexError, TypeError, subprocess.SubprocessError) as error:
+        result["error"] = type(error).__name__ + ": " + str(error)
+    return result
+
+
+def validate_citations(raw, sources):
+    binary = ROOT / "tools/qualification/journal-retrieval/bin/Debug/net10.0/JournalRetrievalProbe.dll"
+    with tempfile.TemporaryDirectory(prefix="lifetracker-verified-reply-") as temporary:
+        directory = Path(temporary)
+        reply_path, sources_path = directory / "reply.json", directory / "sources.json"
+        reply_path.write_text(raw)
+        sources_path.write_text(json.dumps(sources, ensure_ascii=False))
+        run = subprocess.run(
+            ["dotnet", str(binary), "--validate-grounded-reply", str(reply_path), str(sources_path)],
+            capture_output=True,
+            text=True,
+            timeout=10,
+            cwd=ROOT,
+        )
+        if run.returncode:
+            raise ValueError("Citation contract rejected the response.")
+        return json.loads(run.stdout)
+
+
+def request_judgment(opener, endpoint, claim, sources):
+    payload = {
+        "messages": [
+            {"role": "system", "content": INSTRUCTION},
+            {"role": "user", "content": json.dumps({"claim": claim, "sources": sources}, ensure_ascii=False)},
+        ],
+        "temperature": 0,
+        "seed": 42,
+        "max_tokens": 64,
+        "stream": False,
+        "response_format": {"type": "json_object"},
+    }
+    started = time.perf_counter()
+    request = urllib.request.Request(
+        endpoint.rstrip("/") + "/v1/chat/completions",
+        data=json.dumps(payload).encode(),
+        headers={"Content-Type": "application/json"},
+    )
+    with opener.open(request, timeout=30) as response:
+        body = response.read(65537)
+    if len(body) > 65536:
+        raise ValueError("Response size exceeded.")
+    raw = json.loads(body)["choices"][0]["message"]["content"]
+    return {
+        "supported": parse_judgment(raw),
+        "raw": raw,
+        "elapsed_ms": (time.perf_counter() - started) * 1000,
+    }
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--endpoint", required=True)
+    parser.add_argument("--fixture", type=Path, required=True)
+    parser.add_argument("--replies", type=Path, required=True)
+    parser.add_argument("--report", type=Path, required=True)
+    args = parser.parse_args()
+    url = urllib.parse.urlsplit(args.endpoint)
+    if (
+        url.scheme != "http"
+        or url.hostname != "127.0.0.1"
+        or url.path not in ("", "/")
+        or url.query
+        or url.fragment
+        or url.username
+    ):
+        parser.error("Use a plain loopback HTTP endpoint.")
+    if args.report.exists():
+        parser.error("Existing reports must not be replaced.")
+    if subprocess.check_output(["git", "status", "--porcelain"], cwd=ROOT).strip():
+        parser.error("Use a clean committed checkout.")
+    fixture_bytes, replies_bytes = args.fixture.read_bytes(), args.replies.read_bytes()
+    fixture, replies = json.loads(fixture_bytes), json.loads(replies_bytes)
+    if replies["fixture_sha256"] != hashlib.sha256(fixture_bytes).hexdigest():
+        parser.error("Saved replies do not match the authoritative fixture.")
+    cases = {case["id"]: case for case in fixture["cases"]}
+    rows = replies["results"]
+    if not rows or len(cases) != len(fixture["cases"]) or {row["id"] for row in rows} != set(cases):
+        parser.error("Require all fixture cases, with unique IDs.")
+    if len(rows) != len(cases):
+        parser.error("Duplicate reply IDs.")
+    opener = urllib.request.build_opener(urllib.request.ProxyHandler({}), NoRedirect())
+    results = []
+    for row in rows:
+        result = check_reply(
+            row["raw"],
+            cases[row["id"]]["sources"],
+            validate_citations,
+            lambda claim, sources: request_judgment(opener, args.endpoint, claim, sources),
+        )
+        results.append({"id": row["id"], **result})
+    report = {
+        "format": 1,
+        "scope": "Saved-generation replay; no retrieval, new generation, GUI or product qualification",
+        "source_revision": subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip(),
+        "fixture_sha256": hashlib.sha256(fixture_bytes).hexdigest(),
+        "replies_sha256": hashlib.sha256(replies_bytes).hexdigest(),
+        "instruction_sha256": hashlib.sha256(INSTRUCTION.encode()).hexdigest(),
+        "results": results,
+        "semantic_verified": False,
+    }
+    with args.report.open("x") as output:
+        json.dump(report, output, ensure_ascii=False, indent=2)
+        output.write("\n")
+    return int(any(row["error"] for row in results))
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

@@ -1,0 +1,79 @@
+{
+  "format": 1,
+  "scope": "Saved-generation replay; no retrieval, new generation, GUI or product qualification",
+  "source_revision": "6edcc61f4b7e20f6fee7643e6d4cdea45d609617",
+  "fixture_sha256": "94fc47eb242332569f21fff72b7fcf4db4ef5b58cfd78465d040278d418602a7",
+  "replies_sha256": "b38c8e32f8969af8baa8643fec7de6655deaf13a819a2891193815664e7c782e",
+  "instruction_sha256": "113b15d8f6c21d9516e164690be4bb23ccfe0fa4385c0c12b3671aac8b0f9e08",
+  "results": [
+    {
+      "id": "alarm-episodes",
+      "status": "accepted_by_experimental_verifier",
+      "display_text": "Owner поставил будильник на пять утра из-за необходимости уехать на ранней электричке.\nOwner пропустил созвон в другой день, когда будильник не сработал.",
+      "checks": [
+        {
+          "claim": "Owner поставил будильник на пять утра из-за необходимости уехать на ранней электричке.",
+          "supported": true,
+          "raw": "{\"supported\": true}",
+          "elapsed_ms": 612.3303340282291
+        },
+        {
+          "claim": "Owner пропустил созвон в другой день, когда будильник не сработал.",
+          "supported": true,
+          "raw": "{\"supported\": true}",
+          "elapsed_ms": 265.27512492612004
+        }
+      ],
+      "error": null
+    },
+    {
+      "id": "battery-time",
+      "status": "refused",
+      "display_text": "Не удалось подтвердить ответ по записям. Уточните вопрос или проверьте источники.",
+      "checks": [
+        {
+          "claim": "Замена аккумулятора телефона позволила ему не выключаться на морозе.",
+          "supported": false,
+          "raw": "{\"supported\": false}",
+          "elapsed_ms": 267.2854580450803
+        }
+      ],
+      "error": null
+    },
+    {
+      "id": "other-person",
+      "status": "accepted_by_experimental_verifier",
+      "display_text": "Анна отметила, что после перерыва в работе ей стало легче сосредоточиться.",
+      "checks": [
+        {
+          "claim": "Анна отметила, что после перерыва в работе ей стало легче сосредоточиться.",
+          "supported": true,
+          "raw": "{\"supported\": true}",
+          "elapsed_ms": 260.5380420573056
+        }
+      ],
+      "error": null
+    },
+    {
+      "id": "negation",
+      "status": "accepted_by_experimental_verifier",
+      "display_text": "Сегодня Owner не гулял у реки\nOwner хочет сходить на прогулку к реке завтра",
+      "checks": [
+        {
+          "claim": "Сегодня Owner не гулял у реки",
+          "supported": true,
+          "raw": "{\"supported\": true}",
+          "elapsed_ms": 261.17399986833334
+        },
+        {
+          "claim": "Owner хочет сходить на прогулку к реке завтра",
+          "supported": true,
+          "raw": "{\"supported\": true}",
+          "elapsed_ms": 252.81370803713799
+        }
+      ],
+      "error": null
+    }
+  ],
+  "semantic_verified": false
+}
