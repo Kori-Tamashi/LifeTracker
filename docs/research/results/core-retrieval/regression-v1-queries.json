@@ -1,0 +1,331 @@
+{
+  "format": 1,
+  "source_revision": "0a258f5d64e716cc1fd3fa96e7798fd0aaecd5fe",
+  "source_tree": "dbfaa4352e1afa1bd95967ebfaa1cfd52c62e5a9",
+  "corpus_sha256": "ff4452e94d191b5bc717f39c1902607c32548383e18b7a528a4650c47d9f3b28",
+  "results": [
+    {
+      "index": 0,
+      "expected": [
+        "alarm"
+      ],
+      "returned": [
+        "alarm",
+        "decoy-alarm",
+        "decoy-umbrella-return",
+        "decoy-phone",
+        "decoy-delivery",
+        "bus",
+        "decoy-bus",
+        "decoy-exercise"
+      ],
+      "recall": 1,
+      "invalid": false,
+      "elapsed_ms": 467.9051,
+      "error": null
+    },
+    {
+      "index": 1,
+      "expected": [
+        "bakery"
+      ],
+      "returned": [
+        "decoy-alarm",
+        "bakery",
+        "decoy-bakery",
+        "decoy-umbrella-return",
+        "decoy-savings",
+        "delivery",
+        "decoy-delivery",
+        "decoy-exercise"
+      ],
+      "recall": 1,
+      "invalid": false,
+      "elapsed_ms": 46.8889,
+      "error": null
+    },
+    {
+      "index": 2,
+      "expected": [
+        "splinter"
+      ],
+      "returned": [
+        "splinter",
+        "decoy-splinter",
+        "umbrella-return",
+        "decoy-phone",
+        "savings",
+        "decoy-library",
+        "delivery",
+        "decoy-boots"
+      ],
+      "recall": 1,
+      "invalid": false,
+      "elapsed_ms": 46.0477,
+      "error": null
+    },
+    {
+      "index": 3,
+      "expected": [
+        "swim"
+      ],
+      "returned": [
+        "swim",
+        "decoy-swim",
+        "decoy-umbrella-return",
+        "delivery",
+        "decoy-delivery",
+        "boots",
+        "exercise",
+        "decoy-bike"
+      ],
+      "recall": 1,
+      "invalid": false,
+      "elapsed_ms": 46.5017,
+      "error": null
+    },
+    {
+      "index": 4,
+      "expected": [
+        "umbrella-return"
+      ],
+      "returned": [
+        "decoy-alarm",
+        "decoy-splinter",
+        "umbrella-return",
+        "decoy-umbrella-return",
+        "savings",
+        "delivery",
+        "boots",
+        "exercise"
+      ],
+      "recall": 1,
+      "invalid": false,
+      "elapsed_ms": 47.444,
+      "error": null
+    },
+    {
+      "index": 5,
+      "expected": [
+        "meeting"
+      ],
+      "returned": [
+        "decoy-alarm",
+        "meeting",
+        "decoy-meeting",
+        "library",
+        "bus",
+        "exercise",
+        "decoy-exercise",
+        "visit"
+      ],
+      "recall": 1,
+      "invalid": false,
+      "elapsed_ms": 46.1613,
+      "error": null
+    },
+    {
+      "index": 6,
+      "expected": [
+        "phone"
+      ],
+      "returned": [
+        "alarm",
+        "decoy-alarm",
+        "decoy-umbrella-return",
+        "phone",
+        "decoy-phone",
+        "meal",
+        "exercise",
+        "decoy-exercise"
+      ],
+      "recall": 1,
+      "invalid": false,
+      "elapsed_ms": 46.4332,
+      "error": null
+    },
+    {
+      "index": 7,
+      "expected": [
+        "savings"
+      ],
+      "returned": [
+        "umbrella-return",
+        "savings",
+        "decoy-savings",
+        "decoy-library",
+        "delivery",
+        "decoy-delivery",
+        "bus",
+        "decoy-exercise"
+      ],
+      "recall": 1,
+      "invalid": false,
+      "elapsed_ms": 47.379,
+      "error": null
+    },
+    {
+      "index": 8,
+      "expected": [
+        "library"
+      ],
+      "returned": [
+        "alarm",
+        "decoy-alarm",
+        "decoy-meeting",
+        "library",
+        "decoy-delivery",
+        "bus",
+        "decoy-bus",
+        "decoy-exercise"
+      ],
+      "recall": 1,
+      "invalid": false,
+      "elapsed_ms": 47.1659,
+      "error": null
+    },
+    {
+      "index": 9,
+      "expected": [
+        "delivery"
+      ],
+      "returned": [
+        "bakery",
+        "umbrella-return",
+        "savings",
+        "decoy-savings",
+        "delivery",
+        "decoy-delivery",
+        "decoy-bus",
+        "decoy-visit"
+      ],
+      "recall": 1,
+      "invalid": false,
+      "elapsed_ms": 47.191,
+      "error": null
+    },
+    {
+      "index": 10,
+      "expected": [
+        "bus"
+      ],
+      "returned": [
+        "alarm",
+        "decoy-alarm",
+        "decoy-umbrella-return",
+        "decoy-phone",
+        "library",
+        "bus",
+        "decoy-bus",
+        "decoy-exercise"
+      ],
+      "recall": 1,
+      "invalid": false,
+      "elapsed_ms": 47.4511,
+      "error": null
+    },
+    {
+      "index": 11,
+      "expected": [
+        "boots"
+      ],
+      "returned": [
+        "bakery",
+        "decoy-umbrella-return",
+        "decoy-phone",
+        "boots",
+        "decoy-boots",
+        "exercise",
+        "decoy-exercise",
+        "decoy-bike"
+      ],
+      "recall": 1,
+      "invalid": false,
+      "elapsed_ms": 46.9797,
+      "error": null
+    },
+    {
+      "index": 12,
+      "expected": [
+        "meal"
+      ],
+      "returned": [
+        "decoy-alarm",
+        "bakery",
+        "decoy-phone",
+        "delivery",
+        "decoy-delivery",
+        "meal",
+        "decoy-meal",
+        "exercise"
+      ],
+      "recall": 1,
+      "invalid": false,
+      "elapsed_ms": 47.5462,
+      "error": null
+    },
+    {
+      "index": 13,
+      "expected": [
+        "exercise"
+      ],
+      "returned": [
+        "alarm",
+        "decoy-alarm",
+        "meeting",
+        "library",
+        "bus",
+        "meal",
+        "exercise",
+        "decoy-exercise"
+      ],
+      "recall": 1,
+      "invalid": false,
+      "elapsed_ms": 46.9767,
+      "error": null
+    },
+    {
+      "index": 14,
+      "expected": [
+        "bike"
+      ],
+      "returned": [
+        "decoy-alarm",
+        "decoy-bus",
+        "boots",
+        "decoy-boots",
+        "exercise",
+        "decoy-exercise",
+        "bike",
+        "decoy-bike"
+      ],
+      "recall": 1,
+      "invalid": false,
+      "elapsed_ms": 47.9746,
+      "error": null
+    },
+    {
+      "index": 15,
+      "expected": [
+        "visit"
+      ],
+      "returned": [
+        "meeting",
+        "decoy-meeting",
+        "decoy-library",
+        "decoy-delivery",
+        "bus",
+        "decoy-bus",
+        "visit",
+        "decoy-visit"
+      ],
+      "recall": 1,
+      "invalid": false,
+      "elapsed_ms": 47.9119,
+      "error": null
+    }
+  ],
+  "recall_at_8": 1,
+  "failures": 0,
+  "passed": true
+}
