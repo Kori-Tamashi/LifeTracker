@@ -1,0 +1,131 @@
+{
+  "scope": "Eight known adequacy development questions, first used for unselected generator output. Not independent validation. No gold answers supplied to generator.",
+  "cases": [
+    {
+      "id": "route",
+      "question": "Почему я изменил маршрут?",
+      "sources": [
+        {
+          "source_id": "m1",
+          "quote": "Я изменил маршрут из-за дорожных работ.",
+          "subject": "Owner",
+          "episode_id": "route-1"
+        },
+        {
+          "source_id": "m2",
+          "quote": "Лена выбрала дорогу через парк.",
+          "subject": "OtherPerson",
+          "episode_id": "route-2"
+        }
+      ]
+    },
+    {
+      "id": "duration",
+      "question": "Сколько минут я занимался на пианино?",
+      "sources": [
+        {
+          "source_id": "m1",
+          "quote": "Я занимался на пианино двадцать минут.",
+          "subject": "Owner",
+          "episode_id": "duration-1"
+        },
+        {
+          "source_id": "m2",
+          "quote": "Маша занималась на пианино сорок пять минут.",
+          "subject": "OtherPerson",
+          "episode_id": "duration-2"
+        }
+      ]
+    },
+    {
+      "id": "appointment",
+      "question": "На какой день я записался к окулисту?",
+      "sources": [
+        {
+          "source_id": "m1",
+          "quote": "Я записался к окулисту на среду.",
+          "subject": "Owner",
+          "episode_id": "appointment-1"
+        },
+        {
+          "source_id": "m2",
+          "quote": "Антон записался к окулисту на четверг.",
+          "subject": "OtherPerson",
+          "episode_id": "appointment-2"
+        }
+      ]
+    },
+    {
+      "id": "completion",
+      "question": "Что я закончил рисовать?",
+      "sources": [
+        {
+          "source_id": "m1",
+          "quote": "Я закончил рисовать эскиз моста. Затем запланировал поездку на море.",
+          "subject": "Owner",
+          "episode_id": "completion-1"
+        }
+      ]
+    },
+    {
+      "id": "lender",
+      "question": "Кто одолжил мне книгу?",
+      "sources": [
+        {
+          "source_id": "m1",
+          "quote": "Дима одолжил мне книгу. Я одолжил Олегу зонт.",
+          "subject": "Owner",
+          "episode_id": "lender-1"
+        }
+      ]
+    },
+    {
+      "id": "quantity",
+      "question": "Сколько коробок я разобрал?",
+      "sources": [
+        {
+          "source_id": "m1",
+          "quote": "Я разобрал три коробки. Две другие коробки остались закрытыми.",
+          "subject": "Owner",
+          "episode_id": "quantity-1"
+        }
+      ]
+    },
+    {
+      "id": "attendance",
+      "question": "Я был на лекции по истории?",
+      "sources": [
+        {
+          "source_id": "m1",
+          "quote": "Я не был на лекции по истории.",
+          "subject": "Owner",
+          "episode_id": "attendance-1"
+        },
+        {
+          "source_id": "m2",
+          "quote": "Анна была на лекции по истории.",
+          "subject": "OtherPerson",
+          "episode_id": "attendance-2"
+        }
+      ]
+    },
+    {
+      "id": "effect",
+      "question": "Что помогло мне сосредоточиться?",
+      "sources": [
+        {
+          "source_id": "m1",
+          "quote": "Мне помогло сосредоточиться открытое окно.",
+          "subject": "Owner",
+          "episode_id": "effect-1"
+        },
+        {
+          "source_id": "m2",
+          "quote": "Света сказала, что ей помог чай.",
+          "subject": "OtherPerson",
+          "episode_id": "effect-2"
+        }
+      ]
+    }
+  ]
+}

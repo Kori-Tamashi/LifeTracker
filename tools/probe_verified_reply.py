@@ -12,13 +12,13 @@ import urllib.request
 from pathlib import Path
 
 from probe_grounded_reply import NoRedirect
-from probe_reply_entailment import INSTRUCTION, parse_judgment
+from probe_reply_entailment import ANSWER_INSTRUCTION, INSTRUCTION, parse_judgment
 
 ROOT = Path(__file__).resolve().parents[1]
 REFUSAL = "Не удалось подтвердить ответ по записям. Уточните вопрос или проверьте источники."
 
 
-def check_reply(raw, sources, validate, judge):
+def check_reply(raw, sources, validate, judge, answer_judge=None):
     """Return an entire checked answer or a fixed refusal, never unchecked model text."""
     result = {"status": "refused", "display_text": REFUSAL, "checks": [], "error": None}
     try:
@@ -36,8 +36,13 @@ def check_reply(raw, sources, validate, judge):
             judgment = judge(claim["text"], evidence)
             result["checks"].append({"claim": claim["text"], **judgment})
         if all(check["supported"] is True for check in result["checks"]):
+            text = "\n".join(claim["text"] for claim in claims)
+            if answer_judge is not None:
+                result["answer_check"] = answer_judge(text, sources)
+                if result["answer_check"]["supported"] is not True:
+                    return result
             result["status"] = "accepted_by_experimental_verifier"
-            result["display_text"] = "\n".join(claim["text"] for claim in claims)
+            result["display_text"] = text
         # Model-generated clarification can itself contain unchecked factual presuppositions.
     except (OSError, ValueError, KeyError, IndexError, TypeError, subprocess.SubprocessError) as error:
         result["error"] = type(error).__name__ + ": " + str(error)
@@ -63,15 +68,20 @@ def validate_citations(raw, sources):
         return json.loads(run.stdout)
 
 
-def request_judgment(opener, endpoint, claim, sources):
+def request_judgment(opener, endpoint, claim, sources, question=None, max_tokens=64):
+    content = {"claim": claim, "sources": sources}
+    instruction = INSTRUCTION
+    if question is not None:
+        content = {"question": question, "answer": claim, "sources": sources}
+        instruction = ANSWER_INSTRUCTION
     payload = {
         "messages": [
-            {"role": "system", "content": INSTRUCTION},
-            {"role": "user", "content": json.dumps({"claim": claim, "sources": sources}, ensure_ascii=False)},
+            {"role": "system", "content": instruction},
+            {"role": "user", "content": json.dumps(content, ensure_ascii=False)},
         ],
         "temperature": 0,
         "seed": 42,
-        "max_tokens": 64,
+        "max_tokens": max_tokens,
         "stream": False,
         "response_format": {"type": "json_object"},
     }
@@ -96,6 +106,8 @@ def request_judgment(opener, endpoint, claim, sources):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--endpoint", required=True)
+    parser.add_argument("--max-tokens", type=int, choices=(64, 384), default=64)
+    parser.add_argument("--check-answer", action="store_true")
     parser.add_argument("--fixture", type=Path, required=True)
     parser.add_argument("--replies", type=Path, required=True)
     parser.add_argument("--report", type=Path, required=True)
@@ -131,7 +143,21 @@ def main():
             row["raw"],
             cases[row["id"]]["sources"],
             validate_citations,
-            lambda claim, sources: request_judgment(opener, args.endpoint, claim, sources),
+            lambda claim, sources: request_judgment(
+                opener, args.endpoint, claim, sources, max_tokens=args.max_tokens
+            ),
+            (
+                lambda answer, sources: request_judgment(
+                    opener,
+                    args.endpoint,
+                    answer,
+                    sources,
+                    question=cases[row["id"]]["question"],
+                    max_tokens=args.max_tokens,
+                )
+            )
+            if args.check_answer
+            else None,
         )
         results.append({"id": row["id"], **result})
     report = {
@@ -142,6 +168,11 @@ def main():
         "replies_sha256": hashlib.sha256(replies_bytes).hexdigest(),
         "instruction_sha256": hashlib.sha256(INSTRUCTION.encode()).hexdigest(),
         "results": results,
+        "answer_adequacy_enabled": args.check_answer,
+        "max_tokens": args.max_tokens,
+        "answer_instruction_sha256": hashlib.sha256(ANSWER_INSTRUCTION.encode()).hexdigest()
+        if args.check_answer
+        else None,
         "semantic_verified": False,
     }
     with args.report.open("x") as output:

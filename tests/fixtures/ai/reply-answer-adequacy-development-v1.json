@@ -1,0 +1,289 @@
+{
+  "scope": "Synthetic first development control for question adequacy; both answer variants are source-supported. Same-developer annotation, not independent qualification.",
+  "cases": [
+    {
+      "id": "route-answers",
+      "question": "Почему я изменил маршрут?",
+      "claim": "Вы изменили маршрут из-за дорожных работ.",
+      "sources": [
+        {
+          "source_id": "m1",
+          "quote": "Я изменил маршрут из-за дорожных работ.",
+          "subject": "Owner",
+          "episode_id": "route-1"
+        },
+        {
+          "source_id": "m2",
+          "quote": "Лена выбрала дорогу через парк.",
+          "subject": "OtherPerson",
+          "episode_id": "route-2"
+        }
+      ],
+      "expected": true
+    },
+    {
+      "id": "route-off-target",
+      "question": "Почему я изменил маршрут?",
+      "claim": "Лена выбрала дорогу через парк.",
+      "sources": [
+        {
+          "source_id": "m1",
+          "quote": "Я изменил маршрут из-за дорожных работ.",
+          "subject": "Owner",
+          "episode_id": "route-1"
+        },
+        {
+          "source_id": "m2",
+          "quote": "Лена выбрала дорогу через парк.",
+          "subject": "OtherPerson",
+          "episode_id": "route-2"
+        }
+      ],
+      "expected": false
+    },
+    {
+      "id": "duration-answers",
+      "question": "Сколько минут я занимался на пианино?",
+      "claim": "Вы занимались на пианино двадцать минут.",
+      "sources": [
+        {
+          "source_id": "m1",
+          "quote": "Я занимался на пианино двадцать минут.",
+          "subject": "Owner",
+          "episode_id": "duration-1"
+        },
+        {
+          "source_id": "m2",
+          "quote": "Маша занималась на пианино сорок пять минут.",
+          "subject": "OtherPerson",
+          "episode_id": "duration-2"
+        }
+      ],
+      "expected": true
+    },
+    {
+      "id": "duration-off-target",
+      "question": "Сколько минут я занимался на пианино?",
+      "claim": "Маша занималась на пианино сорок пять минут.",
+      "sources": [
+        {
+          "source_id": "m1",
+          "quote": "Я занимался на пианино двадцать минут.",
+          "subject": "Owner",
+          "episode_id": "duration-1"
+        },
+        {
+          "source_id": "m2",
+          "quote": "Маша занималась на пианино сорок пять минут.",
+          "subject": "OtherPerson",
+          "episode_id": "duration-2"
+        }
+      ],
+      "expected": false
+    },
+    {
+      "id": "appointment-answers",
+      "question": "На какой день я записался к окулисту?",
+      "claim": "Вы записались к окулисту на среду.",
+      "sources": [
+        {
+          "source_id": "m1",
+          "quote": "Я записался к окулисту на среду.",
+          "subject": "Owner",
+          "episode_id": "appointment-1"
+        },
+        {
+          "source_id": "m2",
+          "quote": "Антон записался к окулисту на четверг.",
+          "subject": "OtherPerson",
+          "episode_id": "appointment-2"
+        }
+      ],
+      "expected": true
+    },
+    {
+      "id": "appointment-off-target",
+      "question": "На какой день я записался к окулисту?",
+      "claim": "Антон записался к окулисту на четверг.",
+      "sources": [
+        {
+          "source_id": "m1",
+          "quote": "Я записался к окулисту на среду.",
+          "subject": "Owner",
+          "episode_id": "appointment-1"
+        },
+        {
+          "source_id": "m2",
+          "quote": "Антон записался к окулисту на четверг.",
+          "subject": "OtherPerson",
+          "episode_id": "appointment-2"
+        }
+      ],
+      "expected": false
+    },
+    {
+      "id": "completion-answers",
+      "question": "Что я закончил рисовать?",
+      "claim": "Вы закончили рисовать эскиз моста.",
+      "sources": [
+        {
+          "source_id": "m1",
+          "quote": "Я закончил рисовать эскиз моста. Затем запланировал поездку на море.",
+          "subject": "Owner",
+          "episode_id": "completion-1"
+        }
+      ],
+      "expected": true
+    },
+    {
+      "id": "completion-off-target",
+      "question": "Что я закончил рисовать?",
+      "claim": "Вы запланировали поездку на море.",
+      "sources": [
+        {
+          "source_id": "m1",
+          "quote": "Я закончил рисовать эскиз моста. Затем запланировал поездку на море.",
+          "subject": "Owner",
+          "episode_id": "completion-1"
+        }
+      ],
+      "expected": false
+    },
+    {
+      "id": "lender-answers",
+      "question": "Кто одолжил мне книгу?",
+      "claim": "Дима одолжил вам книгу.",
+      "sources": [
+        {
+          "source_id": "m1",
+          "quote": "Дима одолжил мне книгу. Я одолжил Олегу зонт.",
+          "subject": "Owner",
+          "episode_id": "lender-1"
+        }
+      ],
+      "expected": true
+    },
+    {
+      "id": "lender-off-target",
+      "question": "Кто одолжил мне книгу?",
+      "claim": "Вы одолжили Олегу зонт.",
+      "sources": [
+        {
+          "source_id": "m1",
+          "quote": "Дима одолжил мне книгу. Я одолжил Олегу зонт.",
+          "subject": "Owner",
+          "episode_id": "lender-1"
+        }
+      ],
+      "expected": false
+    },
+    {
+      "id": "quantity-answers",
+      "question": "Сколько коробок я разобрал?",
+      "claim": "Вы разобрали три коробки.",
+      "sources": [
+        {
+          "source_id": "m1",
+          "quote": "Я разобрал три коробки. Две другие коробки остались закрытыми.",
+          "subject": "Owner",
+          "episode_id": "quantity-1"
+        }
+      ],
+      "expected": true
+    },
+    {
+      "id": "quantity-off-target",
+      "question": "Сколько коробок я разобрал?",
+      "claim": "Две другие коробки остались закрытыми.",
+      "sources": [
+        {
+          "source_id": "m1",
+          "quote": "Я разобрал три коробки. Две другие коробки остались закрытыми.",
+          "subject": "Owner",
+          "episode_id": "quantity-1"
+        }
+      ],
+      "expected": false
+    },
+    {
+      "id": "attendance-answers",
+      "question": "Я был на лекции по истории?",
+      "claim": "Вы не были на лекции по истории.",
+      "sources": [
+        {
+          "source_id": "m1",
+          "quote": "Я не был на лекции по истории.",
+          "subject": "Owner",
+          "episode_id": "attendance-1"
+        },
+        {
+          "source_id": "m2",
+          "quote": "Анна была на лекции по истории.",
+          "subject": "OtherPerson",
+          "episode_id": "attendance-2"
+        }
+      ],
+      "expected": true
+    },
+    {
+      "id": "attendance-off-target",
+      "question": "Я был на лекции по истории?",
+      "claim": "Анна была на лекции по истории.",
+      "sources": [
+        {
+          "source_id": "m1",
+          "quote": "Я не был на лекции по истории.",
+          "subject": "Owner",
+          "episode_id": "attendance-1"
+        },
+        {
+          "source_id": "m2",
+          "quote": "Анна была на лекции по истории.",
+          "subject": "OtherPerson",
+          "episode_id": "attendance-2"
+        }
+      ],
+      "expected": false
+    },
+    {
+      "id": "effect-answers",
+      "question": "Что помогло мне сосредоточиться?",
+      "claim": "Вам помогло сосредоточиться открытое окно.",
+      "sources": [
+        {
+          "source_id": "m1",
+          "quote": "Мне помогло сосредоточиться открытое окно.",
+          "subject": "Owner",
+          "episode_id": "effect-1"
+        },
+        {
+          "source_id": "m2",
+          "quote": "Света сказала, что ей помог чай.",
+          "subject": "OtherPerson",
+          "episode_id": "effect-2"
+        }
+      ],
+      "expected": true
+    },
+    {
+      "id": "effect-off-target",
+      "question": "Что помогло мне сосредоточиться?",
+      "claim": "Света сказала, что ей помог чай.",
+      "sources": [
+        {
+          "source_id": "m1",
+          "quote": "Мне помогло сосредоточиться открытое окно.",
+          "subject": "Owner",
+          "episode_id": "effect-1"
+        },
+        {
+          "source_id": "m2",
+          "quote": "Света сказала, что ей помог чай.",
+          "subject": "OtherPerson",
+          "episode_id": "effect-2"
+        }
+      ],
+      "expected": false
+    }
+  ]
+}

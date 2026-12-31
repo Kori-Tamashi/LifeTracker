@@ -1,0 +1,20 @@
+{
+  "model_sha256": "d784ce9eda1a5a7b51e8f705a9e6310844bf4f173654d115823c775fdea56d43",
+  "runtime_binary_sha256": "efc5ce8b125ba4aecb4e18381a916fd4ccbac944ec45319403a0c5f7d77605e2",
+  "runtime": "llama.cpp b12870",
+  "source_revision": "916fa1c26bdb7d4b9dcd1ac5abfcef09cf7392c7",
+  "parameters": {
+    "context": 4096,
+    "parallel": 1,
+    "threads": 4,
+    "gpu_layers": 99,
+    "reasoning": "off",
+    "reasoning_budget": 0,
+    "temperature": 0,
+    "seed": 42,
+    "max_tokens": 64
+  },
+  "ready_seconds": 0.8262675409205258,
+  "exit_code": 1,
+  "wall_seconds": 5.623768249992281
+}
