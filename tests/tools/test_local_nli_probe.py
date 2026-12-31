@@ -77,3 +77,16 @@ class LocalNliProbeTests(unittest.TestCase):
             with self.subTest(metrics=metrics):
                 self.assertFalse(corpus_gate(metrics, 17))
         self.assertTrue(corpus_gate({"total": 17, "valid": 17, "correct": 17}, 17))
+
+    def test_native_binary_model_keeps_its_complete_probability_distribution(self):
+        self.assertTrue(is_supported({"entailment": 0.9, "not_entailment": 0.1}))
+        self.assertFalse(is_supported({"entailment": 0.89, "not_entailment": 0.11}))
+        # A three-class model may not silently drop neutral and renormalize.
+        with self.assertRaises(ValueError):
+            is_supported({"entailment": 0.9, "contradiction": 0.1})
+
+    def test_failed_smoke_cannot_become_preflight_success(self):
+        from probe_local_nli import smoke_semantics_passed
+
+        for mode in ["binary", "three-class"]:
+            self.assertFalse(smoke_semantics_passed([{"judgment": None, "error": "inference failure"}], mode))

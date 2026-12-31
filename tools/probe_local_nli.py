@@ -37,7 +37,10 @@ def premise(sources):
 
 
 def is_supported(probabilities, threshold=0.9):
-    if set(probabilities) != {"entailment", "neutral", "contradiction"}:
+    if set(probabilities) not in (
+        {"entailment", "neutral", "contradiction"},
+        {"entailment", "not_entailment"},
+    ):
         raise ValueError("Unexpected label mapping.")
     values = list(probabilities.values())
     if any(not math.isfinite(p) or p < 0 or p > 1 for p in values) or abs(sum(values) - 1) > 1e-5:
@@ -46,6 +49,8 @@ def is_supported(probabilities, threshold=0.9):
 
 
 def smoke_semantics_passed(smoke, mode):
+    if any(row.get("error") for row in smoke):
+        return False
     if mode == "binary":
         return all(row["judgment"] is (row["expected_label"] == "entailment") for row in smoke)
     return all(
@@ -100,15 +105,20 @@ def main():
     tokenizer = AutoTokenizer.from_pretrained(
         args.model, local_files_only=True, trust_remote_code=False, use_fast=True
     )
+    dtype = {"float32": torch.float32, "float16": torch.float16}[manifest["execution"]["dtype"]]
     model = (
         AutoModelForSequenceClassification.from_pretrained(
-            args.model, local_files_only=True, trust_remote_code=False, dtype=torch.float32
+            args.model, local_files_only=True, trust_remote_code=False, dtype=dtype
         )
         .to("cpu")
         .eval()
     )
+    if model.dtype != dtype:
+        raise ValueError("Loaded model precision differs from the frozen manifest.")
     labels = {int(key): value for key, value in model.config.id2label.items()}
-    if labels != {0: "entailment", 1: "neutral", 2: "contradiction"}:
+    expected_labels = {value: key for key, value in manifest["label_ids"].items()}
+    allowed = ({"entailment", "neutral", "contradiction"}, {"entailment", "not_entailment"})
+    if labels != expected_labels or set(labels.values()) not in allowed:
         raise ValueError("Model label IDs differ from the frozen manifest.")
     load_seconds = time.perf_counter() - started
 
@@ -118,7 +128,7 @@ def main():
             raise ValueError("Input exceeds context; truncation is forbidden.")
         with torch.inference_mode():
             logits = model(**tokens).logits[0]
-            scores = torch.softmax(logits, dim=-1).tolist()
+            scores = torch.softmax(logits.float(), dim=-1).tolist()
         probabilities = {labels[index]: score for index, score in enumerate(scores)}
         return {
             "logits": logits.tolist(),
@@ -133,15 +143,13 @@ def main():
         ("На улице идёт снег.", "neutral"),
     ]:
         started = time.perf_counter()
-        result = predict("В комнате стоит синий стул.", hypothesis)
-        smoke.append(
-            {
-                "hypothesis": hypothesis,
-                "expected_label": expected_label,
-                **result,
-                "elapsed_ms": (time.perf_counter() - started) * 1000,
-            }
-        )
+        row = {"hypothesis": hypothesis, "expected_label": expected_label, "judgment": None, "error": None}
+        try:
+            row.update(predict("В комнате стоит синий стул.", hypothesis))
+        except (OSError, ValueError, KeyError, RuntimeError) as error:
+            row["error"] = type(error).__name__ + ": " + str(error)
+        row["elapsed_ms"] = (time.perf_counter() - started) * 1000
+        smoke.append(row)
     preflight = (
         smoke_semantics_passed(smoke, args.preflight_mode)
         and smoke[0]["judgment"] is True
@@ -180,6 +188,8 @@ def main():
         "source_revision": subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip(),
         "manifest_sha256": hashlib.sha256(data).hexdigest(),
         "model_revision": manifest["revision"],
+        "execution": manifest["execution"],
+        "actual_dtype": str(model.dtype),
         "versions": {
             name: importlib.metadata.version(name)
             for name in ["torch", "transformers", "tokenizers", "safetensors"]
