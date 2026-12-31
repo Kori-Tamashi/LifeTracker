@@ -44,3 +44,36 @@ class LocalNliProbeTests(unittest.TestCase):
             self.assertIn(value, text)
         with self.assertRaises(ValueError):
             premise(sources + sources[:1])
+
+    def test_binary_preflight_accepts_both_kinds_of_non_support_without_approving_them(self):
+        from probe_local_nli import smoke_semantics_passed
+
+        rows = [
+            {
+                "expected_label": "entailment",
+                "judgment": True,
+                "probabilities": {"entailment": 0.99, "neutral": 0.005, "contradiction": 0.005},
+            },
+            {
+                "expected_label": "neutral",
+                "judgment": False,
+                "probabilities": {"entailment": 0.001, "neutral": 0.009, "contradiction": 0.99},
+            },
+        ]
+        self.assertTrue(smoke_semantics_passed(rows, "binary"))
+        self.assertFalse(smoke_semantics_passed(rows, "three-class"))
+        rows[1]["judgment"] = True
+        self.assertFalse(smoke_semantics_passed(rows, "binary"))
+
+    def test_corpus_gate_rejects_missing_invalid_or_incorrect_rows(self):
+        from probe_local_nli import corpus_gate
+
+        for metrics in [
+            {"total": 0, "valid": 0, "correct": 0},
+            {"total": 16, "valid": 16, "correct": 16},
+            {"total": 17, "valid": 16, "correct": 16},
+            {"total": 17, "valid": 17, "correct": 16},
+        ]:
+            with self.subTest(metrics=metrics):
+                self.assertFalse(corpus_gate(metrics, 17))
+        self.assertTrue(corpus_gate({"total": 17, "valid": 17, "correct": 17}, 17))

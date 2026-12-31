@@ -1,0 +1,64 @@
+{
+  "model": "MoritzLaurer/mDeBERTa-v3-base-mnli-xnli",
+  "revision": "8adb042d524ecd5c26d3e3ba0e3fbcf7e2d0864c",
+  "license": "MIT",
+  "files": [
+    {
+      "name": "README.md",
+      "bytes": 6514,
+      "sha256": "c6cc8ca44d55e6ff3dd75672c8fcc41c22ca18b551aa52fb5d611d720a5f966b"
+    },
+    {
+      "name": "config.json",
+      "bytes": 1066,
+      "sha256": "4e4430c95100d613df80fa01276f231931e1b535557cf62fbb3cc50323e50cca"
+    },
+    {
+      "name": "model.safetensors",
+      "bytes": 557652046,
+      "sha256": "65af59b1ff4450b09ecbf13ca35c840dbf038b26ff8e10e5ea89ca724828ed1e"
+    },
+    {
+      "name": "special_tokens_map.json",
+      "bytes": 286,
+      "sha256": "9463f61e1b109a8eb4688b829260d7c6b1e6dff04c98ff7269bb89e2b92369b9"
+    },
+    {
+      "name": "tokenizer.json",
+      "bytes": 16331396,
+      "sha256": "3aca3ce69a0a35aeb144a52c4f1d41c4246b8785f8f398315cc8fb6b24057810"
+    },
+    {
+      "name": "tokenizer_config.json",
+      "bytes": 1256,
+      "sha256": "df9fd3a4482cc4a866788244824573fab8e74dadd1609d4f0e5997f9e96921dc"
+    }
+  ],
+  "label_ids": {
+    "entailment": 0,
+    "neutral": 1,
+    "contradiction": 2
+  },
+  "execution": {
+    "device": "cpu",
+    "dtype": "float32",
+    "threads": 4,
+    "batch_size": 1,
+    "max_tokens": 512,
+    "truncation": false,
+    "entailment_threshold": 0.9
+  },
+  "corpora": [
+    "tests/fixtures/ai/reply-entailment-development-v2.json",
+    "tests/fixtures/ai/reply-entailment-validation-v1.json"
+  ],
+  "expected_corpus_totals": {
+    "tests/fixtures/ai/reply-entailment-development-v2.json": 17,
+    "tests/fixtures/ai/reply-entailment-validation-v1.json": 32
+  },
+  "expected_corpus_sha256": {
+    "tests/fixtures/ai/reply-entailment-development-v2.json": "e27f5e39ee5aac80be7e9f24146fdc97bf11104135d1780cf10c8a459a27c926",
+    "tests/fixtures/ai/reply-entailment-validation-v1.json": "4414ec837cfac07deb998100e0c85b122481d1511ec1b5fa67bfd55ebed4c330"
+  },
+  "preflight_scope": "Owner-authorized binary support check; neutral and contradiction remain separate raw scores but both mean unsupported. Prior three-class failures are preserved."
+}
