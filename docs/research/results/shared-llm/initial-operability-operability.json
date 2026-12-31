@@ -1,0 +1,44 @@
+{
+  "format": 1,
+  "source_revision": "6d89d04ed1a10de0a500671aaddd0f2ab1d78647",
+  "fixture_sha256": "3377127ec5973874bc66d3450c7ff184f2a74d9d6c0eb02d661ee3069845e691",
+  "instruction_sha256": "113b15d8f6c21d9516e164690be4bb23ccfe0fa4385c0c12b3671aac8b0f9e08",
+  "criterion": "entailment",
+  "max_tokens": 64,
+  "minimum_true_probability": 0.9,
+  "results": [
+    {
+      "id": "operability-1",
+      "expected": true,
+      "judgment": null,
+      "raw": "{\"supported\": true}",
+      "error": "ValueError: Logprob tokens do not reconstruct the actual response.",
+      "elapsed_ms": 1548.5728329513222
+    },
+    {
+      "id": "operability-2",
+      "expected": false,
+      "judgment": null,
+      "raw": "{\"supported\": false}",
+      "error": "ValueError: Logprob tokens do not reconstruct the actual response.",
+      "elapsed_ms": 1423.24887518771
+    },
+    {
+      "id": "operability-3",
+      "expected": false,
+      "judgment": null,
+      "raw": "{\"supported\": false}",
+      "error": "ValueError: Logprob tokens do not reconstruct the actual response.",
+      "elapsed_ms": 1426.1630410328507
+    }
+  ],
+  "metrics": {
+    "total": 3,
+    "valid": 0,
+    "correct": 0,
+    "false_acceptances": 0,
+    "false_rejections": 0
+  },
+  "development_gate_passed": false,
+  "semantic_verified": false
+}

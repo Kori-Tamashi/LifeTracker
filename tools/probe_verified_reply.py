@@ -11,6 +11,7 @@ import urllib.parse
 import urllib.request
 from pathlib import Path
 
+from judgment_probability import probability_guard
 from probe_grounded_reply import NoRedirect
 from probe_reply_entailment import ANSWER_INSTRUCTION, INSTRUCTION, parse_judgment
 
@@ -35,10 +36,16 @@ def check_reply(raw, sources, validate, judge, answer_judge=None):
             evidence = [indexed[key] for key in ids]
             judgment = judge(claim["text"], evidence)
             result["checks"].append({"claim": claim["text"], **judgment})
+            if judgment.get("error"):
+                result["error"] = judgment["error"]
+                return result
         if all(check["supported"] is True for check in result["checks"]):
             text = "\n".join(claim["text"] for claim in claims)
             if answer_judge is not None:
                 result["answer_check"] = answer_judge(text, sources)
+                if result["answer_check"].get("error"):
+                    result["error"] = result["answer_check"]["error"]
+                    return result
                 if result["answer_check"]["supported"] is not True:
                     return result
             result["status"] = "accepted_by_experimental_verifier"
@@ -68,7 +75,9 @@ def validate_citations(raw, sources):
         return json.loads(run.stdout)
 
 
-def request_judgment(opener, endpoint, claim, sources, question=None, max_tokens=64):
+def request_judgment(
+    opener, endpoint, claim, sources, question=None, max_tokens=64, min_true_probability=None
+):
     content = {"claim": claim, "sources": sources}
     instruction = INSTRUCTION
     if question is not None:
@@ -85,6 +94,8 @@ def request_judgment(opener, endpoint, claim, sources, question=None, max_tokens
         "stream": False,
         "response_format": {"type": "json_object"},
     }
+    if min_true_probability is not None:
+        payload.update(logprobs=True, top_logprobs=2, post_sampling_probs=False)
     started = time.perf_counter()
     request = urllib.request.Request(
         endpoint.rstrip("/") + "/v1/chat/completions",
@@ -95,17 +106,32 @@ def request_judgment(opener, endpoint, claim, sources, question=None, max_tokens
         body = response.read(65537)
     if len(body) > 65536:
         raise ValueError("Response size exceeded.")
-    raw = json.loads(body)["choices"][0]["message"]["content"]
-    return {
-        "supported": parse_judgment(raw),
+    response = json.loads(body)
+    raw = response["choices"][0]["message"]["content"]
+    result = {
+        "supported": None,
         "raw": raw,
+        "model_response": response,
         "elapsed_ms": (time.perf_counter() - started) * 1000,
     }
+    try:
+        decision = parse_judgment(raw)
+        result["supported"] = decision
+        if min_true_probability is not None:
+            result["native_logprobs"] = response["choices"][0].get("logprobs")
+            guarded = probability_guard(response, raw, decision, min_true_probability)
+            result.update(guarded)
+            result["supported"] = guarded["judgment"]
+    except (ValueError, KeyError, IndexError, TypeError) as error:
+        result["supported"] = None
+        result["error"] = type(error).__name__ + ": " + str(error)
+    return result
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--endpoint", required=True)
+    parser.add_argument("--min-true-probability", type=float, choices=(0.9,))
     parser.add_argument("--max-tokens", type=int, choices=(64, 384), default=64)
     parser.add_argument("--check-answer", action="store_true")
     parser.add_argument("--fixture", type=Path, required=True)
@@ -144,7 +170,12 @@ def main():
             cases[row["id"]]["sources"],
             validate_citations,
             lambda claim, sources: request_judgment(
-                opener, args.endpoint, claim, sources, max_tokens=args.max_tokens
+                opener,
+                args.endpoint,
+                claim,
+                sources,
+                max_tokens=args.max_tokens,
+                min_true_probability=args.min_true_probability,
             ),
             (
                 lambda answer, sources: request_judgment(
@@ -154,6 +185,7 @@ def main():
                     sources,
                     question=cases[row["id"]]["question"],
                     max_tokens=args.max_tokens,
+                    min_true_probability=args.min_true_probability,
                 )
             )
             if args.check_answer
@@ -170,6 +202,7 @@ def main():
         "results": results,
         "answer_adequacy_enabled": args.check_answer,
         "max_tokens": args.max_tokens,
+        "minimum_true_probability": args.min_true_probability,
         "answer_instruction_sha256": hashlib.sha256(ANSWER_INSTRUCTION.encode()).hexdigest()
         if args.check_answer
         else None,

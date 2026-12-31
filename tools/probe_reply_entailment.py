@@ -9,6 +9,7 @@ import time
 import urllib.request
 from pathlib import Path
 
+from judgment_probability import probability_guard
 from probe_grounded_reply import NoRedirect
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -67,6 +68,7 @@ def summarize(rows):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--endpoint", required=True)
+    parser.add_argument("--min-true-probability", type=float, choices=(0.9,))
     parser.add_argument("--max-tokens", type=int, choices=(64, 384), default=64)
     parser.add_argument("--criterion", choices=("entailment", "answer"), default="entailment")
     parser.add_argument("--fixture", type=Path, required=True)
@@ -113,6 +115,8 @@ def main():
                 "stream": False,
                 "response_format": {"type": "json_object"},
             }
+            if args.min_true_probability is not None:
+                payload.update(logprobs=True, top_logprobs=2, post_sampling_probs=False)
             request = urllib.request.Request(
                 args.endpoint.rstrip("/") + "/v1/chat/completions",
                 data=json.dumps(payload).encode(),
@@ -122,9 +126,16 @@ def main():
                 body = response.read(65537)
                 if len(body) > 65536:
                     raise ValueError("Response size exceeded.")
-            row["raw"] = json.loads(body)["choices"][0]["message"]["content"]
+            response = json.loads(body)
+            row["model_response"] = response
+            row["raw"] = response["choices"][0]["message"]["content"]
             row["judgment"] = parse_judgment(row["raw"])
-        except (OSError, ValueError, KeyError, IndexError) as error:
+            if args.min_true_probability is not None:
+                row.update(
+                    probability_guard(response, row["raw"], row["judgment"], args.min_true_probability)
+                )
+        except (OSError, ValueError, KeyError, IndexError, TypeError) as error:
+            row["judgment"] = None
             row["error"] = type(error).__name__ + ": " + str(error)
         row["elapsed_ms"] = (time.perf_counter() - started) * 1000
         rows.append(row)
@@ -137,6 +148,7 @@ def main():
         "instruction_sha256": hashlib.sha256(instruction.encode()).hexdigest(),
         "criterion": args.criterion,
         "max_tokens": args.max_tokens,
+        "minimum_true_probability": args.min_true_probability,
         "results": rows,
         "metrics": metrics,
         "development_gate_passed": passed,

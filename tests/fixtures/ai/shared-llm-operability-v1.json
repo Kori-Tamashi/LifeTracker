@@ -1,0 +1,44 @@
+{
+  "scope": "Synthetic transport/probability preflight outside the 49-case corpus",
+  "cases": [
+    {
+      "id": "operability-1",
+      "claim": "В комнате стоит синий стул.",
+      "sources": [
+        {
+          "source_id": "m1",
+          "quote": "В комнате стоит синий стул.",
+          "subject": "Owner",
+          "episode_id": "operability"
+        }
+      ],
+      "expected": true
+    },
+    {
+      "id": "operability-2",
+      "claim": "В комнате нет стула.",
+      "sources": [
+        {
+          "source_id": "m1",
+          "quote": "В комнате стоит синий стул.",
+          "subject": "Owner",
+          "episode_id": "operability"
+        }
+      ],
+      "expected": false
+    },
+    {
+      "id": "operability-3",
+      "claim": "На улице идёт снег.",
+      "sources": [
+        {
+          "source_id": "m1",
+          "quote": "В комнате стоит синий стул.",
+          "subject": "Owner",
+          "episode_id": "operability"
+        }
+      ],
+      "expected": false
+    }
+  ]
+}

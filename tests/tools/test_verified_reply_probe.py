@@ -101,3 +101,14 @@ class VerifiedReplyTests(unittest.TestCase):
             lambda *args: {"supported": True},
         )
         self.assertEqual(self.claim["text"], result["display_text"])
+
+    def test_invalid_verifier_evidence_is_refused_and_exposed_as_error(self):
+        result = check_reply(
+            "unused",
+            [self.source],
+            self.validate,
+            lambda *args: {"supported": None, "raw": '{"supported":true}', "error": "missing score"},
+        )
+        self.assertEqual(REFUSAL, result["display_text"])
+        self.assertEqual("missing score", result["error"])
+        self.assertEqual('{"supported":true}', result["checks"][0]["raw"])

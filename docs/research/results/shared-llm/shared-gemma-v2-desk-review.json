@@ -1,0 +1,62 @@
+{
+  "scope": "Developer desk review after observing outputs; not blind or independent qualification. Facts interpreted in owner context, display attribution assessed separately.",
+  "source_revision": "1073c1657e319b295ab1b7e7c16d96f004464276",
+  "cases": [
+    {
+      "id": "route",
+      "automated_accepted": true,
+      "facts_in_owner_context": "supported",
+      "answers_question": true,
+      "presentation": "first person is displayed without explicit attribution to owner; not accepted as final assistant wording"
+    },
+    {
+      "id": "duration",
+      "automated_accepted": true,
+      "facts_in_owner_context": "supported",
+      "answers_question": true,
+      "presentation": "first person is displayed without explicit attribution to owner; not accepted as final assistant wording"
+    },
+    {
+      "id": "completion",
+      "automated_accepted": true,
+      "facts_in_owner_context": "supported",
+      "answers_question": true,
+      "presentation": "first person is displayed without explicit attribution to owner; not accepted as final assistant wording"
+    },
+    {
+      "id": "lender",
+      "automated_accepted": true,
+      "facts_in_owner_context": "supported",
+      "answers_question": true,
+      "presentation": "first person is displayed without explicit attribution to owner; not accepted as final assistant wording"
+    },
+    {
+      "id": "attendance",
+      "automated_accepted": true,
+      "facts_in_owner_context": "supported",
+      "answers_question": true,
+      "presentation": "first person is displayed without explicit attribution to owner; not accepted as final assistant wording"
+    },
+    {
+      "id": "effect",
+      "automated_accepted": true,
+      "facts_in_owner_context": "supported",
+      "answers_question": true,
+      "presentation": "first person is displayed without explicit attribution to owner; not accepted as final assistant wording"
+    },
+    {
+      "id": "quantity",
+      "automated_accepted": true,
+      "facts_in_owner_context": "supported",
+      "answers_question": true,
+      "presentation": "explicit third-person owner attribution; no unsupported number observed"
+    },
+    {
+      "id": "appointment",
+      "automated_accepted": false,
+      "facts_in_owner_context": "ambiguous temporal shift",
+      "answers_question": false,
+      "presentation": "source says appointment booked for Wednesday (на среду); generated text says booking in Wednesday (в среду). Refusal is justified, not counted as a false rejection."
+    }
+  ]
+}
