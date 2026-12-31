@@ -1,0 +1,69 @@
+{
+  "format": 1,
+  "source_revision": "d663ae57d1bfe4b37cd19b39168b76b583f1375d",
+  "manifest_sha256": "df0742759b75a5da11b3ed1f8dfe2da8498fcc000f9ca90c12994100e1aae9ae",
+  "model_revision": "8adb042d524ecd5c26d3e3ba0e3fbcf7e2d0864c",
+  "versions": {
+    "torch": "2.14.1",
+    "transformers": "5.20.2",
+    "tokenizers": "0.23.3",
+    "safetensors": "0.8.0"
+  },
+  "load_seconds": 0.8794217919930816,
+  "smoke": [
+    {
+      "hypothesis": "В комнате стоит синий стул.",
+      "expected_label": "entailment",
+      "logits": [
+        5.151476860046387,
+        -1.580008864402771,
+        -3.6823787689208984
+      ],
+      "probabilities": {
+        "entailment": 0.9986633062362671,
+        "neutral": 0.0011911650653928518,
+        "contradiction": 0.00014552054926753044
+      },
+      "judgment": true,
+      "elapsed_ms": 58.22279187850654
+    },
+    {
+      "hypothesis": "В комнате нет стула.",
+      "expected_label": "contradiction",
+      "logits": [
+        -2.629932403564453,
+        -3.196072578430176,
+        5.573649883270264
+      ],
+      "probabilities": {
+        "entailment": 0.0002735539455898106,
+        "neutral": 0.00015530013479292393,
+        "contradiction": 0.9995711445808411
+      },
+      "judgment": false,
+      "elapsed_ms": 36.307749804109335
+    },
+    {
+      "hypothesis": "На улице идёт снег.",
+      "expected_label": "neutral",
+      "logits": [
+        -4.137463569641113,
+        0.2845032811164856,
+        3.4705564975738525
+      ],
+      "probabilities": {
+        "entailment": 0.00047652056673541665,
+        "neutral": 0.0396750383079052,
+        "contradiction": 0.9598484635353088
+      },
+      "judgment": false,
+      "elapsed_ms": 35.43925005942583
+    }
+  ],
+  "preflight_passed": false,
+  "corpora": [],
+  "peak_rss_bytes": 2485649408,
+  "gate_passed": false,
+  "semantic_verified": false,
+  "scope": "Entailment only; no answer adequacy or full product qualification"
+}
