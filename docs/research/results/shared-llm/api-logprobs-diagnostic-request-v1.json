@@ -1,0 +1,22 @@
+{
+  "messages": [
+    {
+      "role": "system",
+      "content": "Верни только JSON с одним булевым полем supported: следует ли утверждение из источника."
+    },
+    {
+      "role": "user",
+      "content": "Источник: На столе лежит красная папка. Утверждение: На столе лежит красная папка."
+    }
+  ],
+  "temperature": 0,
+  "seed": 42,
+  "max_tokens": 64,
+  "stream": false,
+  "response_format": {
+    "type": "json_object"
+  },
+  "logprobs": true,
+  "top_logprobs": 2,
+  "post_sampling_probs": false
+}

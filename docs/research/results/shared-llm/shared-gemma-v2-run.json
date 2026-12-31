@@ -1,0 +1,97 @@
+{
+  "source_revision": "1073c1657e319b295ab1b7e7c16d96f004464276",
+  "manifest_sha256": "4e6c6acdb97d981c86f832f75d70ddde88dd3d5a923ea96d673701df991460dc",
+  "model_sha256": "c085d85f4b32d0da60df10ffcc53e9b9ba72dec8f0c9ed3760ee37dacf787f5b",
+  "budget_bytes": 9840353504,
+  "parameters": {
+    "context": 4096,
+    "parallel": 1,
+    "threads": 4,
+    "gpu_layers": 99,
+    "reasoning": "off",
+    "reasoning_budget": 0,
+    "temperature": 0,
+    "seed": 42,
+    "verifier_max_tokens": 64,
+    "generation_max_tokens": 512,
+    "minimum_true_verdict_probability": 0.9,
+    "post_sampling_probs": false,
+    "alias": "lifetracker-shared-gemma-v1"
+  },
+  "model_processes_started": 1,
+  "tasks": [
+    {
+      "name": "operability",
+      "passed": true,
+      "exit_code": 0,
+      "metrics": {
+        "total": 3,
+        "valid": 3,
+        "correct": 3,
+        "false_acceptances": 0,
+        "false_rejections": 0
+      },
+      "elapsed_seconds": 2.620651250006631
+    },
+    {
+      "name": "entailment-development",
+      "passed": false,
+      "exit_code": 1,
+      "metrics": {
+        "total": 17,
+        "valid": 17,
+        "correct": 15,
+        "false_acceptances": 2,
+        "false_rejections": 0
+      },
+      "elapsed_seconds": 14.198198166908696
+    },
+    {
+      "name": "entailment-validation",
+      "passed": false,
+      "exit_code": 1,
+      "metrics": {
+        "total": 32,
+        "valid": 32,
+        "correct": 30,
+        "false_acceptances": 2,
+        "false_rejections": 0
+      },
+      "elapsed_seconds": 26.668410583166406
+    },
+    {
+      "name": "answer-adequacy",
+      "passed": false,
+      "exit_code": 1,
+      "metrics": {
+        "total": 16,
+        "valid": 16,
+        "correct": 15,
+        "false_acceptances": 1,
+        "false_rejections": 0
+      },
+      "elapsed_seconds": 13.630311875138432
+    },
+    {
+      "name": "generation",
+      "passed": true,
+      "exit_code": 0,
+      "cases": 8,
+      "elapsed_seconds": 22.452580082928762
+    },
+    {
+      "name": "verification",
+      "passed": false,
+      "exit_code": 0,
+      "cases": 8,
+      "accepted": 7,
+      "elapsed_seconds": 22.091099333018064
+    }
+  ],
+  "gate_passed": false,
+  "semantic_verified": false,
+  "manual_review_required": true,
+  "ready_seconds": 0.8399771670810878,
+  "model_process_stopped": true,
+  "wall_seconds": 102.76910908403806
+}

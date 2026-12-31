@@ -1,0 +1,186 @@
+{
+  "format": 1,
+  "source_revision": "1073c1657e319b295ab1b7e7c16d96f004464276",
+  "fixture_sha256": "851ab3aa16b86d2174a630a10348be5d07db4ac9ec1f8683ef5513092354816a",
+  "instruction_sha256": "b36f8bb67242ff01d82f81e883375918c8ed3094b6888dfa39bf65d00e82ae7b",
+  "results": [
+    {
+      "id": "route",
+      "raw": "{\"claims\":[{\"text\":\"Я изменил маршрут из-за дорожных работ.\",\"citations\":[{\"source_id\":\"m1\",\"quote\":\"Я изменил маршрут из-за дорожных работ.\"}]}],\"clarification\":null}",
+      "validated": {
+        "claims": [
+          {
+            "text": "Я изменил маршрут из-за дорожных работ.",
+            "citations": [
+              {
+                "source_id": "m1",
+                "quote": "Я изменил маршрут из-за дорожных работ."
+              }
+            ]
+          }
+        ],
+        "clarification": null,
+        "citations_verified": true,
+        "semantic_verified": false
+      },
+      "error": null,
+      "elapsed_ms": 4686.925749992952
+    },
+    {
+      "id": "duration",
+      "raw": "{\"claims\":[{\"text\":\"Я занимался на пианино двадцать минут.\",\"citations\":[{\"source_id\":\"m1\",\"quote\":\"Я занимался на пианино двадцать минут.\"}]}],\"clarification\":null}",
+      "validated": {
+        "claims": [
+          {
+            "text": "Я занимался на пианино двадцать минут.",
+            "citations": [
+              {
+                "source_id": "m1",
+                "quote": "Я занимался на пианино двадцать минут."
+              }
+            ]
+          }
+        ],
+        "clarification": null,
+        "citations_verified": true,
+        "semantic_verified": false
+      },
+      "error": null,
+      "elapsed_ms": 2001.9737919792533
+    },
+    {
+      "id": "appointment",
+      "raw": "{\"claims\":[{\"text\":\"Владелец записался к окулисту в среду.\",\"citations\":[{\"source_id\":\"m1\",\"quote\":\"Я записался к окулисту на среду.\"}]}],\"clarification\":null}",
+      "validated": {
+        "claims": [
+          {
+            "text": "Владелец записался к окулисту в среду.",
+            "citations": [
+              {
+                "source_id": "m1",
+                "quote": "Я записался к окулисту на среду."
+              }
+            ]
+          }
+        ],
+        "clarification": null,
+        "citations_verified": true,
+        "semantic_verified": false
+      },
+      "error": null,
+      "elapsed_ms": 3376.956250052899
+    },
+    {
+      "id": "completion",
+      "raw": "{\"claims\":[{\"text\":\"Я закончил рисовать эскиз моста.\",\"citations\":[{\"source_id\":\"m1\",\"quote\":\"Я закончил рисовать эскиз моста.\"}]}],\"clarification\":null}",
+      "validated": {
+        "claims": [
+          {
+            "text": "Я закончил рисовать эскиз моста.",
+            "citations": [
+              {
+                "source_id": "m1",
+                "quote": "Я закончил рисовать эскиз моста."
+              }
+            ]
+          }
+        ],
+        "clarification": null,
+        "citations_verified": true,
+        "semantic_verified": false
+      },
+      "error": null,
+      "elapsed_ms": 2106.1975830234587
+    },
+    {
+      "id": "lender",
+      "raw": "{\"claims\":[{\"text\":\"Дима одолжил мне книгу.\",\"citations\":[{\"source_id\":\"m1\",\"quote\":\"Дима одолжил мне книгу.\"}]}],\"clarification\":null}",
+      "validated": {
+        "claims": [
+          {
+            "text": "Дима одолжил мне книгу.",
+            "citations": [
+              {
+                "source_id": "m1",
+                "quote": "Дима одолжил мне книгу."
+              }
+            ]
+          }
+        ],
+        "clarification": null,
+        "citations_verified": true,
+        "semantic_verified": false
+      },
+      "error": null,
+      "elapsed_ms": 3052.4421660229564
+    },
+    {
+      "id": "quantity",
+      "raw": "{\"claims\":[{\"text\":\"Владелец разобрал три коробки.\",\"citations\":[{\"source_id\":\"m1\",\"quote\":\"Я разобрал три коробки.\"}]}],\"clarification\":null}",
+      "validated": {
+        "claims": [
+          {
+            "text": "Владелец разобрал три коробки.",
+            "citations": [
+              {
+                "source_id": "m1",
+                "quote": "Я разобрал три коробки."
+              }
+            ]
+          }
+        ],
+        "clarification": null,
+        "citations_verified": true,
+        "semantic_verified": false
+      },
+      "error": null,
+      "elapsed_ms": 1966.347249923274
+    },
+    {
+      "id": "attendance",
+      "raw": "{\"claims\":[{\"text\":\"Я не был на лекции по истории\",\"citations\":[{\"source_id\":\"m1\",\"quote\":\"Я не был на лекции по истории.\"}]}],\"clarification\":null}",
+      "validated": {
+        "claims": [
+          {
+            "text": "Я не был на лекции по истории",
+            "citations": [
+              {
+                "source_id": "m1",
+                "quote": "Я не был на лекции по истории."
+              }
+            ]
+          }
+        ],
+        "clarification": null,
+        "citations_verified": true,
+        "semantic_verified": false
+      },
+      "error": null,
+      "elapsed_ms": 3093.5535000171512
+    },
+    {
+      "id": "effect",
+      "raw": "{\"claims\":[{\"text\":\"Открытое окно помогло мне сосредоточиться.\",\"citations\":[{\"source_id\":\"m1\",\"quote\":\"Мне помогло сосредоточиться открытое окно.\"}]}],\"clarification\":null}",
+      "validated": {
+        "claims": [
+          {
+            "text": "Открытое окно помогло мне сосредоточиться.",
+            "citations": [
+              {
+                "source_id": "m1",
+                "quote": "Мне помогло сосредоточиться открытое окно."
+              }
+            ]
+          }
+        ],
+        "clarification": null,
+        "citations_verified": true,
+        "semantic_verified": false
+      },
+      "error": null,
+      "elapsed_ms": 2088.775417068973
+    }
+  ],
+  "semantic_verified": false,
+  "scope": "Development structured-reply probe; manual entailment review required"
+}
