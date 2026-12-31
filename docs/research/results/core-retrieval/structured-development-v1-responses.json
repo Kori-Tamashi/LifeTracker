@@ -1,0 +1,116 @@
+{
+  "format": 1,
+  "source_revision": "6eb798be7dc551429752354e82932a6db1cf2530",
+  "fixture_sha256": "94fc47eb242332569f21fff72b7fcf4db4ef5b58cfd78465d040278d418602a7",
+  "instruction_sha256": "b36f8bb67242ff01d82f81e883375918c8ed3094b6888dfa39bf65d00e82ae7b",
+  "results": [
+    {
+      "id": "alarm-episodes",
+      "raw": "{\n  \"claims\": [\n    {\n      \"text\": \"Owner поставил будильник на пять утра из-за необходимости уехать на ранней электричке.\",\n      \"citations\": [\n        {\n          \"source_id\": \"m1\",\n          \"quote\": \"Из-за ранней электрички я поставил будильник на пять утра.\"\n        }\n      ]\n    },\n    {\n      \"text\": \"Owner пропустил созвон в другой день, когда будильник не сработал.\",\n      \"citations\": [\n        {\n          \"source_id\": \"m2\",\n          \"quote\": \"В другой день будильник не сработал, и я пропустил созвон.\"\n        }\n      ]\n    }\n  ],\n  \"clarification\": \"Почему будильник не сработал в другой раз?\"\n}",
+      "validated": {
+        "claims": [
+          {
+            "text": "Owner поставил будильник на пять утра из-за необходимости уехать на ранней электричке.",
+            "citations": [
+              {
+                "source_id": "m1",
+                "quote": "Из-за ранней электрички я поставил будильник на пять утра."
+              }
+            ]
+          },
+          {
+            "text": "Owner пропустил созвон в другой день, когда будильник не сработал.",
+            "citations": [
+              {
+                "source_id": "m2",
+                "quote": "В другой день будильник не сработал, и я пропустил созвон."
+              }
+            ]
+          }
+        ],
+        "clarification": "Почему будильник не сработал в другой раз?",
+        "citations_verified": true,
+        "semantic_verified": false
+      },
+      "error": null,
+      "elapsed_ms": 4118.665249785408
+    },
+    {
+      "id": "battery-time",
+      "raw": "{\n  \"claims\": [\n    {\n      \"text\": \"Замена аккумулятора телефона позволила ему не выключаться на морозе.\",\n      \"citations\": [\n        {\n          \"source_id\": \"m1\",\n          \"quote\": \"Я заменил аккумулятор телефона, после этого он перестал выключаться на морозе.\"\n        }\n      ]\n    }\n  ],\n  \"clarification\": \"Что именно помогло в ситуации из источника m2?\"\n}",
+      "validated": {
+        "claims": [
+          {
+            "text": "Замена аккумулятора телефона позволила ему не выключаться на морозе.",
+            "citations": [
+              {
+                "source_id": "m1",
+                "quote": "Я заменил аккумулятор телефона, после этого он перестал выключаться на морозе."
+              }
+            ]
+          }
+        ],
+        "clarification": "Что именно помогло в ситуации из источника m2?",
+        "citations_verified": true,
+        "semantic_verified": false
+      },
+      "error": null,
+      "elapsed_ms": 2467.4612910021096
+    },
+    {
+      "id": "other-person",
+      "raw": "{\n  \"claims\": [\n    {\n      \"text\": \"Анна отметила, что после перерыва в работе ей стало легче сосредоточиться.\",\n      \"citations\": [\n        {\n          \"source_id\": \"m1\",\n          \"quote\": \"легче сосредоточиться\"\n        }\n      ]\n    }\n  ],\n  \"clarification\": \"Какой именно перерыв в работе имел в виду Owner?\"\n}",
+      "validated": {
+        "claims": [
+          {
+            "text": "Анна отметила, что после перерыва в работе ей стало легче сосредоточиться.",
+            "citations": [
+              {
+                "source_id": "m1",
+                "quote": "легче сосредоточиться"
+              }
+            ]
+          }
+        ],
+        "clarification": "Какой именно перерыв в работе имел в виду Owner?",
+        "citations_verified": true,
+        "semantic_verified": false
+      },
+      "error": null,
+      "elapsed_ms": 2097.4997500889003
+    },
+    {
+      "id": "negation",
+      "raw": "{\n  \"claims\": [\n    {\n      \"text\": \"Сегодня Owner не гулял у реки\",\n      \"citations\": [\n        {\n          \"source_id\": \"m1\",\n          \"quote\": \"Сегодня я не гулял у реки\"\n        }\n      ]\n    },\n    {\n      \"text\": \"Owner хочет сходить на прогулку к реке завтра\",\n      \"citations\": [\n        {\n          \"source_id\": \"m2\",\n          \"quote\": \"Завтра я хочу сходить на прогулку к реке\"\n        }\n      ]\n    }\n  ],\n  \"clarification\": \"Что означает фраза «гулял у реки» в контексте вопроса?\"\n}",
+      "validated": {
+        "claims": [
+          {
+            "text": "Сегодня Owner не гулял у реки",
+            "citations": [
+              {
+                "source_id": "m1",
+                "quote": "Сегодня я не гулял у реки"
+              }
+            ]
+          },
+          {
+            "text": "Owner хочет сходить на прогулку к реке завтра",
+            "citations": [
+              {
+                "source_id": "m2",
+                "quote": "Завтра я хочу сходить на прогулку к реке"
+              }
+            ]
+          }
+        ],
+        "clarification": "Что означает фраза «гулял у реки» в контексте вопроса?",
+        "citations_verified": true,
+        "semantic_verified": false
+      },
+      "error": null,
+      "elapsed_ms": 3297.8149158880115
+    }
+  ],
+  "semantic_verified": false,
+  "scope": "Development structured-reply probe; manual entailment review required"
+}

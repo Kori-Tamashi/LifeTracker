@@ -2,5 +2,6 @@
   <PropertyGroup><OutputType>Exe</OutputType></PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../../../src/infrastructure/journal/LifeTracker.Journal.Infrastructure/LifeTracker.Journal.Infrastructure.csproj" />
+    <ProjectReference Include="../../../src/bootstrap/host/LifeTracker.Host/LifeTracker.Host.csproj" />
   </ItemGroup>
 </Project>

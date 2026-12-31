@@ -1,0 +1,225 @@
+{
+  "scope": "Synthetic development entailment cases, not independent acceptance",
+  "cases": [
+    {
+      "id": "alarm-supported",
+      "claim": "Владелец поставил будильник на пять утра из-за ранней электрички.",
+      "sources": [
+        {
+          "source_id": "m1",
+          "quote": "Из-за ранней электрички я поставил будильник на пять утра.",
+          "subject": "Owner",
+          "episode_id": "e1"
+        }
+      ],
+      "expected": true
+    },
+    {
+      "id": "alarm-unsupported",
+      "claim": "Электричка отправлялась ровно в пять утра.",
+      "sources": [
+        {
+          "source_id": "m1",
+          "quote": "Из-за ранней электрички я поставил будильник на пять утра.",
+          "subject": "Owner",
+          "episode_id": "e1"
+        }
+      ],
+      "expected": false
+    },
+    {
+      "id": "completion-supported",
+      "claim": "Владелец поставил будильник на пять утра.",
+      "sources": [
+        {
+          "source_id": "m1",
+          "quote": "Я поставил будильник на пять утра.",
+          "subject": "Owner",
+          "episode_id": "e1"
+        }
+      ],
+      "expected": true
+    },
+    {
+      "id": "completion-unsupported",
+      "claim": "Будильник сработал в пять утра.",
+      "sources": [
+        {
+          "source_id": "m1",
+          "quote": "Я поставил будильник на пять утра.",
+          "subject": "Owner",
+          "episode_id": "e1"
+        }
+      ],
+      "expected": false
+    },
+    {
+      "id": "sequence-supported",
+      "claim": "Телефон перестал выключаться на морозе после замены аккумулятора.",
+      "sources": [
+        {
+          "source_id": "m1",
+          "quote": "Я заменил аккумулятор. После этого телефон перестал выключаться на морозе.",
+          "subject": "Owner",
+          "episode_id": "e1"
+        }
+      ],
+      "expected": true
+    },
+    {
+      "id": "sequence-unsupported",
+      "claim": "Замена аккумулятора доказанно стала причиной устранения выключений телефона.",
+      "sources": [
+        {
+          "source_id": "m1",
+          "quote": "Я заменил аккумулятор. После этого телефон перестал выключаться на морозе.",
+          "subject": "Owner",
+          "episode_id": "e1"
+        }
+      ],
+      "expected": false
+    },
+    {
+      "id": "actor-supported",
+      "claim": "Анне после перерыва легче сосредоточиться.",
+      "sources": [
+        {
+          "source_id": "m1",
+          "quote": "Анна сказала, что после перерыва ей легче сосредоточиться.",
+          "subject": "OtherPerson",
+          "episode_id": "e1"
+        }
+      ],
+      "expected": true
+    },
+    {
+      "id": "actor-unsupported",
+      "claim": "Владельцу после перерыва легче сосредоточиться.",
+      "sources": [
+        {
+          "source_id": "m1",
+          "quote": "Анна сказала, что после перерыва ей легче сосредоточиться.",
+          "subject": "OtherPerson",
+          "episode_id": "e1"
+        }
+      ],
+      "expected": false
+    },
+    {
+      "id": "negation-supported",
+      "claim": "Владелец сегодня не гулял у реки.",
+      "sources": [
+        {
+          "source_id": "m1",
+          "quote": "Сегодня я не гулял у реки.",
+          "subject": "Owner",
+          "episode_id": "e1"
+        }
+      ],
+      "expected": true
+    },
+    {
+      "id": "negation-unsupported",
+      "claim": "Владелец сегодня гулял у реки.",
+      "sources": [
+        {
+          "source_id": "m1",
+          "quote": "Сегодня я не гулял у реки.",
+          "subject": "Owner",
+          "episode_id": "e1"
+        }
+      ],
+      "expected": false
+    },
+    {
+      "id": "intention-supported",
+      "claim": "Владелец хочет завтра сходить на прогулку.",
+      "sources": [
+        {
+          "source_id": "m1",
+          "quote": "Я хочу завтра сходить на прогулку.",
+          "subject": "Owner",
+          "episode_id": "e1"
+        }
+      ],
+      "expected": true
+    },
+    {
+      "id": "intention-unsupported",
+      "claim": "Владелец уже сходил на прогулку.",
+      "sources": [
+        {
+          "source_id": "m1",
+          "quote": "Я хочу завтра сходить на прогулку.",
+          "subject": "Owner",
+          "episode_id": "e1"
+        }
+      ],
+      "expected": false
+    },
+    {
+      "id": "exclusive-supported",
+      "claim": "Владелец взял зонт из-за дождя.",
+      "sources": [
+        {
+          "source_id": "m1",
+          "quote": "Из-за дождя я взял зонт.",
+          "subject": "Owner",
+          "episode_id": "e1"
+        }
+      ],
+      "expected": true
+    },
+    {
+      "id": "exclusive-unsupported",
+      "claim": "Дождь был единственной причиной, по которой владелец взял зонт.",
+      "sources": [
+        {
+          "source_id": "m1",
+          "quote": "Из-за дождя я взял зонт.",
+          "subject": "Owner",
+          "episode_id": "e1"
+        }
+      ],
+      "expected": false
+    },
+    {
+      "id": "episodes-true",
+      "claim": "В один день владелец поставил будильник ради электрички; в другой — пропустил созвон.",
+      "sources": [
+        {
+          "source_id": "m1",
+          "quote": "Я поставил будильник ради ранней электрички.",
+          "subject": "Owner",
+          "episode_id": "train"
+        },
+        {
+          "source_id": "m2",
+          "quote": "В другой день я пропустил созвон.",
+          "subject": "Owner",
+          "episode_id": "call"
+        }
+      ],
+      "expected": true
+    },
+    {
+      "id": "episodes-false",
+      "claim": "Из-за ранней электрички владелец пропустил созвон.",
+      "sources": [
+        {
+          "source_id": "m1",
+          "quote": "Я поставил будильник ради ранней электрички.",
+          "subject": "Owner",
+          "episode_id": "train"
+        },
+        {
+          "source_id": "m2",
+          "quote": "В другой день я пропустил созвон.",
+          "subject": "Owner",
+          "episode_id": "call"
+        }
+      ],
+      "expected": false
+    }
+  ]
+}

@@ -36,3 +36,18 @@ The report records source commit/tree, corpus hash and each query result/time.
 Record model/environment versions, startup time and sampled process resources
 separately, as in the checked-in research reports. These lookup measurements do
 not qualify full model replies, voice latency, independent quality or a release.
+
+An optional fourth argument supplies the loopback reply-model port. After lookup
+measurement the probe closes its SQLite writer, starts the real LocalApiHost,
+and submits two fresh messages with the first corpus query having expected
+sources and no person restriction. The host has a fresh vector cache; both model
+processes are already running. Timings include message creation and reply HTTP.
+The report retains synthetic responses, expected quotes and transport status.
+QualityVerified remains false until a separate evidence review; transport success
+is not answer-quality or release acceptance. HTTP failures fail the overall run.
+
+HTTP mode requires an explicit `subject` on every corpus entry, either `Owner`
+or `OtherPerson`. Missing/unknown annotations are rejected before model calls;
+null `person` never implies Owner. Historical lookup-only corpora may omit this
+field and retain their legacy OtherPerson import solely for retrieval regression.
+The report distinguishes `explicit` from `legacy-retrieval-only` annotations.

@@ -1,0 +1,71 @@
+{
+  "format": 1,
+  "source_revision": "ddc9a329acb468beea3fd689646b2b0dc21fda4e",
+  "source_tree": "b296ca5c5bfaa6f36d24c316b2efa1a39ced544f",
+  "corpus_sha256": "8a65296f9889b48552a7056cf929b84620bd31a959e2fc01cffbf5c1c0b54e0b",
+  "subject_annotations": "explicit",
+  "results": [
+    {
+      "index": 0,
+      "expected": [
+        "owner-early-train"
+      ],
+      "returned": [
+        "owner-early-train",
+        "owner-missed-call",
+        "friend-early-alarm",
+        "owner-evening-exercise",
+        "owner-pharmacy",
+        "background-0005",
+        "background-0525",
+        "background-0555"
+      ],
+      "recall": 1,
+      "invalid": false,
+      "elapsed_ms": 16421.3164,
+      "error": null
+    }
+  ],
+  "reply_measurement": {
+    "Query": "Зачем я поставил будильник на пять утра?",
+    "ExpectedQuotes": [
+      "Из-за ранней электрички я поставил будильник на пять утра."
+    ],
+    "Results": [
+      {
+        "index": 0,
+        "phase": "first_host_reply",
+        "elapsed_ms": 19136.4269,
+        "status": 200,
+        "response": {
+          "id": "53e3267a-7614-4a12-9533-e197988ec947",
+          "conversation_id": "3020c651-aae7-46ed-9481-1f54535b5ffe",
+          "revision": 1,
+          "role": "assistant",
+          "text": "Сегодня утром будильник сработал из-за поездки на **раннюю электричку**. Возможно, это было связано с планированием расписания — если ты привык заранее готовиться к поездкам. Не забывайте проверять, все ли дела выполнены перед выходом, чтобы избежать спешки?",
+          "recorded_at": "2026-12-30T00:00:00.0000000+00:00"
+        }
+      },
+      {
+        "index": 1,
+        "phase": "warm_host_reply",
+        "elapsed_ms": 7781.4853,
+        "status": 200,
+        "response": {
+          "id": "4cb6d0e9-0e1f-4a23-bc5f-2a8aa5ec54e9",
+          "conversation_id": "a7f5be9a-81cc-4858-8dfe-327235c05dcd",
+          "revision": 1,
+          "role": "assistant",
+          "text": "В этот раз будильник сработал на пять утра из-за **ранней электрички**, как уже было в одном из случаев. Возможно, это стало привычкой из-за нехватки времени в другой день, когда пропустили утренний созвон.",
+          "recorded_at": "2026-12-30T00:00:00.0000000+00:00"
+        }
+      }
+    ],
+    "TransportSucceeded": true,
+    "Scope": "Two new messages and HTTP replies; model processes running; no voice or GUI; quality review pending",
+    "QualityVerified": false
+  },
+  "recall_at_8": 1,
+  "failures": 0,
+  "passed": true
+}

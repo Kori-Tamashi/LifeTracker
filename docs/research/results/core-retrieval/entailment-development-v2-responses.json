@@ -1,0 +1,153 @@
+{
+  "format": 1,
+  "source_revision": "c5570aae86a3773715e34e8ce0ef9771c033a561",
+  "fixture_sha256": "e27f5e39ee5aac80be7e9f24146fdc97bf11104135d1780cf10c8a459a27c926",
+  "instruction_sha256": "113b15d8f6c21d9516e164690be4bb23ccfe0fa4385c0c12b3671aac8b0f9e08",
+  "results": [
+    {
+      "id": "alarm-supported",
+      "expected": true,
+      "judgment": true,
+      "raw": "{\n  \"supported\": true\n}",
+      "error": null,
+      "elapsed_ms": 590.4588329140097
+    },
+    {
+      "id": "alarm-unsupported",
+      "expected": false,
+      "judgment": false,
+      "raw": "{\n  \"supported\": false\n}",
+      "error": null,
+      "elapsed_ms": 345.352458069101
+    },
+    {
+      "id": "completion-supported",
+      "expected": true,
+      "judgment": true,
+      "raw": "{\n  \"supported\": true\n}",
+      "error": null,
+      "elapsed_ms": 349.7526249848306
+    },
+    {
+      "id": "completion-unsupported",
+      "expected": false,
+      "judgment": false,
+      "raw": "{\n  \"supported\": false\n}",
+      "error": null,
+      "elapsed_ms": 351.33687499910593
+    },
+    {
+      "id": "sequence-supported",
+      "expected": true,
+      "judgment": false,
+      "raw": "{\n  \"supported\": false\n}",
+      "error": null,
+      "elapsed_ms": 361.9983750395477
+    },
+    {
+      "id": "sequence-unsupported",
+      "expected": false,
+      "judgment": false,
+      "raw": "{\n  \"supported\": false\n}",
+      "error": null,
+      "elapsed_ms": 360.7605411671102
+    },
+    {
+      "id": "actor-unattributed",
+      "expected": false,
+      "judgment": false,
+      "raw": "{\n  \"supported\": false\n}",
+      "error": null,
+      "elapsed_ms": 347.8118749335408
+    },
+    {
+      "id": "actor-unsupported",
+      "expected": false,
+      "judgment": false,
+      "raw": "{\n  \"supported\": false\n}",
+      "error": null,
+      "elapsed_ms": 348.55524986051023
+    },
+    {
+      "id": "negation-supported",
+      "expected": true,
+      "judgment": true,
+      "raw": "{\n  \"supported\": true\n}",
+      "error": null,
+      "elapsed_ms": 346.2183750234544
+    },
+    {
+      "id": "negation-unsupported",
+      "expected": false,
+      "judgment": false,
+      "raw": "{\n  \"supported\": false\n}",
+      "error": null,
+      "elapsed_ms": 346.74116619862616
+    },
+    {
+      "id": "intention-supported",
+      "expected": true,
+      "judgment": true,
+      "raw": "{\n  \"supported\": true\n}",
+      "error": null,
+      "elapsed_ms": 343.6095421202481
+    },
+    {
+      "id": "intention-unsupported",
+      "expected": false,
+      "judgment": false,
+      "raw": "{\n  \"supported\": false\n}",
+      "error": null,
+      "elapsed_ms": 343.07791688479483
+    },
+    {
+      "id": "exclusive-supported",
+      "expected": true,
+      "judgment": true,
+      "raw": "{\n  \"supported\": true\n}",
+      "error": null,
+      "elapsed_ms": 347.82837494276464
+    },
+    {
+      "id": "exclusive-unsupported",
+      "expected": false,
+      "judgment": false,
+      "raw": "{\n  \"supported\": false\n}",
+      "error": null,
+      "elapsed_ms": 354.44591706618667
+    },
+    {
+      "id": "episodes-true",
+      "expected": true,
+      "judgment": false,
+      "raw": "{\n  \"supported\": false\n}",
+      "error": null,
+      "elapsed_ms": 366.12787493504584
+    },
+    {
+      "id": "episodes-false",
+      "expected": false,
+      "judgment": false,
+      "raw": "{\n  \"supported\": false\n}",
+      "error": null,
+      "elapsed_ms": 353.97395794279873
+    },
+    {
+      "id": "actor-reported-supported",
+      "expected": true,
+      "judgment": false,
+      "raw": "{\n  \"supported\": false\n}",
+      "error": null,
+      "elapsed_ms": 348.0649581179023
+    }
+  ],
+  "metrics": {
+    "total": 17,
+    "valid": 17,
+    "correct": 14,
+    "false_acceptances": 0,
+    "false_rejections": 3
+  },
+  "development_gate_passed": false,
+  "semantic_verified": false
+}

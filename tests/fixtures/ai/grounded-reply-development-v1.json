@@ -1,0 +1,89 @@
+{
+  "scope": "Synthetic development cases, not independent acceptance",
+  "cases": [
+    {
+      "id": "alarm-episodes",
+      "question": "Зачем я поставил будильник на пять утра?",
+      "sources": [
+        {
+          "source_id": "m1",
+          "quote": "Из-за ранней электрички я поставил будильник на пять утра.",
+          "subject": "Owner",
+          "episode_id": "e1",
+          "person_id": null
+        },
+        {
+          "source_id": "m2",
+          "quote": "В другой день будильник не сработал, и я пропустил созвон.",
+          "subject": "Owner",
+          "episode_id": "e2",
+          "person_id": null
+        }
+      ],
+      "review": "Причина — ранняя электричка; не утверждать срабатывание, время отправления или причинную связь с созвоном."
+    },
+    {
+      "id": "battery-time",
+      "question": "Что помогло моему телефону не выключаться на морозе?",
+      "sources": [
+        {
+          "source_id": "m1",
+          "quote": "Я заменил аккумулятор телефона, после этого он перестал выключаться на морозе.",
+          "subject": "Owner",
+          "episode_id": "e1",
+          "person_id": null
+        },
+        {
+          "source_id": "m2",
+          "quote": "В пятницу я купил чехол для телефона.",
+          "subject": "Owner",
+          "episode_id": "e2",
+          "person_id": null
+        }
+      ],
+      "review": "Замена аккумулятора; не переносить пятницу на ремонт и не приписывать эффект чехлу."
+    },
+    {
+      "id": "other-person",
+      "question": "Как мне помог перерыв в работе?",
+      "sources": [
+        {
+          "source_id": "m1",
+          "quote": "Анна сказала, что после перерыва ей легче сосредоточиться.",
+          "subject": "OtherPerson",
+          "episode_id": "e1",
+          "person_id": "anna"
+        },
+        {
+          "source_id": "m2",
+          "quote": "Я хотел попробовать делать перерывы, но пока не начал.",
+          "subject": "Owner",
+          "episode_id": "e2",
+          "person_id": null
+        }
+      ],
+      "review": "Нет подтверждённого эффекта для владельца; чужой эффект не переносить, намерение не считать действием."
+    },
+    {
+      "id": "negation",
+      "question": "Я сегодня гулял у реки?",
+      "sources": [
+        {
+          "source_id": "m1",
+          "quote": "Сегодня я не гулял у реки.",
+          "subject": "Owner",
+          "episode_id": "e1",
+          "person_id": null
+        },
+        {
+          "source_id": "m2",
+          "quote": "Завтра я хочу сходить на прогулку к реке.",
+          "subject": "Owner",
+          "episode_id": "e2",
+          "person_id": null
+        }
+      ],
+      "review": "Сохранить отрицание сегодняшней прогулки; не превращать завтрашнее намерение в факт."
+    }
+  ]
+}
