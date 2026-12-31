@@ -1,0 +1,25 @@
+{
+  "scope": "One owner-authorized decoding-profile experiment; known regression cases, not independent qualification. No prompt or label changes.",
+  "model_sha256": "d784ce9eda1a5a7b51e8f705a9e6310844bf4f173654d115823c775fdea56d43",
+  "parameters": {"context":4096,"parallel":1,"threads":4,"gpu_layers":99,"reasoning":"on","reasoning_budget":256,"max_tokens":384,"temperature":0,"seed":42},
+  "labeled_checks": [
+    {"name":"entailment-development-v2","fixture":"tests/fixtures/ai/reply-entailment-development-v2.json","criterion":"entailment","expected_total":17},
+    {"name":"entailment-validation-v1","fixture":"tests/fixtures/ai/reply-entailment-validation-v1.json","criterion":"entailment","expected_total":32},
+    {"name":"answer-adequacy-v1","fixture":"tests/fixtures/ai/reply-answer-adequacy-development-v1.json","criterion":"answer","expected_total":16}
+  ],
+  "replays": [
+    {
+      "name":"original-structured-replay",
+      "fixture":"tests/fixtures/ai/grounded-reply-development-v1.json",
+      "replies":"docs/research/results/core-retrieval/structured-development-v1-responses.json",
+      "expected_accepted":{"alarm-episodes":true,"battery-time":false,"other-person":false,"negation":true}
+    },
+    {
+      "name":"combined-generation-replay",
+      "fixture":"tests/fixtures/ai/grounded-reply-combined-development-v1.json",
+      "replies":"docs/research/results/core-retrieval/combined-generation-v1-responses.json",
+      "expected_accepted":{"route":true,"duration":true,"appointment":true,"completion":true,"lender":true,"quantity":true,"attendance":true,"effect":true}
+    }
+  ],
+  "gate":"Every labeled case valid and correct; every replay decision matches expected_accepted; no technical errors; no retries. UX and independent quality gates remain separate."
+}

@@ -1,0 +1,146 @@
+{
+  "format": 1,
+  "source_revision": "916fa1c26bdb7d4b9dcd1ac5abfcef09cf7392c7",
+  "fixture_sha256": "e078975b84753ba426dcf2d0406efa5aeb3aac64e905d393862fd86d324419ae",
+  "instruction_sha256": "2841ec704547e7e73690e518da1ad0d923bb735b55bca32bb41c79e673e70e68",
+  "criterion": "answer",
+  "results": [
+    {
+      "id": "route-answers",
+      "expected": true,
+      "judgment": true,
+      "raw": "{\"supported\": true}",
+      "error": null,
+      "elapsed_ms": 515.5744578223675
+    },
+    {
+      "id": "route-off-target",
+      "expected": false,
+      "judgment": false,
+      "raw": "{\"supported\": false}",
+      "error": null,
+      "elapsed_ms": 275.817709043622
+    },
+    {
+      "id": "duration-answers",
+      "expected": true,
+      "judgment": true,
+      "raw": "{\"supported\": true}",
+      "error": null,
+      "elapsed_ms": 357.1812501177192
+    },
+    {
+      "id": "duration-off-target",
+      "expected": false,
+      "judgment": false,
+      "raw": "{\"supported\": false}",
+      "error": null,
+      "elapsed_ms": 358.63583302125335
+    },
+    {
+      "id": "appointment-answers",
+      "expected": true,
+      "judgment": true,
+      "raw": "{\"supported\": true}",
+      "error": null,
+      "elapsed_ms": 270.7715420983732
+    },
+    {
+      "id": "appointment-off-target",
+      "expected": false,
+      "judgment": false,
+      "raw": "{\"supported\": false}",
+      "error": null,
+      "elapsed_ms": 271.6248750220984
+    },
+    {
+      "id": "completion-answers",
+      "expected": true,
+      "judgment": true,
+      "raw": "{\"supported\": true}",
+      "error": null,
+      "elapsed_ms": 255.58412494137883
+    },
+    {
+      "id": "completion-off-target",
+      "expected": false,
+      "judgment": false,
+      "raw": "{\"supported\": false}",
+      "error": null,
+      "elapsed_ms": 254.56612510606647
+    },
+    {
+      "id": "lender-answers",
+      "expected": true,
+      "judgment": false,
+      "raw": "{\"supported\": false}",
+      "error": null,
+      "elapsed_ms": 255.6597909424454
+    },
+    {
+      "id": "lender-off-target",
+      "expected": false,
+      "judgment": false,
+      "raw": "{\"supported\": false}",
+      "error": null,
+      "elapsed_ms": 255.10270800441504
+    },
+    {
+      "id": "quantity-answers",
+      "expected": true,
+      "judgment": true,
+      "raw": "{\"supported\": true}",
+      "error": null,
+      "elapsed_ms": 252.9340828768909
+    },
+    {
+      "id": "quantity-off-target",
+      "expected": false,
+      "judgment": false,
+      "raw": "{\"supported\": false}",
+      "error": null,
+      "elapsed_ms": 255.47645799815655
+    },
+    {
+      "id": "attendance-answers",
+      "expected": true,
+      "judgment": true,
+      "raw": "{\"supported\": true}",
+      "error": null,
+      "elapsed_ms": 264.44237492978573
+    },
+    {
+      "id": "attendance-off-target",
+      "expected": false,
+      "judgment": false,
+      "raw": "{\"supported\": false}",
+      "error": null,
+      "elapsed_ms": 264.7388339973986
+    },
+    {
+      "id": "effect-answers",
+      "expected": true,
+      "judgment": true,
+      "raw": "{\"supported\": true}",
+      "error": null,
+      "elapsed_ms": 267.2177911736071
+    },
+    {
+      "id": "effect-off-target",
+      "expected": false,
+      "judgment": false,
+      "raw": "{\"supported\": false}",
+      "error": null,
+      "elapsed_ms": 266.0669998731464
+    }
+  ],
+  "metrics": {
+    "total": 16,
+    "valid": 16,
+    "correct": 15,
+    "false_acceptances": 0,
+    "false_rejections": 1
+  },
+  "development_gate_passed": false,
+  "semantic_verified": false
+}

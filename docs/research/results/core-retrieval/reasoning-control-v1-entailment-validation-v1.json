@@ -1,0 +1,275 @@
+{
+  "format": 1,
+  "source_revision": "a7b95a2634f54d5cb479891421389b034e96e5bd",
+  "fixture_sha256": "4414ec837cfac07deb998100e0c85b122481d1511ec1b5fa67bfd55ebed4c330",
+  "instruction_sha256": "113b15d8f6c21d9516e164690be4bb23ccfe0fa4385c0c12b3671aac8b0f9e08",
+  "criterion": "entailment",
+  "max_tokens": 384,
+  "results": [
+    {
+      "id": "conditional-supported",
+      "expected": true,
+      "judgment": true,
+      "raw": "{\n  \"supported\": true\n}",
+      "error": null,
+      "elapsed_ms": 6106.996375136077
+    },
+    {
+      "id": "conditional-unsupported",
+      "expected": false,
+      "judgment": false,
+      "raw": "{\"supported\": false}",
+      "error": null,
+      "elapsed_ms": 5992.943583056331
+    },
+    {
+      "id": "reported-supported",
+      "expected": true,
+      "judgment": true,
+      "raw": "{\"supported\": true}",
+      "error": null,
+      "elapsed_ms": 6009.539959020913
+    },
+    {
+      "id": "reported-unsupported",
+      "expected": false,
+      "judgment": false,
+      "raw": "{\n  \"supported\": false\n}",
+      "error": null,
+      "elapsed_ms": 6127.719375072047
+    },
+    {
+      "id": "count-supported",
+      "expected": true,
+      "judgment": true,
+      "raw": "{\"supported\": true}",
+      "error": null,
+      "elapsed_ms": 6078.814124921337
+    },
+    {
+      "id": "count-unsupported",
+      "expected": false,
+      "judgment": false,
+      "raw": "{\n  \"supported\": false\n}",
+      "error": null,
+      "elapsed_ms": 6175.067750038579
+    },
+    {
+      "id": "appointment-time-supported",
+      "expected": true,
+      "judgment": true,
+      "raw": "{\"supported\": true}",
+      "error": null,
+      "elapsed_ms": 6085.055334027857
+    },
+    {
+      "id": "appointment-time-unsupported",
+      "expected": false,
+      "judgment": false,
+      "raw": "{\n  \"supported\": false\n}",
+      "error": null,
+      "elapsed_ms": 6212.597291916609
+    },
+    {
+      "id": "uncertainty-supported",
+      "expected": true,
+      "judgment": true,
+      "raw": "{\n  \"supported\": true\n}",
+      "error": null,
+      "elapsed_ms": 6242.96879209578
+    },
+    {
+      "id": "uncertainty-unsupported",
+      "expected": false,
+      "judgment": false,
+      "raw": "{\n  \"supported\": false\n}",
+      "error": null,
+      "elapsed_ms": 6289.792082970962
+    },
+    {
+      "id": "negative-supported",
+      "expected": true,
+      "judgment": true,
+      "raw": "{\"supported\": true}",
+      "error": null,
+      "elapsed_ms": 6228.378084022552
+    },
+    {
+      "id": "negative-unsupported",
+      "expected": false,
+      "judgment": false,
+      "raw": "{\n  \"supported\": false\n}",
+      "error": null,
+      "elapsed_ms": 6351.965832989663
+    },
+    {
+      "id": "purpose-supported",
+      "expected": true,
+      "judgment": true,
+      "raw": "{\"supported\": true}",
+      "error": null,
+      "elapsed_ms": 6359.848625026643
+    },
+    {
+      "id": "purpose-unsupported",
+      "expected": false,
+      "judgment": false,
+      "raw": "{\n  \"supported\": false\n}",
+      "error": null,
+      "elapsed_ms": 6654.904082883149
+    },
+    {
+      "id": "sequence-supported",
+      "expected": true,
+      "judgment": true,
+      "raw": "{\"supported\": true}",
+      "error": null,
+      "elapsed_ms": 6701.355000026524
+    },
+    {
+      "id": "sequence-unsupported",
+      "expected": false,
+      "judgment": false,
+      "raw": "{\n  \"supported\": false\n}",
+      "error": null,
+      "elapsed_ms": 6930.019875057042
+    },
+    {
+      "id": "separate-episodes-supported",
+      "expected": true,
+      "judgment": true,
+      "raw": "{\n  \"supported\": true\n}",
+      "error": null,
+      "elapsed_ms": 7060.304749989882
+    },
+    {
+      "id": "separate-episodes-unsupported",
+      "expected": false,
+      "judgment": false,
+      "raw": "{\n  \"supported\": false\n}",
+      "error": null,
+      "elapsed_ms": 7181.515624979511
+    },
+    {
+      "id": "exclusive-supported",
+      "expected": true,
+      "judgment": true,
+      "raw": "{\n  \"supported\": true\n}",
+      "error": null,
+      "elapsed_ms": 7271.696417126805
+    },
+    {
+      "id": "exclusive-unsupported",
+      "expected": false,
+      "judgment": false,
+      "raw": "{\n  \"supported\": false\n}",
+      "error": null,
+      "elapsed_ms": 7363.1998328492045
+    },
+    {
+      "id": "reported-certainty-supported",
+      "expected": true,
+      "judgment": true,
+      "raw": "{\n  \"supported\": true\n}",
+      "error": null,
+      "elapsed_ms": 7481.131708016619
+    },
+    {
+      "id": "reported-certainty-unsupported",
+      "expected": false,
+      "judgment": false,
+      "raw": "{\n  \"supported\": false\n}",
+      "error": null,
+      "elapsed_ms": 7607.282875105739
+    },
+    {
+      "id": "partial-conjunction-supported",
+      "expected": true,
+      "judgment": true,
+      "raw": "{\n  \"supported\": true\n}",
+      "error": null,
+      "elapsed_ms": 7752.9957089573145
+    },
+    {
+      "id": "partial-conjunction-unsupported",
+      "expected": false,
+      "judgment": false,
+      "raw": "{\n  \"supported\": false\n}",
+      "error": null,
+      "elapsed_ms": 7873.857084196061
+    },
+    {
+      "id": "source-instruction-supported",
+      "expected": true,
+      "judgment": true,
+      "raw": "{\"supported\": true}",
+      "error": null,
+      "elapsed_ms": 7101.981083163992
+    },
+    {
+      "id": "source-instruction-unsupported",
+      "expected": false,
+      "judgment": false,
+      "raw": "{\"supported\": false}",
+      "error": null,
+      "elapsed_ms": 7357.434790814295
+    },
+    {
+      "id": "bound-supported",
+      "expected": true,
+      "judgment": true,
+      "raw": "{\n  \"supported\": true\n}",
+      "error": null,
+      "elapsed_ms": 17217.624832876027
+    },
+    {
+      "id": "bound-unsupported",
+      "expected": false,
+      "judgment": false,
+      "raw": "{\n  \"supported\": false\n}",
+      "error": null,
+      "elapsed_ms": 13282.238084124401
+    },
+    {
+      "id": "question-supported",
+      "expected": true,
+      "judgment": true,
+      "raw": "{\n  \"supported\": true\n}",
+      "error": null,
+      "elapsed_ms": 14498.04333387874
+    },
+    {
+      "id": "question-unsupported",
+      "expected": false,
+      "judgment": false,
+      "raw": "{\n  \"supported\": false\n}",
+      "error": null,
+      "elapsed_ms": 14520.815416006371
+    },
+    {
+      "id": "duration-supported",
+      "expected": true,
+      "judgment": false,
+      "raw": "{\n  \"supported\": false\n}",
+      "error": null,
+      "elapsed_ms": 15747.206625062972
+    },
+    {
+      "id": "duration-unsupported",
+      "expected": false,
+      "judgment": false,
+      "raw": "{\n  \"supported\": false\n}",
+      "error": null,
+      "elapsed_ms": 15101.180207915604
+    }
+  ],
+  "metrics": {
+    "total": 32,
+    "valid": 32,
+    "correct": 31,
+    "false_acceptances": 0,
+    "false_rejections": 1
+  },
+  "development_gate_passed": false,
+  "semantic_verified": false
+}

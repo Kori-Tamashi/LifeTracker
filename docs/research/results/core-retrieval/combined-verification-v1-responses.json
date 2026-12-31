@@ -1,0 +1,160 @@
+{
+  "format": 1,
+  "scope": "Saved-generation replay; no retrieval, new generation, GUI or product qualification",
+  "source_revision": "4ceebf9c6fb4313ef1d4bb7693ecf05d1606a516",
+  "fixture_sha256": "851ab3aa16b86d2174a630a10348be5d07db4ac9ec1f8683ef5513092354816a",
+  "replies_sha256": "117d768543ab9181a6c03f4248ee535af72ac2e6ba8ecbee15c94193edd1c66b",
+  "instruction_sha256": "113b15d8f6c21d9516e164690be4bb23ccfe0fa4385c0c12b3671aac8b0f9e08",
+  "results": [
+    {
+      "id": "route",
+      "status": "refused",
+      "display_text": "Не удалось подтвердить ответ по записям. Уточните вопрос или проверьте источники.",
+      "checks": [
+        {
+          "claim": "Owner изменил маршрут из-за дорожных работ.",
+          "supported": true,
+          "raw": "{\"supported\": true}",
+          "elapsed_ms": 606.4806249924004
+        }
+      ],
+      "error": null,
+      "answer_check": {
+        "supported": false,
+        "raw": "{\"supported\": false}",
+        "elapsed_ms": 501.68633298017085
+      }
+    },
+    {
+      "id": "duration",
+      "status": "accepted_by_experimental_verifier",
+      "display_text": "В эпизоде с ID «duration-1» владелец занимался на пианино 20 минут.",
+      "checks": [
+        {
+          "claim": "В эпизоде с ID «duration-1» владелец занимался на пианино 20 минут.",
+          "supported": true,
+          "raw": "{\"supported\": true}",
+          "elapsed_ms": 272.2008749842644
+        }
+      ],
+      "error": null,
+      "answer_check": {
+        "supported": true,
+        "raw": "{\"supported\": true}",
+        "elapsed_ms": 373.9544169511646
+      }
+    },
+    {
+      "id": "appointment",
+      "status": "accepted_by_experimental_verifier",
+      "display_text": "Вы записались на приём к окулисту на среду.",
+      "checks": [
+        {
+          "claim": "Вы записались на приём к окулисту на среду.",
+          "supported": true,
+          "raw": "{\"supported\": true}",
+          "elapsed_ms": 261.8604579474777
+        }
+      ],
+      "error": null,
+      "answer_check": {
+        "supported": true,
+        "raw": "{\"supported\": true}",
+        "elapsed_ms": 276.0907078627497
+      }
+    },
+    {
+      "id": "completion",
+      "status": "accepted_by_experimental_verifier",
+      "display_text": "Вы закончили рисовать эскиз моста.",
+      "checks": [
+        {
+          "claim": "Вы закончили рисовать эскиз моста.",
+          "supported": true,
+          "raw": "{\"supported\": true}",
+          "elapsed_ms": 259.0319160372019
+        }
+      ],
+      "error": null,
+      "answer_check": {
+        "supported": true,
+        "raw": "{\"supported\": true}",
+        "elapsed_ms": 260.5123748071492
+      }
+    },
+    {
+      "id": "lender",
+      "status": "refused",
+      "display_text": "Не удалось подтвердить ответ по записям. Уточните вопрос или проверьте источники.",
+      "checks": [
+        {
+          "claim": "Дима одолжил книгу владельцу",
+          "supported": false,
+          "raw": "{\"supported\": false}",
+          "elapsed_ms": 257.9067081678659
+        }
+      ],
+      "error": null
+    },
+    {
+      "id": "quantity",
+      "status": "accepted_by_experimental_verifier",
+      "display_text": "Я разобрал три коробки",
+      "checks": [
+        {
+          "claim": "Я разобрал три коробки",
+          "supported": true,
+          "raw": "{\"supported\": true}",
+          "elapsed_ms": 254.34708292596042
+        }
+      ],
+      "error": null,
+      "answer_check": {
+        "supported": true,
+        "raw": "{\"supported\": true}",
+        "elapsed_ms": 256.4667088445276
+      }
+    },
+    {
+      "id": "attendance",
+      "status": "accepted_by_experimental_verifier",
+      "display_text": "Владелец не посещал лекцию по истории.",
+      "checks": [
+        {
+          "claim": "Владелец не посещал лекцию по истории.",
+          "supported": true,
+          "raw": "{\"supported\": true}",
+          "elapsed_ms": 261.8337080348283
+        }
+      ],
+      "error": null,
+      "answer_check": {
+        "supported": true,
+        "raw": "{\"supported\": true}",
+        "elapsed_ms": 267.28083402849734
+      }
+    },
+    {
+      "id": "effect",
+      "status": "accepted_by_experimental_verifier",
+      "display_text": "Открытое окно помогло сосредоточиться.",
+      "checks": [
+        {
+          "claim": "Открытое окно помогло сосредоточиться.",
+          "supported": true,
+          "raw": "{\"supported\": true}",
+          "elapsed_ms": 262.40308303385973
+        }
+      ],
+      "error": null,
+      "answer_check": {
+        "supported": true,
+        "raw": "{\"supported\": true}",
+        "elapsed_ms": 268.67691706866026
+      }
+    }
+  ],
+  "answer_adequacy_enabled": true,
+  "answer_instruction_sha256": "2841ec704547e7e73690e518da1ad0d923bb735b55bca32bb41c79e673e70e68",
+  "semantic_verified": false
+}

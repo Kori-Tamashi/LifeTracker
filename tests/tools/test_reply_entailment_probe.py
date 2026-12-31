@@ -46,3 +46,27 @@ class EntailmentProbeTests(unittest.TestCase):
         self.assertEqual(1, metrics["false_acceptances"])
         self.assertEqual(1, metrics["false_rejections"])
         self.assertEqual(0, metrics["correct"])
+
+
+class EvaluationInputTests(unittest.TestCase):
+    def test_entailment_input_remains_unchanged_and_never_contains_labels(self):
+        from probe_reply_entailment import evaluation_input
+
+        case = {
+            "claim": "text",
+            "sources": [],
+            "question": "question",
+            "expected": False,
+            "review": "private label",
+        }
+        self.assertEqual({"claim": "text", "sources": []}, evaluation_input(case, "entailment"))
+        self.assertEqual(
+            {"question": "question", "answer": "text", "sources": []}, evaluation_input(case, "answer")
+        )
+
+    def test_answer_check_requires_a_question(self):
+        from probe_reply_entailment import evaluation_input
+
+        for question in [None, "", "  ", 1]:
+            with self.subTest(question=question), self.assertRaises(ValueError):
+                evaluation_input({"claim": "text", "sources": [], "question": question}, "answer")

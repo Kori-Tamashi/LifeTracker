@@ -67,3 +67,37 @@ class VerifiedReplyTests(unittest.TestCase):
         )
         self.assertEqual(REFUSAL, result["display_text"])
         self.assertIn("Duplicate", result["error"])
+
+    def test_true_claims_cannot_bypass_rejected_or_failed_answer_check(self):
+        for outcome in [False, None]:
+            with self.subTest(outcome=outcome):
+                result = check_reply(
+                    "unused",
+                    [self.source],
+                    self.validate,
+                    lambda *args: {"supported": True},
+                    lambda *args: {"supported": outcome},
+                )
+                self.assertEqual(REFUSAL, result["display_text"])
+                self.assertEqual("refused", result["status"])
+                self.assertIn("answer_check", result)
+
+    def test_answer_check_runs_only_after_all_claims_pass(self):
+        result = check_reply(
+            "unused",
+            [self.source],
+            self.validate,
+            lambda *args: {"supported": False},
+            lambda *args: self.fail("Rejected claims must not reach answer approval."),
+        )
+        self.assertEqual(REFUSAL, result["display_text"])
+
+    def test_both_checks_required_for_answer_acceptance(self):
+        result = check_reply(
+            "unused",
+            [self.source],
+            self.validate,
+            lambda *args: {"supported": True},
+            lambda *args: {"supported": True},
+        )
+        self.assertEqual(self.claim["text"], result["display_text"])

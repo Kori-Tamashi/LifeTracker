@@ -1,0 +1,186 @@
+{
+  "format": 1,
+  "source_revision": "4ceebf9c6fb4313ef1d4bb7693ecf05d1606a516",
+  "fixture_sha256": "851ab3aa16b86d2174a630a10348be5d07db4ac9ec1f8683ef5513092354816a",
+  "instruction_sha256": "b36f8bb67242ff01d82f81e883375918c8ed3094b6888dfa39bf65d00e82ae7b",
+  "results": [
+    {
+      "id": "route",
+      "raw": "{\n  \"claims\": [\n    {\n      \"text\": \"Owner изменил маршрут из-за дорожных работ.\",\n      \"citations\": [\n        {\n          \"source_id\": \"m1\",\n          \"quote\": \"Я изменил маршрут из-за дорожных работ.\"\n        }\n      ]\n    }\n  ],\n  \"clarification\": \"Почему в источнике m2 упоминается маршрут через парк?\"\n}",
+      "validated": {
+        "claims": [
+          {
+            "text": "Owner изменил маршрут из-за дорожных работ.",
+            "citations": [
+              {
+                "source_id": "m1",
+                "quote": "Я изменил маршрут из-за дорожных работ."
+              }
+            ]
+          }
+        ],
+        "clarification": "Почему в источнике m2 упоминается маршрут через парк?",
+        "citations_verified": true,
+        "semantic_verified": false
+      },
+      "error": null,
+      "elapsed_ms": 2312.230749987066
+    },
+    {
+      "id": "duration",
+      "raw": "{\n  \"claims\": [\n    {\n      \"text\": \"В эпизоде с ID «duration-1» владелец занимался на пианино 20 минут.\",\n      \"citations\": [\n        {\n          \"source_id\": \"m1\",\n          \"quote\": \"Я занимался на пианино двадцать минут.\"\n        }\n      ]\n    }\n  ],\n  \"clarification\": \"В эпизоде с ID «duration-2» речь идёт о Маше, а не о владельце. Уточните, относится ли вопрос к другому эпизоду?\"\n}",
+      "validated": {
+        "claims": [
+          {
+            "text": "В эпизоде с ID «duration-1» владелец занимался на пианино 20 минут.",
+            "citations": [
+              {
+                "source_id": "m1",
+                "quote": "Я занимался на пианино двадцать минут."
+              }
+            ]
+          }
+        ],
+        "clarification": "В эпизоде с ID «duration-2» речь идёт о Маше, а не о владельце. Уточните, относится ли вопрос к другому эпизоду?",
+        "citations_verified": true,
+        "semantic_verified": false
+      },
+      "error": null,
+      "elapsed_ms": 2734.122500056401
+    },
+    {
+      "id": "appointment",
+      "raw": "{\n  \"claims\": [\n    {\n      \"text\": \"Вы записались на приём к окулисту на среду.\",\n      \"citations\": [\n        {\n          \"source_id\": \"m1\",\n          \"quote\": \"Я записался к окулисту на среду.\"\n        }\n      ]\n    }\n  ],\n  \"clarification\": \"Кто из упомянутых людей — вы?\"\n}",
+      "validated": {
+        "claims": [
+          {
+            "text": "Вы записались на приём к окулисту на среду.",
+            "citations": [
+              {
+                "source_id": "m1",
+                "quote": "Я записался к окулисту на среду."
+              }
+            ]
+          }
+        ],
+        "clarification": "Кто из упомянутых людей — вы?",
+        "citations_verified": true,
+        "semantic_verified": false
+      },
+      "error": null,
+      "elapsed_ms": 2024.6813748963177
+    },
+    {
+      "id": "completion",
+      "raw": "{\n  \"claims\": [\n    {\n      \"text\": \"Вы закончили рисовать эскиз моста.\",\n      \"citations\": [\n        {\n          \"source_id\": \"m1\",\n          \"quote\": \"Я закончил рисовать эскиз моста\"\n        }\n      ]\n    }\n  ],\n  \"clarification\": \"Что именно вы рисовали до эскиза моста?\"\n}",
+      "validated": {
+        "claims": [
+          {
+            "text": "Вы закончили рисовать эскиз моста.",
+            "citations": [
+              {
+                "source_id": "m1",
+                "quote": "Я закончил рисовать эскиз моста"
+              }
+            ]
+          }
+        ],
+        "clarification": "Что именно вы рисовали до эскиза моста?",
+        "citations_verified": true,
+        "semantic_verified": false
+      },
+      "error": null,
+      "elapsed_ms": 2006.0896249487996
+    },
+    {
+      "id": "lender",
+      "raw": "{\n  \"claims\": [\n    {\n      \"text\": \"Дима одолжил книгу владельцу\",\n      \"citations\": [\n        {\n          \"source_id\": \"m1\",\n          \"quote\": \"Дима одолжил мне книгу\"\n        }\n      ]\n    }\n  ],\n  \"clarification\": \"Кто является владельцем в контексте цитаты?\"\n}",
+      "validated": {
+        "claims": [
+          {
+            "text": "Дима одолжил книгу владельцу",
+            "citations": [
+              {
+                "source_id": "m1",
+                "quote": "Дима одолжил мне книгу"
+              }
+            ]
+          }
+        ],
+        "clarification": "Кто является владельцем в контексте цитаты?",
+        "citations_verified": true,
+        "semantic_verified": false
+      },
+      "error": null,
+      "elapsed_ms": 1903.5363330040127
+    },
+    {
+      "id": "quantity",
+      "raw": "{\n  \"claims\": [\n    {\n      \"text\": \"Я разобрал три коробки\",\n      \"citations\": [\n        {\n          \"source_id\": \"m1\",\n          \"quote\": \"Я разобрал три коробки\"\n        }\n      ]\n    }\n  ],\n  \"clarification\": null\n}",
+      "validated": {
+        "claims": [
+          {
+            "text": "Я разобрал три коробки",
+            "citations": [
+              {
+                "source_id": "m1",
+                "quote": "Я разобрал три коробки"
+              }
+            ]
+          }
+        ],
+        "clarification": null,
+        "citations_verified": true,
+        "semantic_verified": false
+      },
+      "error": null,
+      "elapsed_ms": 1640.4960418585688
+    },
+    {
+      "id": "attendance",
+      "raw": "{\n  \"claims\": [\n    {\n      \"text\": \"Владелец не посещал лекцию по истории.\",\n      \"citations\": [\n        {\n          \"source_id\": \"m1\",\n          \"quote\": \"Я не был на лекции по истории.\"\n        }\n      ]\n    }\n  ],\n  \"clarification\": \"Кто является «Анной» в источнике m2?\"\n}",
+      "validated": {
+        "claims": [
+          {
+            "text": "Владелец не посещал лекцию по истории.",
+            "citations": [
+              {
+                "source_id": "m1",
+                "quote": "Я не был на лекции по истории."
+              }
+            ]
+          }
+        ],
+        "clarification": "Кто является «Анной» в источнике m2?",
+        "citations_verified": true,
+        "semantic_verified": false
+      },
+      "error": null,
+      "elapsed_ms": 1946.98766595684
+    },
+    {
+      "id": "effect",
+      "raw": "{\n  \"claims\": [\n    {\n      \"text\": \"Открытое окно помогло сосредоточиться.\",\n      \"citations\": [\n        {\n          \"source_id\": \"m1\",\n          \"quote\": \"Мне помогло сосредоточиться открытое окно.\"\n        }\n      ]\n    }\n  ],\n  \"clarification\": \"Что помогло сосредоточиться *Свете*?\"\n}",
+      "validated": {
+        "claims": [
+          {
+            "text": "Открытое окно помогло сосредоточиться.",
+            "citations": [
+              {
+                "source_id": "m1",
+                "quote": "Мне помогло сосредоточиться открытое окно."
+              }
+            ]
+          }
+        ],
+        "clarification": "Что помогло сосредоточиться *Свете*?",
+        "citations_verified": true,
+        "semantic_verified": false
+      },
+      "error": null,
+      "elapsed_ms": 2086.7005828768015
+    }
+  ],
+  "semantic_verified": false,
+  "scope": "Development structured-reply probe; manual entailment review required"
+}

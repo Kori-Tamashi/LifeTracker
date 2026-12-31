@@ -1,0 +1,91 @@
+{
+  "source_revision": "a7b95a2634f54d5cb479891421389b034e96e5bd",
+  "manifest_sha256": "34a8db696b05df0305f60136d02a169f5ea3056e60c6b17a5ce2e8c55897bd39",
+  "model_sha256": "d784ce9eda1a5a7b51e8f705a9e6310844bf4f173654d115823c775fdea56d43",
+  "runtime": "llama.cpp b12870",
+  "runtime_binary_sha256": "efc5ce8b125ba4aecb4e18381a916fd4ccbac944ec45319403a0c5f7d77605e2",
+  "parameters": {
+    "context": 4096,
+    "parallel": 1,
+    "threads": 4,
+    "gpu_layers": 99,
+    "reasoning": "on",
+    "reasoning_budget": 256,
+    "max_tokens": 384,
+    "temperature": 0,
+    "seed": 42
+  },
+  "tasks": [
+    {
+      "name": "entailment-development-v2",
+      "passed": true,
+      "exit_code": 0,
+      "metrics": {
+        "total": 17,
+        "valid": 17,
+        "correct": 17,
+        "false_acceptances": 0,
+        "false_rejections": 0
+      },
+      "elapsed_seconds": 102.04782858397812
+    },
+    {
+      "name": "entailment-validation-v1",
+      "passed": false,
+      "exit_code": 1,
+      "metrics": {
+        "total": 32,
+        "valid": 32,
+        "correct": 31,
+        "false_acceptances": 0,
+        "false_rejections": 1
+      },
+      "elapsed_seconds": 265.15102320793085
+    },
+    {
+      "name": "answer-adequacy-v1",
+      "passed": true,
+      "exit_code": 0,
+      "metrics": {
+        "total": 16,
+        "valid": 16,
+        "correct": 16,
+        "false_acceptances": 0,
+        "false_rejections": 0
+      },
+      "elapsed_seconds": 233.27817145804875
+    },
+    {
+      "name": "original-structured-replay",
+      "passed": true,
+      "exit_code": 0,
+      "accepted": {
+        "alarm-episodes": true,
+        "battery-time": false,
+        "other-person": false,
+        "negation": true
+      },
+      "elapsed_seconds": 83.5309710840229
+    },
+    {
+      "name": "combined-generation-replay",
+      "passed": false,
+      "exit_code": 0,
+      "accepted": {
+        "route": true,
+        "duration": false,
+        "appointment": true,
+        "completion": true,
+        "lender": false,
+        "quantity": true,
+        "attendance": true,
+        "effect": true
+      },
+      "elapsed_seconds": 121.4191082501784
+    }
+  ],
+  "ready_seconds": 0.6159782079048455,
+  "gate_passed": false,
+  "wall_seconds": 806.3624814169016,
+  "semantic_verified": false
+}
