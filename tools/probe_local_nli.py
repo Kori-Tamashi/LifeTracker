@@ -45,6 +45,22 @@ def is_supported(probabilities, threshold=0.9):
     return probabilities["entailment"] >= threshold
 
 
+def smoke_semantics_passed(smoke, mode):
+    if mode == "binary":
+        return all(row["judgment"] is (row["expected_label"] == "entailment") for row in smoke)
+    return all(
+        max(row["probabilities"], key=row["probabilities"].get) == row["expected_label"] for row in smoke
+    )
+
+
+def corpus_gate(metrics, expected_total=None):
+    return (
+        metrics["total"] > 0
+        and metrics["total"] == metrics["valid"] == metrics["correct"]
+        and (expected_total is None or metrics["total"] == expected_total)
+    )
+
+
 def peak_rss_bytes():
     value = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
     return int(value if sys.platform == "darwin" else value * 1024)
@@ -53,6 +69,7 @@ def peak_rss_bytes():
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--model", type=Path, required=True)
+    parser.add_argument("--preflight-mode", choices=("three-class", "binary"), default="three-class")
     parser.add_argument("--manifest", type=Path, default=MANIFEST)
     parser.add_argument("--report", type=Path, required=True)
     args = parser.parse_args()
@@ -62,6 +79,13 @@ def main():
         parser.error("Use a clean committed checkout.")
     data = args.manifest.read_bytes()
     manifest = json.loads(data)
+    if args.preflight_mode == "binary":
+        totals = manifest.get("expected_corpus_totals", {})
+        if set(totals) != set(manifest["corpora"]) or sum(totals.values()) != 49:
+            parser.error("Binary control requires frozen totals covering all 49 cases.")
+    for name, expected in manifest.get("expected_corpus_sha256", {}).items():
+        if hashlib.sha256((ROOT / name).read_bytes()).hexdigest() != expected:
+            parser.error("Corpus identity mismatch.")
     for file in manifest["files"]:
         path = args.model / file["name"]
         with path.open("rb") as stream:
@@ -119,7 +143,7 @@ def main():
             }
         )
     preflight = (
-        all(max(row["probabilities"], key=row["probabilities"].get) == row["expected_label"] for row in smoke)
+        smoke_semantics_passed(smoke, args.preflight_mode)
         and smoke[0]["judgment"] is True
         and max(row["elapsed_ms"] for row in smoke) <= 1000
         and peak_rss_bytes() <= 4_000_000_000
@@ -147,7 +171,7 @@ def main():
                     "sha256": hashlib.sha256(fixture_bytes).hexdigest(),
                     "results": rows,
                     "metrics": metrics,
-                    "gate_passed": metrics["total"] == metrics["valid"] == metrics["correct"],
+                    "gate_passed": corpus_gate(metrics, manifest.get("expected_corpus_totals", {}).get(name)),
                 }
             )
     passed = preflight and len(corpora) == len(manifest["corpora"]) and all(c["gate_passed"] for c in corpora)
@@ -163,6 +187,7 @@ def main():
         "load_seconds": load_seconds,
         "smoke": smoke,
         "preflight_passed": preflight,
+        "preflight_mode": args.preflight_mode,
         "corpora": corpora,
         "peak_rss_bytes": peak_rss_bytes(),
         "gate_passed": passed,
