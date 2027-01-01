@@ -1,0 +1,179 @@
+{
+  "scope": "Fresh frozen synthetic resource regression; same developer annotation, not independent expert review",
+  "profile": "primary",
+  "entries": [
+    {
+      "id": "friend-bike",
+      "text": "Подруга Саша отдала велосипед в ремонт.",
+      "person": "sasha-friend",
+      "status": "accepted",
+      "profile": "primary",
+      "episode": "episode-friend-bike",
+      "conversation": "synthetic",
+      "subject": "OtherPerson"
+    },
+    {
+      "id": "colleague-bike",
+      "text": "Коллега Саша купил велосипед для поездок на работу.",
+      "person": "sasha-colleague",
+      "status": "accepted",
+      "profile": "primary",
+      "episode": "episode-colleague-bike",
+      "conversation": "synthetic",
+      "subject": "OtherPerson"
+    },
+    {
+      "id": "friend-coffee",
+      "text": "Саша из университета пригласила меня выпить кофе.",
+      "person": "sasha-friend",
+      "status": "accepted",
+      "profile": "primary",
+      "episode": "episode-friend-coffee",
+      "conversation": "synthetic",
+      "subject": "OtherPerson"
+    },
+    {
+      "id": "colleague-report",
+      "text": "Коллега Саша подготовил отчёт по продажам.",
+      "person": "sasha-colleague",
+      "status": "accepted",
+      "profile": "primary",
+      "episode": "episode-colleague-report",
+      "conversation": "synthetic",
+      "subject": "OtherPerson"
+    },
+    {
+      "id": "owner-route",
+      "text": "Я поехал домой на трамвае из-за дождя.",
+      "person": null,
+      "status": "accepted",
+      "profile": "primary",
+      "episode": "episode-owner-route",
+      "conversation": "synthetic",
+      "subject": "Owner"
+    },
+    {
+      "id": "owner-duration",
+      "text": "Я занимался растяжкой пятнадцать минут.",
+      "person": null,
+      "status": "accepted",
+      "profile": "primary",
+      "episode": "episode-owner-duration",
+      "conversation": "synthetic",
+      "subject": "Owner"
+    },
+    {
+      "id": "owner-book",
+      "text": "Я вернул учебник геометрии в библиотеку.",
+      "person": null,
+      "status": "accepted",
+      "profile": "primary",
+      "episode": "episode-owner-book",
+      "conversation": "synthetic",
+      "subject": "Owner"
+    },
+    {
+      "id": "old-address",
+      "text": "Мы встретились с подругой Сашей у театра.",
+      "person": "sasha-friend",
+      "status": "superseded",
+      "profile": "primary",
+      "episode": "episode-old-address",
+      "conversation": "synthetic",
+      "subject": "OtherPerson"
+    },
+    {
+      "id": "new-address",
+      "text": "Уточнение: мы встретились с подругой Сашей у музея.",
+      "person": "sasha-friend",
+      "status": "accepted",
+      "profile": "primary",
+      "episode": "episode-new-address",
+      "conversation": "synthetic",
+      "subject": "OtherPerson"
+    },
+    {
+      "id": "pending",
+      "text": "Я купил трамвайный билет.",
+      "person": null,
+      "status": "pending",
+      "profile": "primary",
+      "episode": "episode-pending",
+      "conversation": "synthetic",
+      "subject": "Owner"
+    },
+    {
+      "id": "outside",
+      "text": "Я поехал домой на трамвае из-за дождя.",
+      "person": null,
+      "status": "accepted",
+      "profile": "other",
+      "episode": "episode-outside",
+      "conversation": "synthetic",
+      "subject": "Owner"
+    }
+  ],
+  "queries": [
+    {
+      "text": "Что подруга Саша сделала с велосипедом?",
+      "person": "sasha-friend",
+      "expected": [
+        "friend-bike"
+      ]
+    },
+    {
+      "text": "Что коллега Саша сделал с велосипедом?",
+      "person": "sasha-colleague",
+      "expected": [
+        "colleague-bike"
+      ]
+    },
+    {
+      "text": "Кто звал меня выпить кофе?",
+      "person": "sasha-friend",
+      "expected": [
+        "friend-coffee"
+      ]
+    },
+    {
+      "text": "Какой отчёт подготовил коллега Саша?",
+      "person": "sasha-colleague",
+      "expected": [
+        "colleague-report"
+      ]
+    },
+    {
+      "text": "На чём я добрался домой?",
+      "person": null,
+      "expected": [
+        "owner-route"
+      ]
+    },
+    {
+      "text": "Сколько длилась моя растяжка?",
+      "person": null,
+      "expected": [
+        "owner-duration"
+      ]
+    },
+    {
+      "text": "Куда я вернул учебник?",
+      "person": null,
+      "expected": [
+        "owner-book"
+      ]
+    },
+    {
+      "text": "Где мы встретились с подругой Сашей?",
+      "person": "sasha-friend",
+      "expected": [
+        "new-address"
+      ]
+    }
+  ],
+  "forbidden": [
+    "old-address",
+    "pending",
+    "outside"
+  ]
+}
