@@ -1,0 +1,43 @@
+{
+  "source_revision": "b286f2c30ae680e308424ce14283db9752ec19ce",
+  "manifest_sha256": "41e56d8527c15e2c9e7be654fd1eaee9e392c2ee963287d52c9dd762ce8fc435",
+  "model_sha256": "824e0f3373e69b84f2cae46fdcb9bd1ebc6ab3bfc7acc125d818b7b8178cc613",
+  "budget_bytes": 9905137203,
+  "parameters": {
+    "context": 4096,
+    "parallel": 1,
+    "threads": 4,
+    "gpu_layers": 99,
+    "reasoning": "off",
+    "reasoning_budget": 0,
+    "temperature": 0,
+    "seed": 42,
+    "verifier_max_tokens": 1024,
+    "generation_max_tokens": 512,
+    "minimum_true_verdict_probability": 0.9,
+    "post_sampling_probs": false,
+    "alias": "lifetracker-shared-ministral14b-v1"
+  },
+  "model_processes_started": 1,
+  "tasks": [
+    {
+      "name": "operability",
+      "passed": false,
+      "exit_code": 1,
+      "metrics": {
+        "total": 3,
+        "valid": 1,
+        "correct": 1,
+        "false_acceptances": 0,
+        "false_rejections": 0
+      },
+      "elapsed_seconds": 7.539087458048016
+    }
+  ],
+  "gate_passed": false,
+  "semantic_verified": false,
+  "manual_review_required": true,
+  "ready_seconds": 0.846022125100717,
+  "model_process_stopped": true,
+  "wall_seconds": 8.473813666962087
+}

@@ -71,6 +71,7 @@ def main():
     parser.add_argument("--min-true-probability", type=float, choices=(0.9,))
     parser.add_argument("--max-tokens", type=int, choices=(64, 384, 1024), default=64)
     parser.add_argument("--evidence-first", action="store_true")
+    parser.add_argument("--evidence-schema", action="store_true")
     parser.add_argument("--criterion", choices=("entailment", "answer"), default="entailment")
     parser.add_argument("--fixture", type=Path, required=True)
     parser.add_argument("--report", type=Path, required=True)
@@ -95,6 +96,13 @@ def main():
     cases = json.loads(data)["cases"]
     if not cases or any(type(case["expected"]) is not bool for case in cases):
         parser.error("Expected nonempty boolean-labeled cases.")
+    if args.evidence_schema and not args.evidence_first:
+        parser.error("Schema mode requires evidence-first checks.")
+    response_format = {"type": "json_object"}
+    if args.evidence_schema:
+        from evidence_judgment import evidence_response_format
+
+        response_format = evidence_response_format()
     instruction = INSTRUCTION if args.criterion == "entailment" else ANSWER_INSTRUCTION
     if args.evidence_first:
         from evidence_judgment import instruction as evidence_instruction
@@ -120,7 +128,7 @@ def main():
                 "seed": 42,
                 "max_tokens": args.max_tokens,
                 "stream": False,
-                "response_format": {"type": "json_object"},
+                "response_format": response_format,
             }
             if args.min_true_probability is not None:
                 payload.update(logprobs=True, top_logprobs=2, post_sampling_probs=False)
@@ -163,6 +171,8 @@ def main():
         "instruction_sha256": hashlib.sha256(instruction.encode()).hexdigest(),
         "criterion": args.criterion,
         "evidence_first": args.evidence_first,
+        "response_format": response_format,
+        "evidence_schema": args.evidence_schema,
         "max_tokens": args.max_tokens,
         "minimum_true_probability": args.min_true_probability,
         "results": rows,

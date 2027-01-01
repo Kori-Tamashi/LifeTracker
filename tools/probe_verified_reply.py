@@ -84,6 +84,7 @@ def request_judgment(
     max_tokens=64,
     min_true_probability=None,
     evidence_first=False,
+    evidence_schema=False,
 ):
     content = {"claim": claim, "sources": sources}
     instruction = INSTRUCTION
@@ -105,6 +106,12 @@ def request_judgment(
         "stream": False,
         "response_format": {"type": "json_object"},
     }
+    if evidence_schema:
+        if not evidence_first:
+            raise ValueError("Schema mode requires evidence-first checks.")
+        from evidence_judgment import evidence_response_format
+
+        payload["response_format"] = evidence_response_format()
     if min_true_probability is not None:
         payload.update(logprobs=True, top_logprobs=2, post_sampling_probs=False)
     started = time.perf_counter()
@@ -155,11 +162,14 @@ def main():
     parser.add_argument("--min-true-probability", type=float, choices=(0.9,))
     parser.add_argument("--max-tokens", type=int, choices=(64, 384, 1024), default=64)
     parser.add_argument("--evidence-first", action="store_true")
+    parser.add_argument("--evidence-schema", action="store_true")
     parser.add_argument("--check-answer", action="store_true")
     parser.add_argument("--fixture", type=Path, required=True)
     parser.add_argument("--replies", type=Path, required=True)
     parser.add_argument("--report", type=Path, required=True)
     args = parser.parse_args()
+    if args.evidence_schema and not args.evidence_first:
+        parser.error("Schema mode requires evidence-first checks.")
     if args.evidence_first and (args.max_tokens != 1024 or args.min_true_probability != 0.9):
         parser.error("Evidence-first requires the frozen 0.90 floor and 1024 tokens.")
     url = urllib.parse.urlsplit(args.endpoint)
@@ -201,6 +211,7 @@ def main():
                 max_tokens=args.max_tokens,
                 min_true_probability=args.min_true_probability,
                 evidence_first=args.evidence_first,
+                evidence_schema=args.evidence_schema,
             ),
             (
                 lambda answer, sources: request_judgment(
@@ -212,6 +223,7 @@ def main():
                     max_tokens=args.max_tokens,
                     min_true_probability=args.min_true_probability,
                     evidence_first=args.evidence_first,
+                    evidence_schema=args.evidence_schema,
                 )
             )
             if args.check_answer
@@ -236,6 +248,7 @@ def main():
         "results": results,
         "answer_adequacy_enabled": args.check_answer,
         "evidence_first": args.evidence_first,
+        "evidence_schema": args.evidence_schema,
         "max_tokens": args.max_tokens,
         "minimum_true_probability": args.min_true_probability,
         "answer_instruction_sha256": hashlib.sha256(answer_instruction.encode()).hexdigest()

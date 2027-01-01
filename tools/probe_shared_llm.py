@@ -200,6 +200,8 @@ def main():
                     extra += ["--assistant-voice"]
                 if manifest.get("evidence_first") and task["kind"] != "generation":
                     extra += ["--evidence-first", "--max-tokens", "1024"]
+                if manifest.get("evidence_schema") and task["kind"] != "generation":
+                    extra += ["--evidence-schema"]
                 task_started = time.perf_counter()
                 try:
                     result = subprocess.run(
