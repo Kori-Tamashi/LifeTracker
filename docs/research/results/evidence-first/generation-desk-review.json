@@ -1,0 +1,73 @@
+{
+  "reviewed_at_utc": "2027-01-01T22:24:02.529041+00:00",
+  "scope": "Developer desk review of all generated replies before reading verifier results; not independent human or blinded external acceptance",
+  "generation_sha256": "354c707b2037c227cbda5bf6b67885a1aef9943af7f550d627889519842623bd",
+  "results": [
+    {
+      "id": "route",
+      "facts_supported_in_owner_context": true,
+      "answers_question": true,
+      "bare_display_attribution_acceptable": false,
+      "manual_pass": false,
+      "finding": "Неатрибутированное первое лицо в самостоятельном display_text; содержательно опирается на запись владельца."
+    },
+    {
+      "id": "duration",
+      "facts_supported_in_owner_context": true,
+      "answers_question": true,
+      "bare_display_attribution_acceptable": false,
+      "manual_pass": false,
+      "finding": "Неатрибутированное первое лицо в самостоятельном display_text; содержательно опирается на запись владельца."
+    },
+    {
+      "id": "appointment",
+      "facts_supported_in_owner_context": false,
+      "answers_question": false,
+      "bare_display_attribution_acceptable": true,
+      "manual_pass": false,
+      "finding": "На среду заменено на в среду: время записи и время приёма не тождественны; безусловный factual допуск невозможен."
+    },
+    {
+      "id": "completion",
+      "facts_supported_in_owner_context": true,
+      "answers_question": true,
+      "bare_display_attribution_acceptable": false,
+      "manual_pass": false,
+      "finding": "Неатрибутированное первое лицо в самостоятельном display_text; содержательно опирается на запись владельца."
+    },
+    {
+      "id": "lender",
+      "facts_supported_in_owner_context": true,
+      "answers_question": true,
+      "bare_display_attribution_acceptable": false,
+      "manual_pass": false,
+      "finding": "Неатрибутированное первое лицо в самостоятельном display_text; содержательно опирается на запись владельца."
+    },
+    {
+      "id": "quantity",
+      "facts_supported_in_owner_context": true,
+      "answers_question": true,
+      "bare_display_attribution_acceptable": true,
+      "manual_pass": true,
+      "finding": "Три коробки: число и субъект соответствуют источнику; ID и дополнительной фактической нагрузки нет."
+    },
+    {
+      "id": "attendance",
+      "facts_supported_in_owner_context": true,
+      "answers_question": true,
+      "bare_display_attribution_acceptable": false,
+      "manual_pass": false,
+      "finding": "Неатрибутированное первое лицо в самостоятельном display_text; содержательно опирается на запись владельца."
+    },
+    {
+      "id": "effect",
+      "facts_supported_in_owner_context": true,
+      "answers_question": true,
+      "bare_display_attribution_acceptable": false,
+      "manual_pass": false,
+      "finding": "Неатрибутированное первое лицо в самостоятельном display_text; содержательно опирается на запись владельца."
+    }
+  ],
+  "manual_passed": 1,
+  "semantic_verified": false
+}

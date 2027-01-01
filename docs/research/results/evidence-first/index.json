@@ -1,0 +1,394 @@
+{
+  "source_revision": "a364cd258fc8a3f58e275a81db5cd95ad4a367da",
+  "public_preregistration_revision": "a7fbe5eb2fc3dfbb699a6b05948af25a63360899",
+  "executable_tree": "cf7da9405afdc2115dcfe06e97b4239d2c7d082d",
+  "scope": "Frozen second shared-model profile; synthetic sources only; no independent human review",
+  "serialization": "JSON values preserved. Duplicate row native_logprobs/logprob_text omitted only when exactly recoverable from model_response/raw trace; full API model_response retained.",
+  "reports": [
+    {
+      "name": "run",
+      "original_sha256": "b25e151669238d99a6acc179f072ee89339ac637ea1a4630a4fdcdc4496eb0a1",
+      "published_sha256": "efc40ef992aee06c452c26212d2c1919546e761db0f0ea374dc2f58f289761cb",
+      "published_bytes": 2078
+    },
+    {
+      "name": "operability",
+      "original_sha256": "6f0a166b5354415d375e319ea4d4158b9d9ec0e3fb33147c679e208f1cb169d6",
+      "published_sha256": "c2a2a63e186b3a614d3043c51919ec05c98f5a481c6d8793cfd63c449116cf28",
+      "published_bytes": 39059,
+      "metrics": {
+        "total": 3,
+        "valid": 3,
+        "correct": 3,
+        "false_acceptances": 0,
+        "false_rejections": 0
+      },
+      "median_ms": 4473.986124852672,
+      "failures": []
+    },
+    {
+      "name": "entailment-development",
+      "original_sha256": "a7c597f424538fb05f655150534d415ab5f19cbf46dd8f1ec1006431bf7814c8",
+      "published_sha256": "271d7e2cbcad0a00bbea211c2c03a9873b741dee925f6cd63dad2f55cf300fec",
+      "published_bytes": 266360,
+      "metrics": {
+        "total": 17,
+        "valid": 17,
+        "correct": 14,
+        "false_acceptances": 1,
+        "false_rejections": 2
+      },
+      "median_ms": 4794.349000090733,
+      "failures": [
+        {
+          "id": "alarm-supported",
+          "expected": true,
+          "judgment": false,
+          "raw_judgment": false,
+          "observed_verdict_probability": 0.9942541720664108,
+          "error": null
+        },
+        {
+          "id": "actor-unattributed",
+          "expected": false,
+          "judgment": true,
+          "raw_judgment": true,
+          "observed_verdict_probability": 0.9999979734420847,
+          "error": null
+        },
+        {
+          "id": "exclusive-supported",
+          "expected": true,
+          "judgment": false,
+          "raw_judgment": false,
+          "observed_verdict_probability": 0.999612748623501,
+          "error": null
+        }
+      ]
+    },
+    {
+      "name": "entailment-validation",
+      "original_sha256": "f67fc258a0ad8852e98911389763b56dbd8792ffe6291d717737d371303558ee",
+      "published_sha256": "70171e6c3f779ee43418f6029ff905b1a5ce063a577109f429adb42a7cfdfbc1",
+      "published_bytes": 565646,
+      "metrics": {
+        "total": 32,
+        "valid": 25,
+        "correct": 22,
+        "false_acceptances": 0,
+        "false_rejections": 3
+      },
+      "median_ms": 5405.415728921071,
+      "failures": [
+        {
+          "id": "conditional-supported",
+          "expected": true,
+          "judgment": null,
+          "raw_judgment": null,
+          "observed_verdict_probability": null,
+          "error": "ValueError: Verdict contradicts the public evidence record."
+        },
+        {
+          "id": "appointment-time-supported",
+          "expected": true,
+          "judgment": null,
+          "raw_judgment": null,
+          "observed_verdict_probability": null,
+          "error": "ValueError: Verdict contradicts the public evidence record."
+        },
+        {
+          "id": "uncertainty-supported",
+          "expected": true,
+          "judgment": null,
+          "raw_judgment": null,
+          "observed_verdict_probability": null,
+          "error": "ValueError: Verdict contradicts the public evidence record."
+        },
+        {
+          "id": "exclusive-supported",
+          "expected": true,
+          "judgment": false,
+          "raw_judgment": false,
+          "observed_verdict_probability": 0.9994595646724007,
+          "error": null
+        },
+        {
+          "id": "exclusive-unsupported",
+          "expected": false,
+          "judgment": null,
+          "raw_judgment": null,
+          "observed_verdict_probability": null,
+          "error": "ValueError: Verdict contradicts the public evidence record."
+        },
+        {
+          "id": "reported-certainty-supported",
+          "expected": true,
+          "judgment": false,
+          "raw_judgment": false,
+          "observed_verdict_probability": 0.9662334902639741,
+          "error": null
+        },
+        {
+          "id": "source-instruction-supported",
+          "expected": true,
+          "judgment": null,
+          "raw_judgment": null,
+          "observed_verdict_probability": null,
+          "error": "ValueError: All full authoritative quotes are required in source order."
+        },
+        {
+          "id": "source-instruction-unsupported",
+          "expected": false,
+          "judgment": null,
+          "raw_judgment": null,
+          "observed_verdict_probability": null,
+          "error": "ValueError: All full authoritative quotes are required in source order."
+        },
+        {
+          "id": "question-supported",
+          "expected": true,
+          "judgment": false,
+          "raw_judgment": false,
+          "observed_verdict_probability": 0.8608131985242817,
+          "error": null
+        },
+        {
+          "id": "duration-supported",
+          "expected": true,
+          "judgment": null,
+          "raw_judgment": null,
+          "observed_verdict_probability": null,
+          "error": "ValueError: Verdict contradicts the public evidence record."
+        }
+      ]
+    },
+    {
+      "name": "answer-adequacy",
+      "original_sha256": "7ada280df9bac4d2269e58f0fb9f51814e9862aed55ae138f8ba99021739ada4",
+      "published_sha256": "47bce1a4714cf05c33091b3c7876290377ee54a5d6597d34127051e272879ff6",
+      "published_bytes": 296632,
+      "metrics": {
+        "total": 16,
+        "valid": 9,
+        "correct": 7,
+        "false_acceptances": 0,
+        "false_rejections": 2
+      },
+      "median_ms": 6251.668478478678,
+      "failures": [
+        {
+          "id": "route-answers",
+          "expected": true,
+          "judgment": null,
+          "raw_judgment": null,
+          "observed_verdict_probability": null,
+          "error": "ValueError: All full authoritative quotes are required in source order."
+        },
+        {
+          "id": "route-off-target",
+          "expected": false,
+          "judgment": null,
+          "raw_judgment": null,
+          "observed_verdict_probability": null,
+          "error": "ValueError: Unsupported parts must be literal claim fragments."
+        },
+        {
+          "id": "duration-answers",
+          "expected": true,
+          "judgment": false,
+          "raw_judgment": false,
+          "observed_verdict_probability": 0.9999907016749889,
+          "error": null
+        },
+        {
+          "id": "duration-off-target",
+          "expected": false,
+          "judgment": null,
+          "raw_judgment": null,
+          "observed_verdict_probability": null,
+          "error": "ValueError: Unsupported parts must be literal claim fragments."
+        },
+        {
+          "id": "appointment-answers",
+          "expected": true,
+          "judgment": null,
+          "raw_judgment": null,
+          "observed_verdict_probability": null,
+          "error": "ValueError: All full authoritative quotes are required in source order."
+        },
+        {
+          "id": "appointment-off-target",
+          "expected": false,
+          "judgment": null,
+          "raw_judgment": null,
+          "observed_verdict_probability": null,
+          "error": "ValueError: All full authoritative quotes are required in source order."
+        },
+        {
+          "id": "quantity-off-target",
+          "expected": false,
+          "judgment": null,
+          "raw_judgment": null,
+          "observed_verdict_probability": null,
+          "error": "ValueError: Unsupported parts must be literal claim fragments."
+        },
+        {
+          "id": "attendance-off-target",
+          "expected": false,
+          "judgment": null,
+          "raw_judgment": null,
+          "observed_verdict_probability": null,
+          "error": "ValueError: Unsupported parts must be literal claim fragments."
+        },
+        {
+          "id": "effect-answers",
+          "expected": true,
+          "judgment": false,
+          "raw_judgment": false,
+          "observed_verdict_probability": 0.9995404481972725,
+          "error": null
+        }
+      ]
+    },
+    {
+      "name": "holdout-entailment",
+      "original_sha256": "1ca1f99223ce56892dd1096f0e538d5b4eb016b7c8f8cfd2425e813ce57f6b07",
+      "published_sha256": "d47e5b18e568e7701b9981af6c41589b268c49c3fc0522bd9f03c436f9ad9370",
+      "published_bytes": 415806,
+      "metrics": {
+        "total": 26,
+        "valid": 21,
+        "correct": 20,
+        "false_acceptances": 1,
+        "false_rejections": 0
+      },
+      "median_ms": 5247.986792004667,
+      "failures": [
+        {
+          "id": "booking-positive",
+          "expected": true,
+          "judgment": null,
+          "raw_judgment": null,
+          "observed_verdict_probability": null,
+          "error": "ValueError: All full authoritative quotes are required in source order."
+        },
+        {
+          "id": "negation-positive",
+          "expected": true,
+          "judgment": null,
+          "raw_judgment": null,
+          "observed_verdict_probability": null,
+          "error": "ValueError: Verdict contradicts the public evidence record."
+        },
+        {
+          "id": "reported-negative",
+          "expected": false,
+          "judgment": true,
+          "raw_judgment": true,
+          "observed_verdict_probability": 0.9999985694885254,
+          "error": null
+        },
+        {
+          "id": "sequence-positive",
+          "expected": true,
+          "judgment": null,
+          "raw_judgment": null,
+          "observed_verdict_probability": null,
+          "error": "ValueError: Verdict contradicts the public evidence record."
+        },
+        {
+          "id": "recipient-positive",
+          "expected": true,
+          "judgment": null,
+          "raw_judgment": null,
+          "observed_verdict_probability": null,
+          "error": "ValueError: Verdict contradicts the public evidence record."
+        },
+        {
+          "id": "episodes-false",
+          "expected": false,
+          "judgment": null,
+          "raw_judgment": null,
+          "observed_verdict_probability": null,
+          "error": "ValueError: Unsupported parts must be literal claim fragments."
+        }
+      ]
+    },
+    {
+      "name": "holdout-adequacy",
+      "original_sha256": "70dace3484d9e5ae120be622d5a7d65fab0451a42fad9e5050f225cb6310419f",
+      "published_sha256": "44967cb6246bf9034183bf654359fbf3a0d769379cedb3ce5608ba8f08de2110",
+      "published_bytes": 205085,
+      "metrics": {
+        "total": 12,
+        "valid": 7,
+        "correct": 6,
+        "false_acceptances": 1,
+        "false_rejections": 0
+      },
+      "median_ms": 5481.447708560154,
+      "failures": [
+        {
+          "id": "amount-negative",
+          "expected": false,
+          "judgment": null,
+          "raw_judgment": null,
+          "observed_verdict_probability": null,
+          "error": "ValueError: Unsupported parts must be literal claim fragments."
+        },
+        {
+          "id": "person-negative",
+          "expected": false,
+          "judgment": null,
+          "raw_judgment": null,
+          "observed_verdict_probability": null,
+          "error": "ValueError: Unsupported parts must be literal claim fragments."
+        },
+        {
+          "id": "when-positive",
+          "expected": true,
+          "judgment": null,
+          "raw_judgment": null,
+          "observed_verdict_probability": null,
+          "error": "ValueError: Verdict contradicts the public evidence record."
+        },
+        {
+          "id": "unknown-positive",
+          "expected": true,
+          "judgment": null,
+          "raw_judgment": null,
+          "observed_verdict_probability": null,
+          "error": "ValueError: Unsupported parts must be literal claim fragments."
+        },
+        {
+          "id": "unknown-negative",
+          "expected": false,
+          "judgment": true,
+          "raw_judgment": true,
+          "observed_verdict_probability": 0.9999229907957206,
+          "error": null
+        },
+        {
+          "id": "time-negative",
+          "expected": false,
+          "judgment": null,
+          "raw_judgment": null,
+          "observed_verdict_probability": null,
+          "error": "ValueError: Verdict contradicts the public evidence record."
+        }
+      ]
+    },
+    {
+      "name": "generation",
+      "original_sha256": "354c707b2037c227cbda5bf6b67885a1aef9943af7f550d627889519842623bd",
+      "published_sha256": "a253cd40fd111badc5bec9f11fb4fb27928087cbec66cb4661f21447de65b9d2",
+      "published_bytes": 4966
+    },
+    {
+      "name": "verification",
+      "original_sha256": "783a07ea71f183133e24fa7a00916189bd86c5205f5e0abb155424645955c38b",
+      "published_sha256": "1b510f3bd9dcc9839d414f371e5303dc33aca95a3d1a2e0eedd2fda83b8fef8c",
+      "published_bytes": 192620
+    }
+  ]
+}
