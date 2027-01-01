@@ -69,7 +69,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--endpoint", required=True)
     parser.add_argument("--min-true-probability", type=float, choices=(0.9,))
-    parser.add_argument("--max-tokens", type=int, choices=(64, 384), default=64)
+    parser.add_argument("--max-tokens", type=int, choices=(64, 384, 1024), default=64)
+    parser.add_argument("--evidence-first", action="store_true")
     parser.add_argument("--criterion", choices=("entailment", "answer"), default="entailment")
     parser.add_argument("--fixture", type=Path, required=True)
     parser.add_argument("--report", type=Path, required=True)
@@ -95,6 +96,12 @@ def main():
     if not cases or any(type(case["expected"]) is not bool for case in cases):
         parser.error("Expected nonempty boolean-labeled cases.")
     instruction = INSTRUCTION if args.criterion == "entailment" else ANSWER_INSTRUCTION
+    if args.evidence_first:
+        from evidence_judgment import instruction as evidence_instruction
+
+        instruction = evidence_instruction(args.criterion)
+        if args.min_true_probability != 0.9 or args.max_tokens != 1024:
+            parser.error("Evidence-first requires the frozen 0.90 floor and 1024 tokens.")
     for case in cases:
         evaluation_input(case, args.criterion)
     opener = urllib.request.build_opener(urllib.request.ProxyHandler({}), NoRedirect())
@@ -123,14 +130,22 @@ def main():
                 headers={"Content-Type": "application/json"},
             )
             with opener.open(request, timeout=30) as response:
-                body = response.read(65537)
-                if len(body) > 65536:
+                limit = 1_048_576 if args.evidence_first else 65536
+                body = response.read(limit + 1)
+                if len(body) > limit:
                     raise ValueError("Response size exceeded.")
             response = json.loads(body)
             row["model_response"] = response
             row["raw"] = response["choices"][0]["message"]["content"]
-            row["judgment"] = parse_judgment(row["raw"])
-            if args.min_true_probability is not None:
+            if args.evidence_first:
+                from evidence_judgment import checked_judgment
+
+                row.update(
+                    checked_judgment(response, row["raw"], case["claim"], case["sources"], args.criterion)
+                )
+            else:
+                row["judgment"] = parse_judgment(row["raw"])
+            if not args.evidence_first and args.min_true_probability is not None:
                 row.update(
                     probability_guard(response, row["raw"], row["judgment"], args.min_true_probability)
                 )
@@ -147,6 +162,7 @@ def main():
         "fixture_sha256": hashlib.sha256(data).hexdigest(),
         "instruction_sha256": hashlib.sha256(instruction.encode()).hexdigest(),
         "criterion": args.criterion,
+        "evidence_first": args.evidence_first,
         "max_tokens": args.max_tokens,
         "minimum_true_probability": args.min_true_probability,
         "results": rows,
