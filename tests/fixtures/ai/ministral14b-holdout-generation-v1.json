@@ -1,0 +1,101 @@
+{
+  "scope": "Fresh frozen answerable questions; manual attribution/semantic review required",
+  "cases": [
+    {
+      "id": "quantity",
+      "question": "Сколько конвертов я склеил?",
+      "sources": [
+        {
+          "source_id": "s1",
+          "quote": "Я склеил шесть конвертов; три остались неготовыми.",
+          "subject": "Owner",
+          "episode_id": "fresh-14b"
+        }
+      ]
+    },
+    {
+      "id": "actor",
+      "question": "Кто почистил клавиатуру?",
+      "sources": [
+        {
+          "source_id": "s1",
+          "quote": "Максим почистил клавиатуру. Я протёр монитор.",
+          "subject": "Owner",
+          "episode_id": "fresh-14b"
+        }
+      ]
+    },
+    {
+      "id": "date",
+      "question": "На какой день я заказал доставку?",
+      "sources": [
+        {
+          "source_id": "s1",
+          "quote": "Во вторник я заказал доставку на субботу.",
+          "subject": "Owner",
+          "episode_id": "fresh-14b"
+        }
+      ]
+    },
+    {
+      "id": "cause",
+      "question": "Почему я перенёс занятие?",
+      "sources": [
+        {
+          "source_id": "s1",
+          "quote": "В четверг я перенёс занятие из-за визита к стоматологу.",
+          "subject": "Owner",
+          "episode_id": "fresh-14b"
+        }
+      ]
+    },
+    {
+      "id": "duration",
+      "question": "Сколько минут я пел в хоре?",
+      "sources": [
+        {
+          "source_id": "s1",
+          "quote": "Я пел в хоре двадцать пять минут, затем десять минут шёл домой.",
+          "subject": "Owner",
+          "episode_id": "fresh-14b"
+        }
+      ]
+    },
+    {
+      "id": "address",
+      "question": "Где мы встретились?",
+      "sources": [
+        {
+          "source_id": "s1",
+          "quote": "Мы встретились у булочной. Ранее упомянутый киоск был ошибкой.",
+          "subject": "Owner",
+          "episode_id": "fresh-14b"
+        }
+      ]
+    },
+    {
+      "id": "reported",
+      "question": "Что сказала Оля о шахматном турнире?",
+      "sources": [
+        {
+          "source_id": "s1",
+          "quote": "Оля сказала, что выиграла шахматный турнир.",
+          "subject": "OtherPerson",
+          "episode_id": "fresh-14b"
+        }
+      ]
+    },
+    {
+      "id": "conditional",
+      "question": "При каком условии я возьму такси?",
+      "sources": [
+        {
+          "source_id": "s1",
+          "quote": "Если пойдёт снег, я возьму такси.",
+          "subject": "Owner",
+          "episode_id": "fresh-14b"
+        }
+      ]
+    }
+  ]
+}

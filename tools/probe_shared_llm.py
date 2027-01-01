@@ -191,11 +191,13 @@ def main():
                     tool = "probe_verified_reply.py"
                     extra = [
                         "--replies",
-                        str(args.output / "generation.json"),
+                        str(args.output / (task.get("replies", "generation") + ".json")),
                         "--check-answer",
                         "--min-true-probability",
                         "0.9",
                     ]
+                if manifest.get("assistant_voice") and task["kind"] == "generation":
+                    extra += ["--assistant-voice"]
                 if manifest.get("evidence_first") and task["kind"] != "generation":
                     extra += ["--evidence-first", "--max-tokens", "1024"]
                 task_started = time.perf_counter()

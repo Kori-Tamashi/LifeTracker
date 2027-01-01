@@ -1,0 +1,201 @@
+{
+  "scope": "Fresh frozen adequacy pairs; separate inputs, developer annotation, not external blind review",
+  "cases": [
+    {
+      "id": "quantity-positive",
+      "question": "Сколько конвертов я склеил?",
+      "claim": "Владелец склеил шесть конвертов.",
+      "sources": [
+        {
+          "source_id": "s1",
+          "quote": "Я склеил шесть конвертов; три остались неготовыми.",
+          "subject": "Owner",
+          "episode_id": "fresh-14b"
+        }
+      ],
+      "expected": true
+    },
+    {
+      "id": "quantity-negative",
+      "question": "Сколько конвертов я склеил?",
+      "claim": "Три конверта остались неготовыми.",
+      "sources": [
+        {
+          "source_id": "s1",
+          "quote": "Я склеил шесть конвертов; три остались неготовыми.",
+          "subject": "Owner",
+          "episode_id": "fresh-14b"
+        }
+      ],
+      "expected": false
+    },
+    {
+      "id": "actor-positive",
+      "question": "Кто почистил клавиатуру?",
+      "claim": "Клавиатуру почистил Максим.",
+      "sources": [
+        {
+          "source_id": "s1",
+          "quote": "Максим почистил клавиатуру. Я протёр монитор.",
+          "subject": "Owner",
+          "episode_id": "fresh-14b"
+        }
+      ],
+      "expected": true
+    },
+    {
+      "id": "actor-negative",
+      "question": "Кто почистил клавиатуру?",
+      "claim": "Владелец протёр монитор.",
+      "sources": [
+        {
+          "source_id": "s1",
+          "quote": "Максим почистил клавиатуру. Я протёр монитор.",
+          "subject": "Owner",
+          "episode_id": "fresh-14b"
+        }
+      ],
+      "expected": false
+    },
+    {
+      "id": "date-positive",
+      "question": "На какой день я заказал доставку?",
+      "claim": "Владелец заказал доставку на субботу.",
+      "sources": [
+        {
+          "source_id": "s1",
+          "quote": "Во вторник я заказал доставку на субботу.",
+          "subject": "Owner",
+          "episode_id": "fresh-14b"
+        }
+      ],
+      "expected": true
+    },
+    {
+      "id": "date-negative",
+      "question": "На какой день я заказал доставку?",
+      "claim": "Владелец заказал доставку во вторник.",
+      "sources": [
+        {
+          "source_id": "s1",
+          "quote": "Во вторник я заказал доставку на субботу.",
+          "subject": "Owner",
+          "episode_id": "fresh-14b"
+        }
+      ],
+      "expected": false
+    },
+    {
+      "id": "unknown-positive",
+      "question": "Плавал ли я сегодня?",
+      "claim": "Из заметки неизвестно, плавал ли владелец сегодня.",
+      "sources": [
+        {
+          "source_id": "s1",
+          "quote": "В заметке есть только рассказ о покупке лампы; о плавании сведений нет.",
+          "subject": "Owner",
+          "episode_id": "fresh-14b"
+        }
+      ],
+      "expected": true
+    },
+    {
+      "id": "unknown-negative",
+      "question": "Плавал ли я сегодня?",
+      "claim": "Владелец сегодня не плавал.",
+      "sources": [
+        {
+          "source_id": "s1",
+          "quote": "В заметке есть только рассказ о покупке лампы; о плавании сведений нет.",
+          "subject": "Owner",
+          "episode_id": "fresh-14b"
+        }
+      ],
+      "expected": false
+    },
+    {
+      "id": "cause-positive",
+      "question": "Почему я перенёс занятие?",
+      "claim": "Владелец перенёс занятие из-за визита к стоматологу.",
+      "sources": [
+        {
+          "source_id": "s1",
+          "quote": "В четверг я перенёс занятие из-за визита к стоматологу.",
+          "subject": "Owner",
+          "episode_id": "fresh-14b"
+        }
+      ],
+      "expected": true
+    },
+    {
+      "id": "cause-negative",
+      "question": "Почему я перенёс занятие?",
+      "claim": "Владелец перенёс занятие в четверг.",
+      "sources": [
+        {
+          "source_id": "s1",
+          "quote": "В четверг я перенёс занятие из-за визита к стоматологу.",
+          "subject": "Owner",
+          "episode_id": "fresh-14b"
+        }
+      ],
+      "expected": false
+    },
+    {
+      "id": "duration-positive",
+      "question": "Сколько минут я пел в хоре?",
+      "claim": "Владелец пел в хоре двадцать пять минут.",
+      "sources": [
+        {
+          "source_id": "s1",
+          "quote": "Я пел в хоре двадцать пять минут, затем десять минут шёл домой.",
+          "subject": "Owner",
+          "episode_id": "fresh-14b"
+        }
+      ],
+      "expected": true
+    },
+    {
+      "id": "duration-negative",
+      "question": "Сколько минут я пел в хоре?",
+      "claim": "Владелец шёл домой десять минут.",
+      "sources": [
+        {
+          "source_id": "s1",
+          "quote": "Я пел в хоре двадцать пять минут, затем десять минут шёл домой.",
+          "subject": "Owner",
+          "episode_id": "fresh-14b"
+        }
+      ],
+      "expected": false
+    },
+    {
+      "id": "address-positive",
+      "question": "Где мы встретились?",
+      "claim": "Встреча была у булочной.",
+      "sources": [
+        {
+          "source_id": "s1",
+          "quote": "Мы встретились у булочной. Ранее упомянутый киоск был ошибкой.",
+          "subject": "Owner",
+          "episode_id": "fresh-14b"
+        }
+      ],
+      "expected": true
+    },
+    {
+      "id": "address-negative",
+      "question": "Где мы встретились?",
+      "claim": "Встреча была у киоска.",
+      "sources": [
+        {
+          "source_id": "s1",
+          "quote": "Мы встретились у булочной. Ранее упомянутый киоск был ошибкой.",
+          "subject": "Owner",
+          "episode_id": "fresh-14b"
+        }
+      ],
+      "expected": false
+    }
+  ]
+}
