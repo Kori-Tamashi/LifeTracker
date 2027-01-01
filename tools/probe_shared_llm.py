@@ -39,12 +39,20 @@ def labeled_gate(report, fixture):
     for identity, row in rows.items():
         if row.get("error") or type(row.get("judgment")) is not bool:
             return False
-        checked = probability_guard(
-            {"choices": [{"logprobs": row.get("native_logprobs")}]},
-            row["raw"],
-            parse_judgment(row["raw"]),
-            0.9,
-        )
+        if report.get("evidence_first"):
+            from evidence_judgment import checked_judgment
+
+            case = expected[identity]
+            checked = checked_judgment(
+                row["model_response"], row["raw"], case["claim"], case["sources"], report["criterion"]
+            )
+        else:
+            checked = probability_guard(
+                {"choices": [{"logprobs": row.get("native_logprobs")}]},
+                row["raw"],
+                parse_judgment(row["raw"]),
+                0.9,
+            )
         if row["judgment"] != checked["judgment"] or row["judgment"] != expected[identity]["expected"]:
             return False
     return bool(rows)
@@ -63,6 +71,7 @@ def assess(task, report, fixture):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--manifest", type=Path, default=MANIFEST)
     parser.add_argument("--model", type=Path, required=True)
     parser.add_argument("--runtime", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
@@ -71,7 +80,7 @@ def main():
         parser.error("Existing reports must not be replaced.")
     if subprocess.check_output(["git", "status", "--porcelain"], cwd=ROOT).strip():
         parser.error("Use a clean committed checkout.")
-    manifest = json.loads(MANIFEST.read_text())
+    manifest = json.loads(args.manifest.read_text())
     if (
         args.model.stat().st_size != manifest["model"]["bytes"]
         or digest(args.model) != manifest["model"]["sha256"]
@@ -93,7 +102,10 @@ def main():
         or params["minimum_true_verdict_probability"] != 0.9
     ):
         parser.error("This frozen probe requires temperature=0, seed=42 and the 0.90 floor.")
-    if params["verifier_max_tokens"] != 64 or params["generation_max_tokens"] != 512:
+    if (
+        params["verifier_max_tokens"] != (1024 if manifest.get("evidence_first") else 64)
+        or params["generation_max_tokens"] != 512
+    ):
         parser.error("Token limits differ from the frozen child probes.")
     with socket.socket() as sock:
         sock.bind(("127.0.0.1", 0))
@@ -102,7 +114,7 @@ def main():
     args.output.mkdir(parents=True, exist_ok=False)
     run = {
         "source_revision": subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip(),
-        "manifest_sha256": digest(MANIFEST),
+        "manifest_sha256": digest(args.manifest),
         "model_sha256": manifest["model"]["sha256"],
         "budget_bytes": budget["total_bytes"],
         "parameters": manifest["parameters"],
@@ -184,6 +196,8 @@ def main():
                         "--min-true-probability",
                         "0.9",
                     ]
+                if manifest.get("evidence_first") and task["kind"] != "generation":
+                    extra += ["--evidence-first", "--max-tokens", "1024"]
                 task_started = time.perf_counter()
                 try:
                     result = subprocess.run(
@@ -208,6 +222,13 @@ def main():
                     task_result["exit_code"] = result.returncode
                     report = json.loads(report_path.read_text())
                     fixture = json.loads(fixture_path.read_text())
+                    total = manifest.get("expected_case_totals", {}).get(task["name"], 3)
+                    if len(fixture["cases"]) != total:
+                        raise ValueError("Frozen case total mismatch.")
+                    if task["kind"] == "labeled" and report["criterion"] != task.get(
+                        "criterion", "entailment"
+                    ):
+                        raise ValueError("Criterion mismatch.")
                     if report["source_revision"] != run["source_revision"] or report[
                         "fixture_sha256"
                     ] != digest(fixture_path):

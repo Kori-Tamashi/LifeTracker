@@ -76,13 +76,24 @@ def validate_citations(raw, sources):
 
 
 def request_judgment(
-    opener, endpoint, claim, sources, question=None, max_tokens=64, min_true_probability=None
+    opener,
+    endpoint,
+    claim,
+    sources,
+    question=None,
+    max_tokens=64,
+    min_true_probability=None,
+    evidence_first=False,
 ):
     content = {"claim": claim, "sources": sources}
     instruction = INSTRUCTION
     if question is not None:
         content = {"question": question, "answer": claim, "sources": sources}
         instruction = ANSWER_INSTRUCTION
+    if evidence_first:
+        from evidence_judgment import instruction as evidence_instruction
+
+        instruction = evidence_instruction("answer" if question is not None else "entailment")
     payload = {
         "messages": [
             {"role": "system", "content": instruction},
@@ -103,8 +114,9 @@ def request_judgment(
         headers={"Content-Type": "application/json"},
     )
     with opener.open(request, timeout=30) as response:
-        body = response.read(65537)
-    if len(body) > 65536:
+        limit = 1_048_576 if evidence_first else 65536
+        body = response.read(limit + 1)
+    if len(body) > limit:
         raise ValueError("Response size exceeded.")
     response = json.loads(body)
     raw = response["choices"][0]["message"]["content"]
@@ -115,6 +127,15 @@ def request_judgment(
         "elapsed_ms": (time.perf_counter() - started) * 1000,
     }
     try:
+        if evidence_first:
+            from evidence_judgment import checked_judgment
+
+            guarded = checked_judgment(
+                response, raw, claim, sources, "answer" if question is not None else "entailment"
+            )
+            result.update(guarded)
+            result["supported"] = guarded["judgment"]
+            return result
         decision = parse_judgment(raw)
         result["supported"] = decision
         if min_true_probability is not None:
@@ -132,12 +153,15 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--endpoint", required=True)
     parser.add_argument("--min-true-probability", type=float, choices=(0.9,))
-    parser.add_argument("--max-tokens", type=int, choices=(64, 384), default=64)
+    parser.add_argument("--max-tokens", type=int, choices=(64, 384, 1024), default=64)
+    parser.add_argument("--evidence-first", action="store_true")
     parser.add_argument("--check-answer", action="store_true")
     parser.add_argument("--fixture", type=Path, required=True)
     parser.add_argument("--replies", type=Path, required=True)
     parser.add_argument("--report", type=Path, required=True)
     args = parser.parse_args()
+    if args.evidence_first and (args.max_tokens != 1024 or args.min_true_probability != 0.9):
+        parser.error("Evidence-first requires the frozen 0.90 floor and 1024 tokens.")
     url = urllib.parse.urlsplit(args.endpoint)
     if (
         url.scheme != "http"
@@ -176,6 +200,7 @@ def main():
                 sources,
                 max_tokens=args.max_tokens,
                 min_true_probability=args.min_true_probability,
+                evidence_first=args.evidence_first,
             ),
             (
                 lambda answer, sources: request_judgment(
@@ -186,24 +211,34 @@ def main():
                     question=cases[row["id"]]["question"],
                     max_tokens=args.max_tokens,
                     min_true_probability=args.min_true_probability,
+                    evidence_first=args.evidence_first,
                 )
             )
             if args.check_answer
             else None,
         )
         results.append({"id": row["id"], **result})
+    entailment_instruction, answer_instruction = INSTRUCTION, ANSWER_INSTRUCTION
+    if args.evidence_first:
+        from evidence_judgment import instruction as evidence_instruction
+
+        entailment_instruction, answer_instruction = (
+            evidence_instruction("entailment"),
+            evidence_instruction("answer"),
+        )
     report = {
         "format": 1,
         "scope": "Saved-generation replay; no retrieval, new generation, GUI or product qualification",
         "source_revision": subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip(),
         "fixture_sha256": hashlib.sha256(fixture_bytes).hexdigest(),
         "replies_sha256": hashlib.sha256(replies_bytes).hexdigest(),
-        "instruction_sha256": hashlib.sha256(INSTRUCTION.encode()).hexdigest(),
+        "instruction_sha256": hashlib.sha256(entailment_instruction.encode()).hexdigest(),
         "results": results,
         "answer_adequacy_enabled": args.check_answer,
+        "evidence_first": args.evidence_first,
         "max_tokens": args.max_tokens,
         "minimum_true_probability": args.min_true_probability,
-        "answer_instruction_sha256": hashlib.sha256(ANSWER_INSTRUCTION.encode()).hexdigest()
+        "answer_instruction_sha256": hashlib.sha256(answer_instruction.encode()).hexdigest()
         if args.check_answer
         else None,
         "semantic_verified": False,

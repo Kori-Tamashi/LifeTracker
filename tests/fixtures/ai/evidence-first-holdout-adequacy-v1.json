@@ -1,0 +1,173 @@
+{
+  "scope": "Fresh frozen synthetic adequacy holdout; separate inputs, not independent human review",
+  "cases": [
+    {
+      "id": "amount-positive",
+      "question": "Сколько папок владелец переложил на полку?",
+      "claim": "Владелец переложил на полку девять папок.",
+      "sources": [
+        {
+          "source_id": "s1",
+          "quote": "Я переложил девять папок на полку; пять оставил в сумке.",
+          "subject": "Owner",
+          "episode_id": "fresh-1"
+        }
+      ],
+      "expected": true
+    },
+    {
+      "id": "amount-negative",
+      "question": "Сколько папок владелец переложил на полку?",
+      "claim": "Пять папок остались в сумке.",
+      "sources": [
+        {
+          "source_id": "s1",
+          "quote": "Я переложил девять папок на полку; пять оставил в сумке.",
+          "subject": "Owner",
+          "episode_id": "fresh-1"
+        }
+      ],
+      "expected": false
+    },
+    {
+      "id": "person-positive",
+      "question": "Кто отнёс лыжи в мастерскую?",
+      "claim": "Лыжи в мастерскую отнёс Игорь.",
+      "sources": [
+        {
+          "source_id": "s1",
+          "quote": "Игорь отнёс лыжи в мастерскую. Я остался дома.",
+          "subject": "Owner",
+          "episode_id": "fresh-1"
+        }
+      ],
+      "expected": true
+    },
+    {
+      "id": "person-negative",
+      "question": "Кто отнёс лыжи в мастерскую?",
+      "claim": "Владелец остался дома.",
+      "sources": [
+        {
+          "source_id": "s1",
+          "quote": "Игорь отнёс лыжи в мастерскую. Я остался дома.",
+          "subject": "Owner",
+          "episode_id": "fresh-1"
+        }
+      ],
+      "expected": false
+    },
+    {
+      "id": "when-positive",
+      "question": "На какой день владелец записался на массаж?",
+      "claim": "Владелец записался на массаж на пятницу.",
+      "sources": [
+        {
+          "source_id": "s1",
+          "quote": "Во вторник я записался на массаж на пятницу.",
+          "subject": "Owner",
+          "episode_id": "fresh-1"
+        }
+      ],
+      "expected": true
+    },
+    {
+      "id": "when-negative",
+      "question": "На какой день владелец записался на массаж?",
+      "claim": "Владелец записался во вторник.",
+      "sources": [
+        {
+          "source_id": "s1",
+          "quote": "Во вторник я записался на массаж на пятницу.",
+          "subject": "Owner",
+          "episode_id": "fresh-1"
+        }
+      ],
+      "expected": false
+    },
+    {
+      "id": "completed-positive",
+      "question": "Что владелец сделал вместо разборки комода?",
+      "claim": "Владелец вытер зеркало.",
+      "sources": [
+        {
+          "source_id": "s1",
+          "quote": "Я собирался разобрать комод, но не начал. Вместо этого вытер зеркало.",
+          "subject": "Owner",
+          "episode_id": "fresh-1"
+        }
+      ],
+      "expected": true
+    },
+    {
+      "id": "completed-negative",
+      "question": "Что владелец сделал вместо разборки комода?",
+      "claim": "Владелец собирался разобрать комод.",
+      "sources": [
+        {
+          "source_id": "s1",
+          "quote": "Я собирался разобрать комод, но не начал. Вместо этого вытер зеркало.",
+          "subject": "Owner",
+          "episode_id": "fresh-1"
+        }
+      ],
+      "expected": false
+    },
+    {
+      "id": "unknown-positive",
+      "question": "Пил ли владелец кофе сегодня?",
+      "claim": "Из записи неизвестно, пил ли владелец кофе сегодня.",
+      "sources": [
+        {
+          "source_id": "s1",
+          "quote": "Сегодня я купил чайник. О кофе ничего не записывал.",
+          "subject": "Owner",
+          "episode_id": "fresh-1"
+        }
+      ],
+      "expected": true
+    },
+    {
+      "id": "unknown-negative",
+      "question": "Пил ли владелец кофе сегодня?",
+      "claim": "Владелец сегодня не пил кофе.",
+      "sources": [
+        {
+          "source_id": "s1",
+          "quote": "Сегодня я купил чайник. О кофе ничего не записывал.",
+          "subject": "Owner",
+          "episode_id": "fresh-1"
+        }
+      ],
+      "expected": false
+    },
+    {
+      "id": "time-positive",
+      "question": "Сколько времени владелец делал зарядку?",
+      "claim": "Владелец делал зарядку двенадцать минут.",
+      "sources": [
+        {
+          "source_id": "s1",
+          "quote": "Я слушал подкаст тридцать минут, затем двенадцать минут делал зарядку.",
+          "subject": "Owner",
+          "episode_id": "fresh-1"
+        }
+      ],
+      "expected": true
+    },
+    {
+      "id": "time-negative",
+      "question": "Сколько времени владелец делал зарядку?",
+      "claim": "Владелец слушал подкаст тридцать минут.",
+      "sources": [
+        {
+          "source_id": "s1",
+          "quote": "Я слушал подкаст тридцать минут, затем двенадцать минут делал зарядку.",
+          "subject": "Owner",
+          "episode_id": "fresh-1"
+        }
+      ],
+      "expected": false
+    }
+  ]
+}
