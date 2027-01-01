@@ -1,0 +1,162 @@
+{
+  "format": 1,
+  "source_revision": "361c30a0f97c8fc3228df862486b300d7c81c2ee",
+  "source_tree": "ee36518c564a8c8e4ea08f3392de11e6db70e501",
+  "corpus_sha256": "5ae90840e3fb20e234ce3fef9b9fae7d221ad91980a99461dcf7ae8f5884cd11",
+  "subject_annotations": "explicit",
+  "results": [
+    {
+      "index": 0,
+      "expected": [
+        "friend-bike"
+      ],
+      "returned": [
+        "friend-bike",
+        "friend-coffee",
+        "new-address"
+      ],
+      "recall": 1,
+      "invalid": false,
+      "elapsed_ms": 70.684,
+      "encoder_ms": 58.8447,
+      "encoder_calls": 2,
+      "error": null
+    },
+    {
+      "index": 1,
+      "expected": [
+        "colleague-bike"
+      ],
+      "returned": [
+        "colleague-bike",
+        "colleague-report"
+      ],
+      "recall": 1,
+      "invalid": false,
+      "elapsed_ms": 26.9428,
+      "encoder_ms": 24.91000000000001,
+      "encoder_calls": 2,
+      "error": null
+    },
+    {
+      "index": 2,
+      "expected": [
+        "friend-coffee"
+      ],
+      "returned": [
+        "friend-bike",
+        "friend-coffee",
+        "new-address"
+      ],
+      "recall": 1,
+      "invalid": false,
+      "elapsed_ms": 9.5723,
+      "encoder_ms": 8.220500000000001,
+      "encoder_calls": 1,
+      "error": null
+    },
+    {
+      "index": 3,
+      "expected": [
+        "colleague-report"
+      ],
+      "returned": [
+        "colleague-bike",
+        "colleague-report"
+      ],
+      "recall": 1,
+      "invalid": false,
+      "elapsed_ms": 9.9044,
+      "encoder_ms": 8.6935,
+      "encoder_calls": 1,
+      "error": null
+    },
+    {
+      "index": 4,
+      "expected": [
+        "owner-route"
+      ],
+      "returned": [
+        "friend-bike",
+        "colleague-bike",
+        "friend-coffee",
+        "colleague-report",
+        "owner-route",
+        "owner-duration",
+        "owner-book",
+        "new-address"
+      ],
+      "recall": 1,
+      "invalid": false,
+      "elapsed_ms": 34.1634,
+      "encoder_ms": 32.0989,
+      "encoder_calls": 2,
+      "error": null
+    },
+    {
+      "index": 5,
+      "expected": [
+        "owner-duration"
+      ],
+      "returned": [
+        "friend-bike",
+        "colleague-bike",
+        "friend-coffee",
+        "colleague-report",
+        "owner-route",
+        "owner-duration",
+        "owner-book",
+        "new-address"
+      ],
+      "recall": 1,
+      "invalid": false,
+      "elapsed_ms": 10.2747,
+      "encoder_ms": 8.689999999999998,
+      "encoder_calls": 1,
+      "error": null
+    },
+    {
+      "index": 6,
+      "expected": [
+        "owner-book"
+      ],
+      "returned": [
+        "friend-bike",
+        "colleague-bike",
+        "friend-coffee",
+        "colleague-report",
+        "owner-route",
+        "owner-duration",
+        "owner-book",
+        "new-address"
+      ],
+      "recall": 1,
+      "invalid": false,
+      "elapsed_ms": 9.8952,
+      "encoder_ms": 8.342899999999986,
+      "encoder_calls": 1,
+      "error": null
+    },
+    {
+      "index": 7,
+      "expected": [
+        "new-address"
+      ],
+      "returned": [
+        "friend-bike",
+        "friend-coffee",
+        "new-address"
+      ],
+      "recall": 1,
+      "invalid": false,
+      "elapsed_ms": 12.3811,
+      "encoder_ms": 8.721000000000004,
+      "encoder_calls": 1,
+      "error": null
+    }
+  ],
+  "reply_measurement": null,
+  "recall_at_8": 1,
+  "failures": 0,
+  "passed": true
+}

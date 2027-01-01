@@ -1,0 +1,365 @@
+{
+  "format": 1,
+  "source_revision": "361c30a0f97c8fc3228df862486b300d7c81c2ee",
+  "source_tree": "ee36518c564a8c8e4ea08f3392de11e6db70e501",
+  "corpus_sha256": "ff4452e94d191b5bc717f39c1902607c32548383e18b7a528a4650c47d9f3b28",
+  "subject_annotations": "legacy-retrieval-only",
+  "results": [
+    {
+      "index": 0,
+      "expected": [
+        "alarm"
+      ],
+      "returned": [
+        "alarm",
+        "decoy-alarm",
+        "decoy-umbrella-return",
+        "decoy-phone",
+        "decoy-delivery",
+        "bus",
+        "decoy-bus",
+        "decoy-exercise"
+      ],
+      "recall": 1,
+      "invalid": false,
+      "elapsed_ms": 368.1455,
+      "encoder_ms": 346.69860000000006,
+      "encoder_calls": 2,
+      "error": null
+    },
+    {
+      "index": 1,
+      "expected": [
+        "bakery"
+      ],
+      "returned": [
+        "decoy-alarm",
+        "bakery",
+        "decoy-bakery",
+        "decoy-umbrella-return",
+        "decoy-savings",
+        "delivery",
+        "decoy-delivery",
+        "decoy-exercise"
+      ],
+      "recall": 1,
+      "invalid": false,
+      "elapsed_ms": 15.916,
+      "encoder_ms": 9.0077,
+      "encoder_calls": 1,
+      "error": null
+    },
+    {
+      "index": 2,
+      "expected": [
+        "splinter"
+      ],
+      "returned": [
+        "decoy-alarm",
+        "splinter",
+        "decoy-splinter",
+        "umbrella-return",
+        "decoy-phone",
+        "savings",
+        "delivery",
+        "decoy-boots"
+      ],
+      "recall": 1,
+      "invalid": false,
+      "elapsed_ms": 15.2189,
+      "encoder_ms": 8.602100000000007,
+      "encoder_calls": 1,
+      "error": null
+    },
+    {
+      "index": 3,
+      "expected": [
+        "swim"
+      ],
+      "returned": [
+        "swim",
+        "decoy-swim",
+        "decoy-umbrella-return",
+        "delivery",
+        "decoy-delivery",
+        "boots",
+        "exercise",
+        "decoy-bike"
+      ],
+      "recall": 1,
+      "invalid": false,
+      "elapsed_ms": 15.3734,
+      "encoder_ms": 8.682099999999991,
+      "encoder_calls": 1,
+      "error": null
+    },
+    {
+      "index": 4,
+      "expected": [
+        "umbrella-return"
+      ],
+      "returned": [
+        "decoy-alarm",
+        "decoy-splinter",
+        "umbrella-return",
+        "decoy-umbrella-return",
+        "savings",
+        "delivery",
+        "boots",
+        "exercise"
+      ],
+      "recall": 1,
+      "invalid": false,
+      "elapsed_ms": 16.9835,
+      "encoder_ms": 8.576900000000023,
+      "encoder_calls": 1,
+      "error": null
+    },
+    {
+      "index": 5,
+      "expected": [
+        "meeting"
+      ],
+      "returned": [
+        "decoy-alarm",
+        "meeting",
+        "decoy-meeting",
+        "library",
+        "bus",
+        "exercise",
+        "decoy-exercise",
+        "visit"
+      ],
+      "recall": 1,
+      "invalid": false,
+      "elapsed_ms": 15.7333,
+      "encoder_ms": 8.930600000000027,
+      "encoder_calls": 1,
+      "error": null
+    },
+    {
+      "index": 6,
+      "expected": [
+        "phone"
+      ],
+      "returned": [
+        "alarm",
+        "decoy-alarm",
+        "decoy-umbrella-return",
+        "phone",
+        "decoy-phone",
+        "meal",
+        "exercise",
+        "decoy-exercise"
+      ],
+      "recall": 1,
+      "invalid": false,
+      "elapsed_ms": 15.7374,
+      "encoder_ms": 9.126500000000021,
+      "encoder_calls": 1,
+      "error": null
+    },
+    {
+      "index": 7,
+      "expected": [
+        "savings"
+      ],
+      "returned": [
+        "umbrella-return",
+        "savings",
+        "decoy-savings",
+        "decoy-library",
+        "delivery",
+        "decoy-delivery",
+        "bus",
+        "decoy-exercise"
+      ],
+      "recall": 1,
+      "invalid": false,
+      "elapsed_ms": 19.8512,
+      "encoder_ms": 13.431500000000028,
+      "encoder_calls": 1,
+      "error": null
+    },
+    {
+      "index": 8,
+      "expected": [
+        "library"
+      ],
+      "returned": [
+        "alarm",
+        "decoy-alarm",
+        "decoy-meeting",
+        "library",
+        "decoy-delivery",
+        "bus",
+        "decoy-bus",
+        "decoy-exercise"
+      ],
+      "recall": 1,
+      "invalid": false,
+      "elapsed_ms": 14.7102,
+      "encoder_ms": 8.404499999999985,
+      "encoder_calls": 1,
+      "error": null
+    },
+    {
+      "index": 9,
+      "expected": [
+        "delivery"
+      ],
+      "returned": [
+        "bakery",
+        "umbrella-return",
+        "savings",
+        "decoy-savings",
+        "delivery",
+        "decoy-delivery",
+        "decoy-bus",
+        "decoy-visit"
+      ],
+      "recall": 1,
+      "invalid": false,
+      "elapsed_ms": 15.2875,
+      "encoder_ms": 8.458700000000022,
+      "encoder_calls": 1,
+      "error": null
+    },
+    {
+      "index": 10,
+      "expected": [
+        "bus"
+      ],
+      "returned": [
+        "alarm",
+        "decoy-alarm",
+        "decoy-umbrella-return",
+        "decoy-phone",
+        "decoy-delivery",
+        "bus",
+        "decoy-bus",
+        "decoy-exercise"
+      ],
+      "recall": 1,
+      "invalid": false,
+      "elapsed_ms": 14.7592,
+      "encoder_ms": 8.532699999999977,
+      "encoder_calls": 1,
+      "error": null
+    },
+    {
+      "index": 11,
+      "expected": [
+        "boots"
+      ],
+      "returned": [
+        "bakery",
+        "decoy-umbrella-return",
+        "decoy-phone",
+        "boots",
+        "decoy-boots",
+        "exercise",
+        "decoy-exercise",
+        "decoy-bike"
+      ],
+      "recall": 1,
+      "invalid": false,
+      "elapsed_ms": 15.373,
+      "encoder_ms": 9.105999999999995,
+      "encoder_calls": 1,
+      "error": null
+    },
+    {
+      "index": 12,
+      "expected": [
+        "meal"
+      ],
+      "returned": [
+        "decoy-alarm",
+        "bakery",
+        "delivery",
+        "decoy-delivery",
+        "meal",
+        "decoy-meal",
+        "exercise",
+        "decoy-exercise"
+      ],
+      "recall": 1,
+      "invalid": false,
+      "elapsed_ms": 14.79,
+      "encoder_ms": 8.558400000000006,
+      "encoder_calls": 1,
+      "error": null
+    },
+    {
+      "index": 13,
+      "expected": [
+        "exercise"
+      ],
+      "returned": [
+        "alarm",
+        "decoy-alarm",
+        "meeting",
+        "library",
+        "bus",
+        "meal",
+        "exercise",
+        "decoy-exercise"
+      ],
+      "recall": 1,
+      "invalid": false,
+      "elapsed_ms": 14.613,
+      "encoder_ms": 8.308899999999994,
+      "encoder_calls": 1,
+      "error": null
+    },
+    {
+      "index": 14,
+      "expected": [
+        "bike"
+      ],
+      "returned": [
+        "decoy-alarm",
+        "decoy-bus",
+        "boots",
+        "decoy-boots",
+        "exercise",
+        "decoy-exercise",
+        "bike",
+        "decoy-bike"
+      ],
+      "recall": 1,
+      "invalid": false,
+      "elapsed_ms": 15.7974,
+      "encoder_ms": 9.268399999999986,
+      "encoder_calls": 1,
+      "error": null
+    },
+    {
+      "index": 15,
+      "expected": [
+        "visit"
+      ],
+      "returned": [
+        "meeting",
+        "decoy-meeting",
+        "decoy-library",
+        "decoy-delivery",
+        "bus",
+        "decoy-bus",
+        "visit",
+        "decoy-visit"
+      ],
+      "recall": 1,
+      "invalid": false,
+      "elapsed_ms": 14.6522,
+      "encoder_ms": 8.889499999999998,
+      "encoder_calls": 1,
+      "error": null
+    }
+  ],
+  "reply_measurement": null,
+  "recall_at_8": 1,
+  "failures": 0,
+  "passed": true
+}
