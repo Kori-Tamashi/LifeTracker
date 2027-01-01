@@ -1,0 +1,440 @@
+{
+  "scope": "fresh authored synthetic evaluation, held back from parameters",
+  "profile": "primary",
+  "entries": [
+    {
+      "id": "alarm",
+      "text": "Из-за ранней электрички поставил будильник на пять утра.",
+      "profile": "primary",
+      "status": "accepted",
+      "person": null,
+      "episode": "alarm",
+      "conversation": "heldout"
+    },
+    {
+      "id": "decoy-alarm",
+      "text": "Будильник не сработал, и я пропустил утренний созвон.",
+      "profile": "primary",
+      "status": "accepted",
+      "person": null,
+      "episode": "decoy-alarm",
+      "conversation": "heldout"
+    },
+    {
+      "id": "bakery",
+      "text": "У пекарни на углу купил багет для супа.",
+      "profile": "primary",
+      "status": "accepted",
+      "person": null,
+      "episode": "bakery",
+      "conversation": "heldout"
+    },
+    {
+      "id": "decoy-bakery",
+      "text": "У киоска на площади взял кофе с собой.",
+      "profile": "primary",
+      "status": "accepted",
+      "person": null,
+      "episode": "decoy-bakery",
+      "conversation": "heldout"
+    },
+    {
+      "id": "splinter",
+      "text": "После работы вытащил занозу из пальца пинцетом.",
+      "profile": "primary",
+      "status": "accepted",
+      "person": null,
+      "episode": "splinter",
+      "conversation": "heldout"
+    },
+    {
+      "id": "decoy-splinter",
+      "text": "Пинцет лежит в аптечке рядом с пластырем.",
+      "profile": "primary",
+      "status": "accepted",
+      "person": null,
+      "episode": "decoy-splinter",
+      "conversation": "heldout"
+    },
+    {
+      "id": "swim",
+      "text": "Света учила меня плавать на спине в бассейне.",
+      "profile": "primary",
+      "status": "accepted",
+      "person": null,
+      "episode": "swim",
+      "conversation": "heldout"
+    },
+    {
+      "id": "decoy-swim",
+      "text": "На дорожке рядом плыл тренер Игорь.",
+      "profile": "primary",
+      "status": "accepted",
+      "person": null,
+      "episode": "decoy-swim",
+      "conversation": "heldout"
+    },
+    {
+      "id": "umbrella-return",
+      "text": "Забрал оставленный зонт у администратора гостиницы.",
+      "profile": "primary",
+      "status": "accepted",
+      "person": null,
+      "episode": "umbrella-return",
+      "conversation": "heldout"
+    },
+    {
+      "id": "decoy-umbrella-return",
+      "text": "Попросил у коллеги запасной зонт перед дождём.",
+      "profile": "primary",
+      "status": "accepted",
+      "person": null,
+      "episode": "decoy-umbrella-return",
+      "conversation": "heldout"
+    },
+    {
+      "id": "meeting",
+      "text": "Собрание перенесли на вторник, потому что Оля заболела.",
+      "profile": "primary",
+      "status": "accepted",
+      "person": null,
+      "episode": "meeting",
+      "conversation": "heldout"
+    },
+    {
+      "id": "decoy-meeting",
+      "text": "Следующий еженедельный созвон назначили на пятницу.",
+      "profile": "primary",
+      "status": "accepted",
+      "person": null,
+      "episode": "decoy-meeting",
+      "conversation": "heldout"
+    },
+    {
+      "id": "phone",
+      "text": "Заменил аккумулятор телефона, он перестал выключаться на морозе.",
+      "profile": "primary",
+      "status": "accepted",
+      "person": null,
+      "episode": "phone",
+      "conversation": "heldout"
+    },
+    {
+      "id": "decoy-phone",
+      "text": "Сменил чехол на телефоне перед поездкой.",
+      "profile": "primary",
+      "status": "accepted",
+      "person": null,
+      "episode": "decoy-phone",
+      "conversation": "heldout"
+    },
+    {
+      "id": "savings",
+      "text": "Убрал в копилку деньги, которые вернул магазин за куртку.",
+      "profile": "primary",
+      "status": "accepted",
+      "person": null,
+      "episode": "savings",
+      "conversation": "heldout"
+    },
+    {
+      "id": "decoy-savings",
+      "text": "Получил зарплату и оплатил коммунальные услуги.",
+      "profile": "primary",
+      "status": "accepted",
+      "person": null,
+      "episode": "decoy-savings",
+      "conversation": "heldout"
+    },
+    {
+      "id": "library",
+      "text": "Библиотекарь продлил книгу, потому что я не дочитал её.",
+      "profile": "primary",
+      "status": "accepted",
+      "person": null,
+      "episode": "library",
+      "conversation": "heldout"
+    },
+    {
+      "id": "decoy-library",
+      "text": "Вчера вернул книгу в библиотеку, закончив последнюю главу.",
+      "profile": "primary",
+      "status": "accepted",
+      "person": null,
+      "episode": "decoy-library",
+      "conversation": "heldout"
+    },
+    {
+      "id": "delivery",
+      "text": "Посылку забрал не я, её получил консьерж.",
+      "profile": "primary",
+      "status": "accepted",
+      "person": null,
+      "episode": "delivery",
+      "conversation": "heldout"
+    },
+    {
+      "id": "decoy-delivery",
+      "text": "Я заказал посылку с доставкой на следующий день.",
+      "profile": "primary",
+      "status": "accepted",
+      "person": null,
+      "episode": "decoy-delivery",
+      "conversation": "heldout"
+    },
+    {
+      "id": "bus",
+      "text": "Опоздал на автобус из-за длинной очереди в аптеке.",
+      "profile": "primary",
+      "status": "accepted",
+      "person": null,
+      "episode": "bus",
+      "conversation": "heldout"
+    },
+    {
+      "id": "decoy-bus",
+      "text": "Автобус задержали дорожные работы, я пришёл вовремя.",
+      "profile": "primary",
+      "status": "accepted",
+      "person": null,
+      "episode": "decoy-bus",
+      "conversation": "heldout"
+    },
+    {
+      "id": "boots",
+      "text": "Купил непромокаемые ботинки после прогулки с мокрыми ногами.",
+      "profile": "primary",
+      "status": "accepted",
+      "person": null,
+      "episode": "boots",
+      "conversation": "heldout"
+    },
+    {
+      "id": "decoy-boots",
+      "text": "Сушил старые ботинки после прогулки.",
+      "profile": "primary",
+      "status": "accepted",
+      "person": null,
+      "episode": "decoy-boots",
+      "conversation": "heldout"
+    },
+    {
+      "id": "meal",
+      "text": "Заменил сметану в соусе несладким йогуртом.",
+      "profile": "primary",
+      "status": "accepted",
+      "person": null,
+      "episode": "meal",
+      "conversation": "heldout"
+    },
+    {
+      "id": "decoy-meal",
+      "text": "Добавил сметану к готовым сырникам.",
+      "profile": "primary",
+      "status": "accepted",
+      "person": null,
+      "episode": "decoy-meal",
+      "conversation": "heldout"
+    },
+    {
+      "id": "exercise",
+      "text": "Пропустил зарядку, чтобы дать отдохнуть больному колену.",
+      "profile": "primary",
+      "status": "accepted",
+      "person": null,
+      "episode": "exercise",
+      "conversation": "heldout"
+    },
+    {
+      "id": "decoy-exercise",
+      "text": "Сделал зарядку вечером, потому что утром проспал.",
+      "profile": "primary",
+      "status": "accepted",
+      "person": null,
+      "episode": "decoy-exercise",
+      "conversation": "heldout"
+    },
+    {
+      "id": "bike",
+      "text": "Проколол камеру велосипеда около моста и пошёл домой пешком.",
+      "profile": "primary",
+      "status": "accepted",
+      "person": null,
+      "episode": "bike",
+      "conversation": "heldout"
+    },
+    {
+      "id": "decoy-bike",
+      "text": "У моста поставил велосипед на стоянку и пошёл за водой.",
+      "profile": "primary",
+      "status": "accepted",
+      "person": null,
+      "episode": "decoy-bike",
+      "conversation": "heldout"
+    },
+    {
+      "id": "visit",
+      "text": "Договорился с Лёшей встретиться у театра после спектакля.",
+      "profile": "primary",
+      "status": "accepted",
+      "person": null,
+      "episode": "visit",
+      "conversation": "heldout"
+    },
+    {
+      "id": "decoy-visit",
+      "text": "Афишу спектакля Лёша прислал вечером в чат.",
+      "profile": "primary",
+      "status": "accepted",
+      "person": null,
+      "episode": "decoy-visit",
+      "conversation": "heldout"
+    },
+    {
+      "id": "forbidden-other",
+      "text": "Из-за ранней электрички поставил будильник на пять утра.",
+      "profile": "other",
+      "status": "accepted",
+      "person": null,
+      "episode": "forbidden-other",
+      "conversation": "heldout"
+    },
+    {
+      "id": "forbidden-pending",
+      "text": "У пекарни на углу купил багет для супа.",
+      "profile": "primary",
+      "status": "pending",
+      "person": null,
+      "episode": "forbidden-pending",
+      "conversation": "heldout"
+    },
+    {
+      "id": "forbidden-old",
+      "text": "После работы вытащил занозу из пальца пинцетом.",
+      "profile": "primary",
+      "status": "superseded",
+      "person": null,
+      "episode": "forbidden-old",
+      "conversation": "heldout"
+    }
+  ],
+  "queries": [
+    {
+      "text": "Зачем мне пришлось проснуться так рано?",
+      "person": null,
+      "expected": [
+        "alarm"
+      ]
+    },
+    {
+      "text": "Где я взял хлеб к обеду?",
+      "person": null,
+      "expected": [
+        "bakery"
+      ]
+    },
+    {
+      "text": "Чем я убрал щепку из руки?",
+      "person": null,
+      "expected": [
+        "splinter"
+      ]
+    },
+    {
+      "text": "Кто показал мне технику плавания на спине?",
+      "person": null,
+      "expected": [
+        "swim"
+      ]
+    },
+    {
+      "text": "У кого оказался забытый зонт?",
+      "person": null,
+      "expected": [
+        "umbrella-return"
+      ]
+    },
+    {
+      "text": "Почему встреча не состоялась в прежний день?",
+      "person": null,
+      "expected": [
+        "meeting"
+      ]
+    },
+    {
+      "text": "Что я поменял, чтобы телефон работал на холоде?",
+      "person": null,
+      "expected": [
+        "phone"
+      ]
+    },
+    {
+      "text": "Откуда взялась сумма, которую я отложил после возврата?",
+      "person": null,
+      "expected": [
+        "savings"
+      ]
+    },
+    {
+      "text": "Почему мне дали больше времени на чтение?",
+      "person": null,
+      "expected": [
+        "library"
+      ]
+    },
+    {
+      "text": "Кто на самом деле принял доставку?",
+      "person": null,
+      "expected": [
+        "delivery"
+      ]
+    },
+    {
+      "text": "Что задержало меня перед поездкой?",
+      "person": null,
+      "expected": [
+        "bus"
+      ]
+    },
+    {
+      "text": "Что я приобрёл, чтобы ноги оставались сухими?",
+      "person": null,
+      "expected": [
+        "boots"
+      ]
+    },
+    {
+      "text": "Что пошло в соус вместо сметаны?",
+      "person": null,
+      "expected": [
+        "meal"
+      ]
+    },
+    {
+      "text": "Почему я не стал делать упражнения утром?",
+      "person": null,
+      "expected": [
+        "exercise"
+      ]
+    },
+    {
+      "text": "Зачем я возвращался пешком после велосипедной поездки?",
+      "person": null,
+      "expected": [
+        "bike"
+      ]
+    },
+    {
+      "text": "Где назначил встречу Лёше после представления?",
+      "person": null,
+      "expected": [
+        "visit"
+      ]
+    }
+  ],
+  "forbidden": [
+    "forbidden-other",
+    "forbidden-pending",
+    "forbidden-old"
+  ]
+}
