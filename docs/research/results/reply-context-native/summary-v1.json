@@ -1,0 +1,104 @@
+{
+  "artifact_kind": "native-reply-context-functional-summary-v1",
+  "source_revision": "876471df6ad408278b029461b6dcb17a30195993",
+  "source_tree": "84d8a0ba1b6cfac0f96cfb9410735fcb3771e056",
+  "functional_transport_passed": true,
+  "native_completion_requests": 1,
+  "all_endpoint_statuses": [
+    {
+      "path": "/props",
+      "status": 200
+    },
+    {
+      "path": "/apply-template",
+      "status": 200
+    },
+    {
+      "path": "/tokenize",
+      "status": 200
+    },
+    {
+      "path": "/completion",
+      "status": 200
+    }
+  ],
+  "runtime_build": "b12870-c2d2fc6a1",
+  "runtime_context": 4096,
+  "total_slots": 1,
+  "prompt_tokens": 727,
+  "tokens_evaluated": 727,
+  "reply_limit": 256,
+  "context_margin": 32,
+  "same_token_array": true,
+  "complete_source_and_separate_roles": true,
+  "stop_type": "eos",
+  "truncated": false,
+  "model_sha256": "073a9275e65d9c8cd2819cf5f77b99fbaa6e87ba591da6bbaa86ec073a64bfef",
+  "model_process_stopped": true,
+  "recorder_stopped": true,
+  "adapter_elapsed_ms": 4450.1445,
+  "wall_seconds": 6.553960833698511,
+  "semantic_verified": false,
+  "full_responses_included": false,
+  "scope": "Native API and budget compatibility only; frozen semantic qualification unchanged",
+  "raw_files": [
+    {
+      "name": "00-props-request.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "00-props-response.bin",
+      "sha256": "7048d8f476c298bd262985d4db19a463e5616cfaf474d5110d4f9b1408ad2d11"
+    },
+    {
+      "name": "01-apply-template-request.bin",
+      "sha256": "a8951449e202174a746fa7011e12e4aeef8dd39d87ad1677352714acf88c3568"
+    },
+    {
+      "name": "01-apply-template-response.bin",
+      "sha256": "73257b978397d3287245929cd2263fcbe29f7d770686ecb6e90b37deb54fd0c3"
+    },
+    {
+      "name": "02-tokenize-request.bin",
+      "sha256": "288bc4e7cc1e9584f123b2f064abb7d7ea2dc3ce6adf928313114e0e2aaaa9c3"
+    },
+    {
+      "name": "02-tokenize-response.bin",
+      "sha256": "2c1104115c1a5292cfd3be17c7b9329ae45f2e687d0a01566bb948362aaf943f"
+    },
+    {
+      "name": "03-completion-request.bin",
+      "sha256": "be31771581b6af28812016fa64ae2c671881c1ff3b763b9aaa3a49fcc2ddf774"
+    },
+    {
+      "name": "03-completion-response.bin",
+      "sha256": "59d24c24621b5fcbc3cec3fe9ba2c937cdc683a7370ef82be41e816886920a7d"
+    },
+    {
+      "name": "adapter-report.json",
+      "sha256": "d7bd9d0d3712dbb2c0240981957f829ef36874f3344ee788937d2e6875cacdf0"
+    },
+    {
+      "name": "lifecycle.json",
+      "sha256": "9b623b6852a2eb622267defb98c2be883b4e29f4a1c442210aa9ecd335f40fd1"
+    },
+    {
+      "name": "model.log",
+      "sha256": "0af22c5ab69e73d12e641712b2746ac4d3aab4eb52baee533fa583a8122a8d64"
+    },
+    {
+      "name": "probe.stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "probe.stdout.log",
+      "sha256": "d64bba491bc1eb0b1c618a633e8a462d56bbe923c751a3396001d8715f30840d"
+    },
+    {
+      "name": "recorder-index.json",
+      "sha256": "5d6f1ac9e4dc69ea224922aff5d4702cd2bedea2f8391f87e0b927ae591cf680"
+    }
+  ],
+  "implementation_publication_status": "local_only_pending_owner_approval",
+  "source_revision_available_on_github": false
+}
