@@ -191,3 +191,10 @@ framework, ASR/VAD, app/runtime, bridge, notices reserve и data reserve 250 М�
 [PR #82](https://github.com/Kori-Tamashi/LifeTracker/pull/82) слит в develop4c8ccf5 после7/7success;CI develop53286108105 также7/7success. [Замороженное испытание](../research/shared-qwen3-14b-results.md) завершено:45/49 обязательных entailment и5/16 adequacy, общий корпус109/145correct с21invalid,2falseaccept и13falsereject. Все148 labeled cases и23generated checks пересчитаны по локальным оригиналам; модель остановлена. Generation16/16 прошла citation/developer review, self-check принял6/16; это не независимая приёмка и не отмена отказа verifier.
 
 Публикуется только сводка, API-отчёты остаются локально. Бюджет9 776 274 451байт остаётся проекцией, упаковка/RAM не приняты. Кандидат отклонён;production off,semantic_verified=false,Q-AI-TEXT и релиз открыты. Следующий шаг — предрегистрация другого артефакта≤10ГБ без ослабления49/49,16/16 иscore≥0,90.
+
+
+## Qwen3.5-9B Q6_K: замороженное испытание
+
+[PR #83](https://github.com/Kori-Tamashi/LifeTracker/pull/83) слит после7/7CI;developec6c6d9прошёлCI53288612480. [Другой артефакт Q6](../research/shared-qwen35-q6-results.md) испытан:46/49 обязательных entailment,12/16 adequacy;corpus128/145correct,137valid,8invalid,0falseaccept,9falsereject. Все148 labeled cases и33generatedchecks пересчитаны по локальным оригиналам. Generation16/16citationvalid;developer review14pass/1fail/1unproven,self-check принял12/16,включаянеподтверждённыйspeakerbinding. Модель остановлена.
+
+Бюджет9 624 363 027байт остаётся проекцией. Заранее заданная граница близости не выполнена;улучшение/дообучение не начиналось,контрольные inputs не стали train. Только сводка и хеши публичны,API-ответылокально. Кандидат отклонён,production off,semantic_verified=false;новый релиз не разрешён. Следующая веха — проверяемое направление защиты speaker binding/adequacy в тех же10ГБ,безподстройкипод145известныхконтролей.
