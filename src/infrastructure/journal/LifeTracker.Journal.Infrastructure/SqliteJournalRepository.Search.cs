@@ -166,12 +166,16 @@ public sealed partial class SqliteJournalRepository
                 var extraction = await ExtractionAsync(profileId, row, null, ct);
                 if (!extraction.EligibleForMemory) { continue; }
 
-                await ValidateEvidenceAsync(extraction, current: true, null, ct);
+                var sources = await ValidateEvidenceAsync(extraction, current: true, null, ct);
                 foreach (var candidate in extraction.Candidates)
                 {
                     if (personId.HasValue && candidate.PersonId != personId) { continue; }
 
-                    candidates.Add((new JournalSearchHit(extraction.Id, extraction.Revision, candidate), extraction.RecordedAt));
+                    var hit = new JournalSearchHit(extraction.Id, extraction.Revision, candidate)
+                    {
+                        Source = sources[(candidate.Evidence.MessageId, candidate.Evidence.MessageRevision)],
+                    };
+                    candidates.Add((hit, extraction.RecordedAt));
                 }
             }
             return candidates;

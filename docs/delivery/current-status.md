@@ -198,3 +198,10 @@ framework, ASR/VAD, app/runtime, bridge, notices reserve и data reserve 250 М�
 [PR #83](https://github.com/Kori-Tamashi/LifeTracker/pull/83) слит после7/7CI;developec6c6d9прошёлCI53288612480. [Другой артефакт Q6](../research/shared-qwen35-q6-results.md) испытан:46/49 обязательных entailment,12/16 adequacy;corpus128/145correct,137valid,8invalid,0falseaccept,9falsereject. Все148 labeled cases и33generatedchecks пересчитаны по локальным оригиналам. Generation16/16citationvalid;developer review14pass/1fail/1unproven,self-check принял12/16,включаянеподтверждённыйspeakerbinding. Модель остановлена.
 
 Бюджет9 624 363 027байт остаётся проекцией. Заранее заданная граница близости не выполнена;улучшение/дообучение не начиналось,контрольные inputs не стали train. Только сводка и хеши публичны,API-ответылокально. Кандидат отклонён,production off,semantic_verified=false;новый релиз не разрешён. Следующая веха — проверяемое направление защиты speaker binding/adequacy в тех же10ГБ,безподстройкипод145известныхконтролей.
+
+
+## Передача проверенного source snapshot
+
+[PR #84](https://github.com/Kori-Tamashi/LifeTracker/pull/84) слит в develop4590fbe после7/7CI53319208313. Следующий продуктовый дефект — потеря полного исходника/автора между SQLite-проверкой evidence и генератором — исправлен [на границе поиска](../research/journal-source-snapshots.md). JournalSearchHit сохраняет проверенный JournalMessage snapshot отдельно от Candidate.Subject/person/episode;новых SQL-запросов и миграций нет. Journal integration-модуль:72/72,0skip;lockedbuildбезwarnings/errors.
+
+Legacy prompt ещё не использует snapshot и по-прежнему требует замены/квалификации. Это не исправление качества Q6 и не снятие49/49,16/16,Q-AI-TEXT/independent/product gates. Следующий шаг — полный source payload с provenance и явным budget-refusal вместо молчаливой обрезки. Production AI остаётся выключенным,новый релиз не объявляется.
