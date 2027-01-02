@@ -184,3 +184,10 @@ framework, ASR/VAD, app/runtime, bridge, notices reserve и data reserve 250 М�
 Два профиля Ministral14B не прошли строгие gates: [первый результат](../research/shared-ministral14b-results.md), [канонические цитаты](../research/ministral14b-canonical-results.md). Последний дал46/49 обязательных entailment и11/16 adequacy; production off, semantic_verified=false. Владелец разрешил публикацию только сводок, полные API-отчёты остаются локально.
 
 Следующий замороженный кандидат — [Qwen3-14B IQ4_XS](../research/shared-qwen3-14b-protocol.md), проекция полного состава9 776 274 451байт с250МБ данных. Это допуск к измерению, не квалификация;49/49,16/16,score≥0,90, все регрессии и независимая приёмка сохраняются. Новый релиз пока не разрешён результатами качества.
+
+
+## Qwen3-14B IQ4_XS: результат
+
+[PR #82](https://github.com/Kori-Tamashi/LifeTracker/pull/82) слит в develop4c8ccf5 после7/7success;CI develop53286108105 также7/7success. [Замороженное испытание](../research/shared-qwen3-14b-results.md) завершено:45/49 обязательных entailment и5/16 adequacy, общий корпус109/145correct с21invalid,2falseaccept и13falsereject. Все148 labeled cases и23generated checks пересчитаны по локальным оригиналам; модель остановлена. Generation16/16 прошла citation/developer review, self-check принял6/16; это не независимая приёмка и не отмена отказа verifier.
+
+Публикуется только сводка, API-отчёты остаются локально. Бюджет9 776 274 451байт остаётся проекцией, упаковка/RAM не приняты. Кандидат отклонён;production off,semantic_verified=false,Q-AI-TEXT и релиз открыты. Следующий шаг — предрегистрация другого артефакта≤10ГБ без ослабления49/49,16/16 иscore≥0,90.
