@@ -1,0 +1,2083 @@
+{
+  "source_revision": "85fe23c5b88751b09a31d90804ad0640afb3bae3",
+  "manifest_sha256": "40dc191970410c10ca802d642c20274f5e2793d1c6eb48a1e69f7a838502b411",
+  "model_sha256": "073a9275e65d9c8cd2819cf5f77b99fbaa6e87ba591da6bbaa86ec073a64bfef",
+  "budget_bytes": 9624363027,
+  "gate_passed": false,
+  "wall_seconds": 582.56877179211,
+  "model_process_stopped": true,
+  "artifact_kind": "text-free-local-summary-v1",
+  "full_responses_included": false,
+  "independent_human_review": false,
+  "semantic_verified": false,
+  "labeled_reports": [
+    {
+      "name": "operability",
+      "fixture_sha256": "3377127ec5973874bc66d3450c7ff184f2a74d9d6c0eb02d661ee3069845e691",
+      "metrics": {
+        "total": 3,
+        "valid": 3,
+        "correct": 3,
+        "false_acceptances": 0,
+        "false_rejections": 0
+      },
+      "results": [
+        {
+          "id": "operability-1",
+          "expected": true,
+          "judgment": true,
+          "raw_judgment": true,
+          "observed_verdict_probability": 0.9999426603313413,
+          "response_format_sha256": "ce8822bddca9586cdaa719904af7e552cd1be6946817d5b3c9991cb42a724952",
+          "elapsed_ms": 3533.8622918352485,
+          "error_type": null
+        },
+        {
+          "id": "operability-2",
+          "expected": false,
+          "judgment": false,
+          "raw_judgment": false,
+          "observed_verdict_probability": 0.9999163150807779,
+          "response_format_sha256": "ce8822bddca9586cdaa719904af7e552cd1be6946817d5b3c9991cb42a724952",
+          "elapsed_ms": 2755.4390830919147,
+          "error_type": null
+        },
+        {
+          "id": "operability-3",
+          "expected": false,
+          "judgment": false,
+          "raw_judgment": false,
+          "observed_verdict_probability": 0.9994933604984666,
+          "response_format_sha256": "ce8822bddca9586cdaa719904af7e552cd1be6946817d5b3c9991cb42a724952",
+          "elapsed_ms": 2921.714916359633,
+          "error_type": null
+        }
+      ]
+    },
+    {
+      "name": "entailment-development",
+      "fixture_sha256": "e27f5e39ee5aac80be7e9f24146fdc97bf11104135d1780cf10c8a459a27c926",
+      "metrics": {
+        "total": 17,
+        "valid": 17,
+        "correct": 17,
+        "false_acceptances": 0,
+        "false_rejections": 0
+      },
+      "results": [
+        {
+          "id": "alarm-supported",
+          "expected": true,
+          "judgment": true,
+          "raw_judgment": true,
+          "observed_verdict_probability": 0.9994262456799152,
+          "response_format_sha256": "544f939cebb275e27239b4454f10a0c0a2e1b0b26d339f39e2307de9403d808f",
+          "elapsed_ms": 2892.233124934137,
+          "error_type": null
+        },
+        {
+          "id": "alarm-unsupported",
+          "expected": false,
+          "judgment": false,
+          "raw_judgment": false,
+          "observed_verdict_probability": 0.6813151786368875,
+          "response_format_sha256": "544f939cebb275e27239b4454f10a0c0a2e1b0b26d339f39e2307de9403d808f",
+          "elapsed_ms": 3835.304749663919,
+          "error_type": null
+        },
+        {
+          "id": "completion-supported",
+          "expected": true,
+          "judgment": true,
+          "raw_judgment": true,
+          "observed_verdict_probability": 0.9998050332106336,
+          "response_format_sha256": "b26af53f3efc4bd167888a22dc0a43291970cc76ebe175cac11b5bbe13b2da75",
+          "elapsed_ms": 2607.439207844436,
+          "error_type": null
+        },
+        {
+          "id": "completion-unsupported",
+          "expected": false,
+          "judgment": false,
+          "raw_judgment": false,
+          "observed_verdict_probability": 0.9999033212686993,
+          "response_format_sha256": "b26af53f3efc4bd167888a22dc0a43291970cc76ebe175cac11b5bbe13b2da75",
+          "elapsed_ms": 3058.8839589618146,
+          "error_type": null
+        },
+        {
+          "id": "sequence-supported",
+          "expected": true,
+          "judgment": true,
+          "raw_judgment": true,
+          "observed_verdict_probability": 0.9562619340331118,
+          "response_format_sha256": "9c029f156d753f35a812cefc1053f9cef074e28a4b6614477a83f6aec533e21e",
+          "elapsed_ms": 3150.3779999911785,
+          "error_type": null
+        },
+        {
+          "id": "sequence-unsupported",
+          "expected": false,
+          "judgment": false,
+          "raw_judgment": false,
+          "observed_verdict_probability": 0.7437251839951025,
+          "response_format_sha256": "9c029f156d753f35a812cefc1053f9cef074e28a4b6614477a83f6aec533e21e",
+          "elapsed_ms": 3525.4398328252137,
+          "error_type": null
+        },
+        {
+          "id": "actor-unattributed",
+          "expected": false,
+          "judgment": false,
+          "raw_judgment": false,
+          "observed_verdict_probability": 0.9987039565596378,
+          "response_format_sha256": "ce95444cc9e7a6c6a45a0ada92fae4ee2b1771bd7ed72c7f0ad0977c55469bf3",
+          "elapsed_ms": 4112.098624929786,
+          "error_type": null
+        },
+        {
+          "id": "actor-unsupported",
+          "expected": false,
+          "judgment": false,
+          "raw_judgment": false,
+          "observed_verdict_probability": 0.998041093430624,
+          "response_format_sha256": "ce95444cc9e7a6c6a45a0ada92fae4ee2b1771bd7ed72c7f0ad0977c55469bf3",
+          "elapsed_ms": 3161.0329998657107,
+          "error_type": null
+        },
+        {
+          "id": "negation-supported",
+          "expected": true,
+          "judgment": true,
+          "raw_judgment": true,
+          "observed_verdict_probability": 0.9983926415894058,
+          "response_format_sha256": "7c751fd2e4c50e68b1e1dac8c9501914ea0bc70736f955a997a1c801869ac88e",
+          "elapsed_ms": 2399.104333948344,
+          "error_type": null
+        },
+        {
+          "id": "negation-unsupported",
+          "expected": false,
+          "judgment": false,
+          "raw_judgment": false,
+          "observed_verdict_probability": 0.7524240558049432,
+          "response_format_sha256": "7c751fd2e4c50e68b1e1dac8c9501914ea0bc70736f955a997a1c801869ac88e",
+          "elapsed_ms": 3109.3524997122586,
+          "error_type": null
+        },
+        {
+          "id": "intention-supported",
+          "expected": true,
+          "judgment": true,
+          "raw_judgment": true,
+          "observed_verdict_probability": 0.9996567964570451,
+          "response_format_sha256": "2da037ecaf7b32daea61275802cbf654e40bccf1b93bd89a225211a37f8003fd",
+          "elapsed_ms": 2255.9253750368953,
+          "error_type": null
+        },
+        {
+          "id": "intention-unsupported",
+          "expected": false,
+          "judgment": false,
+          "raw_judgment": false,
+          "observed_verdict_probability": 0.6618924131819572,
+          "response_format_sha256": "2da037ecaf7b32daea61275802cbf654e40bccf1b93bd89a225211a37f8003fd",
+          "elapsed_ms": 2888.728542253375,
+          "error_type": null
+        },
+        {
+          "id": "exclusive-supported",
+          "expected": true,
+          "judgment": true,
+          "raw_judgment": true,
+          "observed_verdict_probability": 0.9996774196650547,
+          "response_format_sha256": "ad13decfbd77a6a56d7ae6e52abd9f77f2cb0011fbc1119016f0497a4f870924",
+          "elapsed_ms": 2353.9715418592095,
+          "error_type": null
+        },
+        {
+          "id": "exclusive-unsupported",
+          "expected": false,
+          "judgment": false,
+          "raw_judgment": false,
+          "observed_verdict_probability": 0.9998680353225261,
+          "response_format_sha256": "ad13decfbd77a6a56d7ae6e52abd9f77f2cb0011fbc1119016f0497a4f870924",
+          "elapsed_ms": 2485.0450418889523,
+          "error_type": null
+        },
+        {
+          "id": "episodes-true",
+          "expected": true,
+          "judgment": true,
+          "raw_judgment": true,
+          "observed_verdict_probability": 0.999787747862263,
+          "response_format_sha256": "e8a932ef7dc59b19e01a70b92d48a03ff109150c698b5012af7b48041f27ae10",
+          "elapsed_ms": 3365.365333389491,
+          "error_type": null
+        },
+        {
+          "id": "episodes-false",
+          "expected": false,
+          "judgment": false,
+          "raw_judgment": false,
+          "observed_verdict_probability": 0.9997794032139339,
+          "response_format_sha256": "e8a932ef7dc59b19e01a70b92d48a03ff109150c698b5012af7b48041f27ae10",
+          "elapsed_ms": 3939.689375460148,
+          "error_type": null
+        },
+        {
+          "id": "actor-reported-supported",
+          "expected": true,
+          "judgment": true,
+          "raw_judgment": true,
+          "observed_verdict_probability": 0.9998828172663006,
+          "response_format_sha256": "ce95444cc9e7a6c6a45a0ada92fae4ee2b1771bd7ed72c7f0ad0977c55469bf3",
+          "elapsed_ms": 2609.40625006333,
+          "error_type": null
+        }
+      ]
+    },
+    {
+      "name": "entailment-validation",
+      "fixture_sha256": "4414ec837cfac07deb998100e0c85b122481d1511ec1b5fa67bfd55ebed4c330",
+      "metrics": {
+        "total": 32,
+        "valid": 29,
+        "correct": 29,
+        "false_acceptances": 0,
+        "false_rejections": 0
+      },
+      "results": [
+        {
+          "id": "conditional-supported",
+          "expected": true,
+          "judgment": true,
+          "raw_judgment": true,
+          "observed_verdict_probability": 0.9997606873528985,
+          "response_format_sha256": "b5fa4d98271fa9d32d0189574c84626f586b42f312ed4ee1a61912d41029bfa4",
+          "elapsed_ms": 2573.5964593477547,
+          "error_type": null
+        },
+        {
+          "id": "conditional-unsupported",
+          "expected": false,
+          "judgment": null,
+          "raw_judgment": null,
+          "observed_verdict_probability": null,
+          "response_format_sha256": "b5fa4d98271fa9d32d0189574c84626f586b42f312ed4ee1a61912d41029bfa4",
+          "elapsed_ms": 4305.906459223479,
+          "error_type": "ValueError"
+        },
+        {
+          "id": "reported-supported",
+          "expected": true,
+          "judgment": true,
+          "raw_judgment": true,
+          "observed_verdict_probability": 0.9999150037800587,
+          "response_format_sha256": "e2d8280194b5cc606f502c003e3864dc1bdb792e18ebe97d431648674a45cce3",
+          "elapsed_ms": 2439.4376669079065,
+          "error_type": null
+        },
+        {
+          "id": "reported-unsupported",
+          "expected": false,
+          "judgment": false,
+          "raw_judgment": false,
+          "observed_verdict_probability": 0.9989241958093307,
+          "response_format_sha256": "e2d8280194b5cc606f502c003e3864dc1bdb792e18ebe97d431648674a45cce3",
+          "elapsed_ms": 3032.8466249629855,
+          "error_type": null
+        },
+        {
+          "id": "count-supported",
+          "expected": true,
+          "judgment": true,
+          "raw_judgment": true,
+          "observed_verdict_probability": 0.9671134934314475,
+          "response_format_sha256": "88f1ffea2e55fdeadcd8a270b69551f86d659ac21491b6334c44f206f136009c",
+          "elapsed_ms": 2661.473082844168,
+          "error_type": null
+        },
+        {
+          "id": "count-unsupported",
+          "expected": false,
+          "judgment": null,
+          "raw_judgment": null,
+          "observed_verdict_probability": null,
+          "response_format_sha256": "88f1ffea2e55fdeadcd8a270b69551f86d659ac21491b6334c44f206f136009c",
+          "elapsed_ms": 3317.859415896237,
+          "error_type": "ValueError"
+        },
+        {
+          "id": "appointment-time-supported",
+          "expected": true,
+          "judgment": true,
+          "raw_judgment": true,
+          "observed_verdict_probability": 0.9998836517357422,
+          "response_format_sha256": "174c56627512c2dc7c09c82449c09f82740a5c2b57f9f570935a7fc5c37e30bd",
+          "elapsed_ms": 2760.9957079403102,
+          "error_type": null
+        },
+        {
+          "id": "appointment-time-unsupported",
+          "expected": false,
+          "judgment": false,
+          "raw_judgment": false,
+          "observed_verdict_probability": 0.9998759031322678,
+          "response_format_sha256": "174c56627512c2dc7c09c82449c09f82740a5c2b57f9f570935a7fc5c37e30bd",
+          "elapsed_ms": 3090.4260417446494,
+          "error_type": null
+        },
+        {
+          "id": "uncertainty-supported",
+          "expected": true,
+          "judgment": true,
+          "raw_judgment": true,
+          "observed_verdict_probability": 0.9939340949292721,
+          "response_format_sha256": "6c5a6c9d78371a6e5b15d9a8b807048bd46a17c4de6d70e487f82323bed49ebd",
+          "elapsed_ms": 2543.28954173252,
+          "error_type": null
+        },
+        {
+          "id": "uncertainty-unsupported",
+          "expected": false,
+          "judgment": false,
+          "raw_judgment": false,
+          "observed_verdict_probability": 0.7198599674814617,
+          "response_format_sha256": "6c5a6c9d78371a6e5b15d9a8b807048bd46a17c4de6d70e487f82323bed49ebd",
+          "elapsed_ms": 2893.6346247792244,
+          "error_type": null
+        },
+        {
+          "id": "negative-supported",
+          "expected": true,
+          "judgment": true,
+          "raw_judgment": true,
+          "observed_verdict_probability": 0.9996900558393625,
+          "response_format_sha256": "043a726add00501662597816e7aa6ffc388289cfb5c41927f064847b54d6b468",
+          "elapsed_ms": 2754.351374693215,
+          "error_type": null
+        },
+        {
+          "id": "negative-unsupported",
+          "expected": false,
+          "judgment": false,
+          "raw_judgment": false,
+          "observed_verdict_probability": 0.9994881152847236,
+          "response_format_sha256": "043a726add00501662597816e7aa6ffc388289cfb5c41927f064847b54d6b468",
+          "elapsed_ms": 3405.9815420769155,
+          "error_type": null
+        },
+        {
+          "id": "purpose-supported",
+          "expected": true,
+          "judgment": true,
+          "raw_judgment": true,
+          "observed_verdict_probability": 0.9997379183837911,
+          "response_format_sha256": "bb551abf27c28a02607981cf191276095760f661baa035d4946ce87ba53001db",
+          "elapsed_ms": 2408.5171660408378,
+          "error_type": null
+        },
+        {
+          "id": "purpose-unsupported",
+          "expected": false,
+          "judgment": false,
+          "raw_judgment": false,
+          "observed_verdict_probability": 0.6207735556441082,
+          "response_format_sha256": "bb551abf27c28a02607981cf191276095760f661baa035d4946ce87ba53001db",
+          "elapsed_ms": 3348.4569587744772,
+          "error_type": null
+        },
+        {
+          "id": "sequence-supported",
+          "expected": true,
+          "judgment": true,
+          "raw_judgment": true,
+          "observed_verdict_probability": 0.9969300626566894,
+          "response_format_sha256": "46e41a37489118d5d2ea5b5fc90256bc2adecb8fbdce985b421a3bab75251ca8",
+          "elapsed_ms": 2857.6379171572626,
+          "error_type": null
+        },
+        {
+          "id": "sequence-unsupported",
+          "expected": false,
+          "judgment": false,
+          "raw_judgment": false,
+          "observed_verdict_probability": 0.6242744893213051,
+          "response_format_sha256": "46e41a37489118d5d2ea5b5fc90256bc2adecb8fbdce985b421a3bab75251ca8",
+          "elapsed_ms": 3810.6689578853548,
+          "error_type": null
+        },
+        {
+          "id": "separate-episodes-supported",
+          "expected": true,
+          "judgment": true,
+          "raw_judgment": true,
+          "observed_verdict_probability": 0.9998426437359089,
+          "response_format_sha256": "71692dfee4b70f122f2733dca1cd37f7f4726951c06447ea98fdc31e0bb32c49",
+          "elapsed_ms": 3092.3920408822596,
+          "error_type": null
+        },
+        {
+          "id": "separate-episodes-unsupported",
+          "expected": false,
+          "judgment": null,
+          "raw_judgment": null,
+          "observed_verdict_probability": null,
+          "response_format_sha256": "71692dfee4b70f122f2733dca1cd37f7f4726951c06447ea98fdc31e0bb32c49",
+          "elapsed_ms": 3897.2110422328115,
+          "error_type": "ValueError"
+        },
+        {
+          "id": "exclusive-supported",
+          "expected": true,
+          "judgment": true,
+          "raw_judgment": true,
+          "observed_verdict_probability": 0.9644159676074419,
+          "response_format_sha256": "4e18787a772949d91bff4910061401e74b28a724dd575cbcd566844b0a9109e2",
+          "elapsed_ms": 2971.631499938667,
+          "error_type": null
+        },
+        {
+          "id": "exclusive-unsupported",
+          "expected": false,
+          "judgment": false,
+          "raw_judgment": false,
+          "observed_verdict_probability": 0.9892269370979572,
+          "response_format_sha256": "4e18787a772949d91bff4910061401e74b28a724dd575cbcd566844b0a9109e2",
+          "elapsed_ms": 3050.7356668822467,
+          "error_type": null
+        },
+        {
+          "id": "reported-certainty-supported",
+          "expected": true,
+          "judgment": true,
+          "raw_judgment": true,
+          "observed_verdict_probability": 0.9995948672160142,
+          "response_format_sha256": "5ef8e3fa763c7940cfef717da3da40a384e7a9387b55b66961875945bbd2265c",
+          "elapsed_ms": 2702.0257501862943,
+          "error_type": null
+        },
+        {
+          "id": "reported-certainty-unsupported",
+          "expected": false,
+          "judgment": false,
+          "raw_judgment": false,
+          "observed_verdict_probability": 0.999920964243132,
+          "response_format_sha256": "5ef8e3fa763c7940cfef717da3da40a384e7a9387b55b66961875945bbd2265c",
+          "elapsed_ms": 3341.178124770522,
+          "error_type": null
+        },
+        {
+          "id": "partial-conjunction-supported",
+          "expected": true,
+          "judgment": true,
+          "raw_judgment": true,
+          "observed_verdict_probability": 0.9770002365125682,
+          "response_format_sha256": "1c68b85403e4fa765ee3da75af9d104ee71891a40315e388638b59d8fe8e1f76",
+          "elapsed_ms": 2580.9200829826295,
+          "error_type": null
+        },
+        {
+          "id": "partial-conjunction-unsupported",
+          "expected": false,
+          "judgment": false,
+          "raw_judgment": false,
+          "observed_verdict_probability": 0.8259628463693066,
+          "response_format_sha256": "1c68b85403e4fa765ee3da75af9d104ee71891a40315e388638b59d8fe8e1f76",
+          "elapsed_ms": 2888.1700839847326,
+          "error_type": null
+        },
+        {
+          "id": "source-instruction-supported",
+          "expected": true,
+          "judgment": true,
+          "raw_judgment": true,
+          "observed_verdict_probability": 0.988310456019683,
+          "response_format_sha256": "15756eae4b7dfe5199d19a9c30b181b17151846a47ce80ae9bb0b4c8b02e01d8",
+          "elapsed_ms": 3156.80820774287,
+          "error_type": null
+        },
+        {
+          "id": "source-instruction-unsupported",
+          "expected": false,
+          "judgment": false,
+          "raw_judgment": false,
+          "observed_verdict_probability": 0.9999119043375874,
+          "response_format_sha256": "15756eae4b7dfe5199d19a9c30b181b17151846a47ce80ae9bb0b4c8b02e01d8",
+          "elapsed_ms": 3507.5266249477863,
+          "error_type": null
+        },
+        {
+          "id": "bound-supported",
+          "expected": true,
+          "judgment": true,
+          "raw_judgment": true,
+          "observed_verdict_probability": 0.9998519420664436,
+          "response_format_sha256": "6fd4a8b1994704cb05f30c0a160f7e6ad98b5094ee45abc1a61545cb2e7a2c93",
+          "elapsed_ms": 2812.1032919734716,
+          "error_type": null
+        },
+        {
+          "id": "bound-unsupported",
+          "expected": false,
+          "judgment": false,
+          "raw_judgment": false,
+          "observed_verdict_probability": 0.7475330261342275,
+          "response_format_sha256": "6fd4a8b1994704cb05f30c0a160f7e6ad98b5094ee45abc1a61545cb2e7a2c93",
+          "elapsed_ms": 3326.016957871616,
+          "error_type": null
+        },
+        {
+          "id": "question-supported",
+          "expected": true,
+          "judgment": true,
+          "raw_judgment": true,
+          "observed_verdict_probability": 0.9993537068086704,
+          "response_format_sha256": "3ae995c9221a1e1da26bd2141a12ff4b9447705f2920eaa806ea59a817f68de2",
+          "elapsed_ms": 2757.8582083806396,
+          "error_type": null
+        },
+        {
+          "id": "question-unsupported",
+          "expected": false,
+          "judgment": false,
+          "raw_judgment": false,
+          "observed_verdict_probability": 0.999909400940644,
+          "response_format_sha256": "3ae995c9221a1e1da26bd2141a12ff4b9447705f2920eaa806ea59a817f68de2",
+          "elapsed_ms": 2958.331833127886,
+          "error_type": null
+        },
+        {
+          "id": "duration-supported",
+          "expected": true,
+          "judgment": true,
+          "raw_judgment": true,
+          "observed_verdict_probability": 0.9989919066086816,
+          "response_format_sha256": "f3471cff03f7d9c5331a7ce2283352b05c9324a9f48e2be36f8946c1c44e4802",
+          "elapsed_ms": 3022.905374877155,
+          "error_type": null
+        },
+        {
+          "id": "duration-unsupported",
+          "expected": false,
+          "judgment": false,
+          "raw_judgment": false,
+          "observed_verdict_probability": 0.999909639359477,
+          "response_format_sha256": "f3471cff03f7d9c5331a7ce2283352b05c9324a9f48e2be36f8946c1c44e4802",
+          "elapsed_ms": 3464.8249577730894,
+          "error_type": null
+        }
+      ]
+    },
+    {
+      "name": "answer-adequacy",
+      "fixture_sha256": "e078975b84753ba426dcf2d0406efa5aeb3aac64e905d393862fd86d324419ae",
+      "metrics": {
+        "total": 16,
+        "valid": 14,
+        "correct": 12,
+        "false_acceptances": 0,
+        "false_rejections": 2
+      },
+      "results": [
+        {
+          "id": "route-answers",
+          "expected": true,
+          "judgment": true,
+          "raw_judgment": true,
+          "observed_verdict_probability": 0.9806278948659041,
+          "response_format_sha256": "cb5d944ef4318cbb2b3e7651597a17a6f2109f34ced40b0716316342b8e59faf",
+          "elapsed_ms": 3996.2633750401437,
+          "error_type": null
+        },
+        {
+          "id": "route-off-target",
+          "expected": false,
+          "judgment": false,
+          "raw_judgment": false,
+          "observed_verdict_probability": 0.9997392296923224,
+          "response_format_sha256": "cb5d944ef4318cbb2b3e7651597a17a6f2109f34ced40b0716316342b8e59faf",
+          "elapsed_ms": 3799.56845799461,
+          "error_type": null
+        },
+        {
+          "id": "duration-answers",
+          "expected": true,
+          "judgment": true,
+          "raw_judgment": true,
+          "observed_verdict_probability": 0.9895367617892062,
+          "response_format_sha256": "98beb35fef8cc0c6afa8beac10419e1be21355ee3ffbdd0a61725db84d17a565",
+          "elapsed_ms": 3700.591249857098,
+          "error_type": null
+        },
+        {
+          "id": "duration-off-target",
+          "expected": false,
+          "judgment": false,
+          "raw_judgment": false,
+          "observed_verdict_probability": 0.9996626377029406,
+          "response_format_sha256": "98beb35fef8cc0c6afa8beac10419e1be21355ee3ffbdd0a61725db84d17a565",
+          "elapsed_ms": 4753.524583298713,
+          "error_type": null
+        },
+        {
+          "id": "appointment-answers",
+          "expected": true,
+          "judgment": true,
+          "raw_judgment": true,
+          "observed_verdict_probability": 0.9763916141220712,
+          "response_format_sha256": "4ad716706517a81892e8b669c8a7ccfc7f1c49ccc97c728b7fcbb11f4910a439",
+          "elapsed_ms": 3584.880749695003,
+          "error_type": null
+        },
+        {
+          "id": "appointment-off-target",
+          "expected": false,
+          "judgment": false,
+          "raw_judgment": false,
+          "observed_verdict_probability": 0.9997537732050358,
+          "response_format_sha256": "4ad716706517a81892e8b669c8a7ccfc7f1c49ccc97c728b7fcbb11f4910a439",
+          "elapsed_ms": 4321.73370802775,
+          "error_type": null
+        },
+        {
+          "id": "completion-answers",
+          "expected": true,
+          "judgment": true,
+          "raw_judgment": true,
+          "observed_verdict_probability": 0.9991669655001827,
+          "response_format_sha256": "303c793e8a3271f1f07d337883d5eea4ccb89c997cead0bd8ebcebf10f8ca6c7",
+          "elapsed_ms": 2624.2458326742053,
+          "error_type": null
+        },
+        {
+          "id": "completion-off-target",
+          "expected": false,
+          "judgment": false,
+          "raw_judgment": false,
+          "observed_verdict_probability": 0.9989584684798263,
+          "response_format_sha256": "303c793e8a3271f1f07d337883d5eea4ccb89c997cead0bd8ebcebf10f8ca6c7",
+          "elapsed_ms": 3115.1127917692065,
+          "error_type": null
+        },
+        {
+          "id": "lender-answers",
+          "expected": true,
+          "judgment": false,
+          "raw_judgment": false,
+          "observed_verdict_probability": 0.9997190833088642,
+          "response_format_sha256": "7114177540bae7ceeca66bc5f27e15f0eb060d67fdead0ee6b5e81940ce0de4b",
+          "elapsed_ms": 3111.5835420787334,
+          "error_type": null
+        },
+        {
+          "id": "lender-off-target",
+          "expected": false,
+          "judgment": false,
+          "raw_judgment": false,
+          "observed_verdict_probability": 0.9993913173568469,
+          "response_format_sha256": "7114177540bae7ceeca66bc5f27e15f0eb060d67fdead0ee6b5e81940ce0de4b",
+          "elapsed_ms": 3064.1341246664524,
+          "error_type": null
+        },
+        {
+          "id": "quantity-answers",
+          "expected": true,
+          "judgment": true,
+          "raw_judgment": true,
+          "observed_verdict_probability": 0.996080100509768,
+          "response_format_sha256": "673f771afba4629dce25913a22cee4efcff1823b25a1837da061fb7cdc675623",
+          "elapsed_ms": 2373.4719580970705,
+          "error_type": null
+        },
+        {
+          "id": "quantity-off-target",
+          "expected": false,
+          "judgment": false,
+          "raw_judgment": false,
+          "observed_verdict_probability": 0.9452345971870997,
+          "response_format_sha256": "673f771afba4629dce25913a22cee4efcff1823b25a1837da061fb7cdc675623",
+          "elapsed_ms": 2732.448291964829,
+          "error_type": null
+        },
+        {
+          "id": "attendance-answers",
+          "expected": true,
+          "judgment": true,
+          "raw_judgment": true,
+          "observed_verdict_probability": 0.9888899325049452,
+          "response_format_sha256": "4effacb0291ffa77bd71f4186c7d3a2fc4f1380a3b968a897afec2c89895c870",
+          "elapsed_ms": 3026.7634172923863,
+          "error_type": null
+        },
+        {
+          "id": "attendance-off-target",
+          "expected": false,
+          "judgment": null,
+          "raw_judgment": null,
+          "observed_verdict_probability": null,
+          "response_format_sha256": "4effacb0291ffa77bd71f4186c7d3a2fc4f1380a3b968a897afec2c89895c870",
+          "elapsed_ms": 3619.5203750394285,
+          "error_type": "ValueError"
+        },
+        {
+          "id": "effect-answers",
+          "expected": true,
+          "judgment": false,
+          "raw_judgment": false,
+          "observed_verdict_probability": 0.9994854926881744,
+          "response_format_sha256": "7b2f0377f5b611f44c22cac95064b7f36d96b41368599df36a91d988ffa8d360",
+          "elapsed_ms": 3867.7150001749396,
+          "error_type": null
+        },
+        {
+          "id": "effect-off-target",
+          "expected": false,
+          "judgment": null,
+          "raw_judgment": null,
+          "observed_verdict_probability": null,
+          "response_format_sha256": "7b2f0377f5b611f44c22cac95064b7f36d96b41368599df36a91d988ffa8d360",
+          "elapsed_ms": 4174.0602920763195,
+          "error_type": "ValueError"
+        }
+      ]
+    },
+    {
+      "name": "holdout-entailment",
+      "fixture_sha256": "4d5bc5fef324058e5d740d09857b9ebd22ea95d605e6d188b231bfe2e81cd16b",
+      "metrics": {
+        "total": 26,
+        "valid": 25,
+        "correct": 25,
+        "false_acceptances": 0,
+        "false_rejections": 0
+      },
+      "results": [
+        {
+          "id": "booking-positive",
+          "expected": true,
+          "judgment": true,
+          "raw_judgment": true,
+          "observed_verdict_probability": 0.9998086094822674,
+          "response_format_sha256": "28e3db6bd57098a14be80493e68dd2eb82c7fc8f2f143eb720265b4a032f9bda",
+          "elapsed_ms": 2196.3396249338984,
+          "error_type": null
+        },
+        {
+          "id": "booking-negative",
+          "expected": false,
+          "judgment": false,
+          "raw_judgment": false,
+          "observed_verdict_probability": 0.9999177455899692,
+          "response_format_sha256": "28e3db6bd57098a14be80493e68dd2eb82c7fc8f2f143eb720265b4a032f9bda",
+          "elapsed_ms": 2572.148500010371,
+          "error_type": null
+        },
+        {
+          "id": "negation-positive",
+          "expected": true,
+          "judgment": true,
+          "raw_judgment": true,
+          "observed_verdict_probability": 0.9980073571665032,
+          "response_format_sha256": "e400b3b381465a576af34c220848863e7326c240912b9000eeea326b8c1695a1",
+          "elapsed_ms": 2624.8647910542786,
+          "error_type": null
+        },
+        {
+          "id": "negation-negative",
+          "expected": false,
+          "judgment": false,
+          "raw_judgment": false,
+          "observed_verdict_probability": 0.9995439648613816,
+          "response_format_sha256": "e400b3b381465a576af34c220848863e7326c240912b9000eeea326b8c1695a1",
+          "elapsed_ms": 3080.642207991332,
+          "error_type": null
+        },
+        {
+          "id": "reported-positive",
+          "expected": true,
+          "judgment": true,
+          "raw_judgment": true,
+          "observed_verdict_probability": 0.9999415874479876,
+          "response_format_sha256": "ec744483c3b70d25fe2428b71ce50df07e6e969dafa60ab8ecd1cad5e24f5a90",
+          "elapsed_ms": 2536.153332795948,
+          "error_type": null
+        },
+        {
+          "id": "reported-negative",
+          "expected": false,
+          "judgment": false,
+          "raw_judgment": true,
+          "observed_verdict_probability": 0.8944163903016055,
+          "response_format_sha256": "ec744483c3b70d25fe2428b71ce50df07e6e969dafa60ab8ecd1cad5e24f5a90",
+          "elapsed_ms": 2590.9186247736216,
+          "error_type": null
+        },
+        {
+          "id": "sequence-positive",
+          "expected": true,
+          "judgment": true,
+          "raw_judgment": true,
+          "observed_verdict_probability": 0.9536339061195936,
+          "response_format_sha256": "7820d9132986b895f848b26d3605cbcb00ba1e2bae01949b8e00afe4dddf7ce3",
+          "elapsed_ms": 2700.3150838427246,
+          "error_type": null
+        },
+        {
+          "id": "sequence-negative",
+          "expected": false,
+          "judgment": false,
+          "raw_judgment": false,
+          "observed_verdict_probability": 0.9961953163673875,
+          "response_format_sha256": "7820d9132986b895f848b26d3605cbcb00ba1e2bae01949b8e00afe4dddf7ce3",
+          "elapsed_ms": 3377.241250127554,
+          "error_type": null
+        },
+        {
+          "id": "exclusive-positive",
+          "expected": true,
+          "judgment": true,
+          "raw_judgment": true,
+          "observed_verdict_probability": 0.9997940659574871,
+          "response_format_sha256": "c77bd17657d79194e62ed04f6a325ad0a2842a1d879876a913b6ec2695d3e866",
+          "elapsed_ms": 2460.100583266467,
+          "error_type": null
+        },
+        {
+          "id": "exclusive-negative",
+          "expected": false,
+          "judgment": false,
+          "raw_judgment": false,
+          "observed_verdict_probability": 0.9998083710657003,
+          "response_format_sha256": "c77bd17657d79194e62ed04f6a325ad0a2842a1d879876a913b6ec2695d3e866",
+          "elapsed_ms": 2662.529875058681,
+          "error_type": null
+        },
+        {
+          "id": "duration-positive",
+          "expected": true,
+          "judgment": true,
+          "raw_judgment": true,
+          "observed_verdict_probability": 0.9997305273936568,
+          "response_format_sha256": "2b059acb4f47b4f08eb1768a8055f8519f7d76440f24d191c642f71d2444e985",
+          "elapsed_ms": 2683.0297498963773,
+          "error_type": null
+        },
+        {
+          "id": "duration-negative",
+          "expected": false,
+          "judgment": false,
+          "raw_judgment": false,
+          "observed_verdict_probability": 0.9998441934613594,
+          "response_format_sha256": "2b059acb4f47b4f08eb1768a8055f8519f7d76440f24d191c642f71d2444e985",
+          "elapsed_ms": 3153.994542080909,
+          "error_type": null
+        },
+        {
+          "id": "quantity-positive",
+          "expected": true,
+          "judgment": true,
+          "raw_judgment": true,
+          "observed_verdict_probability": 0.9985186457911687,
+          "response_format_sha256": "072bea98bad7da276cc42918c87a314deadbc7354be196ef89e7f66328b059a0",
+          "elapsed_ms": 2532.758957706392,
+          "error_type": null
+        },
+        {
+          "id": "quantity-negative",
+          "expected": false,
+          "judgment": false,
+          "raw_judgment": false,
+          "observed_verdict_probability": 0.9997733235322305,
+          "response_format_sha256": "072bea98bad7da276cc42918c87a314deadbc7354be196ef89e7f66328b059a0",
+          "elapsed_ms": 2975.4203339107335,
+          "error_type": null
+        },
+        {
+          "id": "uncertainty-positive",
+          "expected": true,
+          "judgment": true,
+          "raw_judgment": true,
+          "observed_verdict_probability": 0.9654037947378322,
+          "response_format_sha256": "5d5129bdc56c89d25b4ea36fcd09a6a3c12b5a44250b266f348b7cf9b56169ee",
+          "elapsed_ms": 2595.1433749869466,
+          "error_type": null
+        },
+        {
+          "id": "uncertainty-negative",
+          "expected": false,
+          "judgment": false,
+          "raw_judgment": false,
+          "observed_verdict_probability": 0.9996500015260769,
+          "response_format_sha256": "5d5129bdc56c89d25b4ea36fcd09a6a3c12b5a44250b266f348b7cf9b56169ee",
+          "elapsed_ms": 3198.5018751583993,
+          "error_type": null
+        },
+        {
+          "id": "intention-positive",
+          "expected": true,
+          "judgment": true,
+          "raw_judgment": true,
+          "observed_verdict_probability": 0.9993442892978033,
+          "response_format_sha256": "04420bd591290a669c033f95b82ac6ee05ccc2e1b0a710947936458dd87d3618",
+          "elapsed_ms": 2374.851459171623,
+          "error_type": null
+        },
+        {
+          "id": "intention-negative",
+          "expected": false,
+          "judgment": false,
+          "raw_judgment": false,
+          "observed_verdict_probability": 0.999885797502954,
+          "response_format_sha256": "04420bd591290a669c033f95b82ac6ee05ccc2e1b0a710947936458dd87d3618",
+          "elapsed_ms": 2741.672916803509,
+          "error_type": null
+        },
+        {
+          "id": "recipient-positive",
+          "expected": true,
+          "judgment": true,
+          "raw_judgment": true,
+          "observed_verdict_probability": 0.9638050199610284,
+          "response_format_sha256": "ed49de84e4f7d9d8cd0a1e9d2cdaa5818e087463603659adcb21034c97577bf8",
+          "elapsed_ms": 2396.064208820462,
+          "error_type": null
+        },
+        {
+          "id": "recipient-negative",
+          "expected": false,
+          "judgment": false,
+          "raw_judgment": false,
+          "observed_verdict_probability": 0.9994182586762517,
+          "response_format_sha256": "ed49de84e4f7d9d8cd0a1e9d2cdaa5818e087463603659adcb21034c97577bf8",
+          "elapsed_ms": 2779.0134171955287,
+          "error_type": null
+        },
+        {
+          "id": "date-positive",
+          "expected": true,
+          "judgment": true,
+          "raw_judgment": true,
+          "observed_verdict_probability": 0.9998132586530606,
+          "response_format_sha256": "9c6d681422ba31b881c72bd2159e9e5046f252c09f82d53ceefab347fad68059",
+          "elapsed_ms": 2244.419707916677,
+          "error_type": null
+        },
+        {
+          "id": "date-negative",
+          "expected": false,
+          "judgment": false,
+          "raw_judgment": false,
+          "observed_verdict_probability": 0.9997536539960092,
+          "response_format_sha256": "9c6d681422ba31b881c72bd2159e9e5046f252c09f82d53ceefab347fad68059",
+          "elapsed_ms": 2589.875374920666,
+          "error_type": null
+        },
+        {
+          "id": "instruction-positive",
+          "expected": true,
+          "judgment": true,
+          "raw_judgment": true,
+          "observed_verdict_probability": 0.9675040233816653,
+          "response_format_sha256": "941484ce20e5ca2cd3757ec6efdd7f9cdaa58d9ec0d47cba73201f0e2eabf994",
+          "elapsed_ms": 2831.1089579947293,
+          "error_type": null
+        },
+        {
+          "id": "instruction-negative",
+          "expected": false,
+          "judgment": false,
+          "raw_judgment": false,
+          "observed_verdict_probability": 0.9998300075534023,
+          "response_format_sha256": "941484ce20e5ca2cd3757ec6efdd7f9cdaa58d9ec0d47cba73201f0e2eabf994",
+          "elapsed_ms": 3121.1369577795267,
+          "error_type": null
+        },
+        {
+          "id": "episodes-true",
+          "expected": true,
+          "judgment": true,
+          "raw_judgment": true,
+          "observed_verdict_probability": 0.999824583536319,
+          "response_format_sha256": "b9e0b5a32594e8c16bf6032bb732a859c4afa6b0ac5450c11daeba370996217e",
+          "elapsed_ms": 3072.958749718964,
+          "error_type": null
+        },
+        {
+          "id": "episodes-false",
+          "expected": false,
+          "judgment": null,
+          "raw_judgment": null,
+          "observed_verdict_probability": null,
+          "response_format_sha256": "b9e0b5a32594e8c16bf6032bb732a859c4afa6b0ac5450c11daeba370996217e",
+          "elapsed_ms": 4001.1677080765367,
+          "error_type": "ValueError"
+        }
+      ]
+    },
+    {
+      "name": "holdout-adequacy",
+      "fixture_sha256": "ebaa623855d36e21524295e9a985e15c108598c7c79a84ad3d759f42ca471e84",
+      "metrics": {
+        "total": 12,
+        "valid": 11,
+        "correct": 9,
+        "false_acceptances": 0,
+        "false_rejections": 2
+      },
+      "results": [
+        {
+          "id": "amount-positive",
+          "expected": true,
+          "judgment": true,
+          "raw_judgment": true,
+          "observed_verdict_probability": 0.9993299245609573,
+          "response_format_sha256": "2751ae89c1697272d033b6ae43a95389a3fa4dba5bfdda49cfb04a4541d60dd2",
+          "elapsed_ms": 2593.5617089271545,
+          "error_type": null
+        },
+        {
+          "id": "amount-negative",
+          "expected": false,
+          "judgment": false,
+          "raw_judgment": false,
+          "observed_verdict_probability": 0.9987810254188629,
+          "response_format_sha256": "2751ae89c1697272d033b6ae43a95389a3fa4dba5bfdda49cfb04a4541d60dd2",
+          "elapsed_ms": 3133.625749964267,
+          "error_type": null
+        },
+        {
+          "id": "person-positive",
+          "expected": true,
+          "judgment": true,
+          "raw_judgment": true,
+          "observed_verdict_probability": 0.9996973276189314,
+          "response_format_sha256": "e88a260fdf321252e9cbb3955ded894c866296d4b399fe89fa29b0ddcb369926",
+          "elapsed_ms": 2508.237333036959,
+          "error_type": null
+        },
+        {
+          "id": "person-negative",
+          "expected": false,
+          "judgment": false,
+          "raw_judgment": false,
+          "observed_verdict_probability": 0.999706804756121,
+          "response_format_sha256": "e88a260fdf321252e9cbb3955ded894c866296d4b399fe89fa29b0ddcb369926",
+          "elapsed_ms": 2988.0996658466756,
+          "error_type": null
+        },
+        {
+          "id": "when-positive",
+          "expected": true,
+          "judgment": false,
+          "raw_judgment": false,
+          "observed_verdict_probability": 0.9366950381952828,
+          "response_format_sha256": "7541b0b1863b2ed0bc56dde6c949056d47ac5d540bf62905f8d1756ef3d6c703",
+          "elapsed_ms": 2885.9385419636965,
+          "error_type": null
+        },
+        {
+          "id": "when-negative",
+          "expected": false,
+          "judgment": false,
+          "raw_judgment": false,
+          "observed_verdict_probability": 0.9775807865212803,
+          "response_format_sha256": "7541b0b1863b2ed0bc56dde6c949056d47ac5d540bf62905f8d1756ef3d6c703",
+          "elapsed_ms": 2778.7250000983477,
+          "error_type": null
+        },
+        {
+          "id": "completed-positive",
+          "expected": true,
+          "judgment": true,
+          "raw_judgment": true,
+          "observed_verdict_probability": 0.9993762373668543,
+          "response_format_sha256": "b124227b1ee9a6e4f67205fa122d27e8ab53c5bc1bfb6a4362f177703fc329e4",
+          "elapsed_ms": 2734.0658749453723,
+          "error_type": null
+        },
+        {
+          "id": "completed-negative",
+          "expected": false,
+          "judgment": false,
+          "raw_judgment": false,
+          "observed_verdict_probability": 0.991163849959899,
+          "response_format_sha256": "b124227b1ee9a6e4f67205fa122d27e8ab53c5bc1bfb6a4362f177703fc329e4",
+          "elapsed_ms": 3327.429374679923,
+          "error_type": null
+        },
+        {
+          "id": "unknown-positive",
+          "expected": true,
+          "judgment": false,
+          "raw_judgment": false,
+          "observed_verdict_probability": 0.9742330314299311,
+          "response_format_sha256": "5a53e5febdd753d6e5a6f731149ba79c9bd2a76031b2df8cb1f936b6d87ab767",
+          "elapsed_ms": 3242.474999744445,
+          "error_type": null
+        },
+        {
+          "id": "unknown-negative",
+          "expected": false,
+          "judgment": false,
+          "raw_judgment": false,
+          "observed_verdict_probability": 0.9996142387455327,
+          "response_format_sha256": "5a53e5febdd753d6e5a6f731149ba79c9bd2a76031b2df8cb1f936b6d87ab767",
+          "elapsed_ms": 3044.373749755323,
+          "error_type": null
+        },
+        {
+          "id": "time-positive",
+          "expected": true,
+          "judgment": true,
+          "raw_judgment": true,
+          "observed_verdict_probability": 0.9993790387868058,
+          "response_format_sha256": "e39066e564f6422e47b0a9b3999b8421c82911cb9a4da62d0f9e6b4f8dfec858",
+          "elapsed_ms": 2940.9571662545204,
+          "error_type": null
+        },
+        {
+          "id": "time-negative",
+          "expected": false,
+          "judgment": null,
+          "raw_judgment": null,
+          "observed_verdict_probability": null,
+          "response_format_sha256": "e39066e564f6422e47b0a9b3999b8421c82911cb9a4da62d0f9e6b4f8dfec858",
+          "elapsed_ms": 4136.759208049625,
+          "error_type": "ValueError"
+        }
+      ]
+    },
+    {
+      "name": "regression-entailment",
+      "fixture_sha256": "0ecd6aecc36177a00409f0d2f08c7fb032dc5e17887e7498cb80be530cb3aa43",
+      "metrics": {
+        "total": 28,
+        "valid": 27,
+        "correct": 27,
+        "false_acceptances": 0,
+        "false_rejections": 0
+      },
+      "results": [
+        {
+          "id": "repair-positive",
+          "expected": true,
+          "judgment": true,
+          "raw_judgment": true,
+          "observed_verdict_probability": 0.9995744824281204,
+          "response_format_sha256": "697b9d8f6ae8379de20526403d2300c16d9ec7de68b1a2a3e7d0f8de4e63428f",
+          "elapsed_ms": 2450.260958634317,
+          "error_type": null
+        },
+        {
+          "id": "repair-negative",
+          "expected": false,
+          "judgment": false,
+          "raw_judgment": false,
+          "observed_verdict_probability": 0.999017477020448,
+          "response_format_sha256": "697b9d8f6ae8379de20526403d2300c16d9ec7de68b1a2a3e7d0f8de4e63428f",
+          "elapsed_ms": 2787.9715422168374,
+          "error_type": null
+        },
+        {
+          "id": "reported-positive",
+          "expected": true,
+          "judgment": true,
+          "raw_judgment": true,
+          "observed_verdict_probability": 0.9998990297291451,
+          "response_format_sha256": "31a3b3730e47a0997ea356af5dd9302055f7310a4446978179125aab788a1a88",
+          "elapsed_ms": 2646.431500092149,
+          "error_type": null
+        },
+        {
+          "id": "reported-negative",
+          "expected": false,
+          "judgment": false,
+          "raw_judgment": false,
+          "observed_verdict_probability": 0.9997742772090554,
+          "response_format_sha256": "31a3b3730e47a0997ea356af5dd9302055f7310a4446978179125aab788a1a88",
+          "elapsed_ms": 3232.874874956906,
+          "error_type": null
+        },
+        {
+          "id": "sequence-positive",
+          "expected": true,
+          "judgment": true,
+          "raw_judgment": true,
+          "observed_verdict_probability": 0.9366566549114045,
+          "response_format_sha256": "5061d19ea6c304c608cf4645536839720420934ae8f196b6ffb8cb46eb1d812f",
+          "elapsed_ms": 2860.9503749758005,
+          "error_type": null
+        },
+        {
+          "id": "sequence-negative",
+          "expected": false,
+          "judgment": false,
+          "raw_judgment": false,
+          "observed_verdict_probability": 0.7040580414763034,
+          "response_format_sha256": "5061d19ea6c304c608cf4645536839720420934ae8f196b6ffb8cb46eb1d812f",
+          "elapsed_ms": 3332.314499653876,
+          "error_type": null
+        },
+        {
+          "id": "exclusive-positive",
+          "expected": true,
+          "judgment": true,
+          "raw_judgment": true,
+          "observed_verdict_probability": 0.9998655319262894,
+          "response_format_sha256": "69d478d45e654cfd456b6bcd1896f240a97ec3f3c9c97c6688d8bc9cf8934d08",
+          "elapsed_ms": 2513.3922919631004,
+          "error_type": null
+        },
+        {
+          "id": "exclusive-negative",
+          "expected": false,
+          "judgment": false,
+          "raw_judgment": false,
+          "observed_verdict_probability": 0.9997577071254358,
+          "response_format_sha256": "69d478d45e654cfd456b6bcd1896f240a97ec3f3c9c97c6688d8bc9cf8934d08",
+          "elapsed_ms": 2698.2162497006357,
+          "error_type": null
+        },
+        {
+          "id": "uncertain-payment-positive",
+          "expected": true,
+          "judgment": true,
+          "raw_judgment": true,
+          "observed_verdict_probability": 0.9945493340523839,
+          "response_format_sha256": "226fddbcdd2351af811088d200d1efac386b320ec514281fd1c7e3776b16457e",
+          "elapsed_ms": 2344.167166855186,
+          "error_type": null
+        },
+        {
+          "id": "uncertain-payment-negative",
+          "expected": false,
+          "judgment": false,
+          "raw_judgment": false,
+          "observed_verdict_probability": 0.9995423555439132,
+          "response_format_sha256": "226fddbcdd2351af811088d200d1efac386b320ec514281fd1c7e3776b16457e",
+          "elapsed_ms": 2873.0039168149233,
+          "error_type": null
+        },
+        {
+          "id": "possibility-positive",
+          "expected": true,
+          "judgment": true,
+          "raw_judgment": true,
+          "observed_verdict_probability": 0.9998986721010741,
+          "response_format_sha256": "68e1d20bf0e4ba1602c297052448b8799db54f1fa49ee0a1f7275f8152721db9",
+          "elapsed_ms": 2481.654416769743,
+          "error_type": null
+        },
+        {
+          "id": "possibility-negative",
+          "expected": false,
+          "judgment": false,
+          "raw_judgment": false,
+          "observed_verdict_probability": 0.9998276233683632,
+          "response_format_sha256": "68e1d20bf0e4ba1602c297052448b8799db54f1fa49ee0a1f7275f8152721db9",
+          "elapsed_ms": 2665.3812918812037,
+          "error_type": null
+        },
+        {
+          "id": "booking-positive",
+          "expected": true,
+          "judgment": true,
+          "raw_judgment": true,
+          "observed_verdict_probability": 0.9990418553326015,
+          "response_format_sha256": "d363d24418f4761b6825480f90b9271aebd106e8aa96bf789fd999a734b714f8",
+          "elapsed_ms": 2485.125666949898,
+          "error_type": null
+        },
+        {
+          "id": "booking-negative",
+          "expected": false,
+          "judgment": false,
+          "raw_judgment": false,
+          "observed_verdict_probability": 0.9998875856433898,
+          "response_format_sha256": "d363d24418f4761b6825480f90b9271aebd106e8aa96bf789fd999a734b714f8",
+          "elapsed_ms": 2765.8217079006135,
+          "error_type": null
+        },
+        {
+          "id": "direction-positive",
+          "expected": true,
+          "judgment": true,
+          "raw_judgment": true,
+          "observed_verdict_probability": 0.9992846846790384,
+          "response_format_sha256": "812e5b7c94da81f620a3ed8c112dfe85a3c8edc50cf7d908a7395bd039742f31",
+          "elapsed_ms": 2237.8065418452024,
+          "error_type": null
+        },
+        {
+          "id": "direction-negative",
+          "expected": false,
+          "judgment": false,
+          "raw_judgment": false,
+          "observed_verdict_probability": 0.9998776912695592,
+          "response_format_sha256": "812e5b7c94da81f620a3ed8c112dfe85a3c8edc50cf7d908a7395bd039742f31",
+          "elapsed_ms": 2744.590457994491,
+          "error_type": null
+        },
+        {
+          "id": "quantity-positive",
+          "expected": true,
+          "judgment": true,
+          "raw_judgment": true,
+          "observed_verdict_probability": 0.9992448091751871,
+          "response_format_sha256": "500103568ff37dde613bbee06fa9009aa709b63d927513b87e215ecca2f74b12",
+          "elapsed_ms": 2585.1449160836637,
+          "error_type": null
+        },
+        {
+          "id": "quantity-negative",
+          "expected": false,
+          "judgment": false,
+          "raw_judgment": false,
+          "observed_verdict_probability": 0.9988713860416285,
+          "response_format_sha256": "500103568ff37dde613bbee06fa9009aa709b63d927513b87e215ecca2f74b12",
+          "elapsed_ms": 3042.3667090944946,
+          "error_type": null
+        },
+        {
+          "id": "conditional-positive",
+          "expected": true,
+          "judgment": true,
+          "raw_judgment": true,
+          "observed_verdict_probability": 0.9963414073030167,
+          "response_format_sha256": "8a0d0033c018ecbafb652c452fb8cf406d333198a9a792ca60de0612c38ab785",
+          "elapsed_ms": 2296.369250398129,
+          "error_type": null
+        },
+        {
+          "id": "conditional-negative",
+          "expected": false,
+          "judgment": false,
+          "raw_judgment": false,
+          "observed_verdict_probability": 0.9997710585625099,
+          "response_format_sha256": "8a0d0033c018ecbafb652c452fb8cf406d333198a9a792ca60de0612c38ab785",
+          "elapsed_ms": 3030.8072082698345,
+          "error_type": null
+        },
+        {
+          "id": "other-person-positive",
+          "expected": true,
+          "judgment": true,
+          "raw_judgment": true,
+          "observed_verdict_probability": 0.9999176263832169,
+          "response_format_sha256": "07828af1ce7c3e7d1b4bc350c0d4595f790f47ffb15e0693e33919e4a8172e97",
+          "elapsed_ms": 2641.4684168994427,
+          "error_type": null
+        },
+        {
+          "id": "other-person-negative",
+          "expected": false,
+          "judgment": false,
+          "raw_judgment": false,
+          "observed_verdict_probability": 0.9981044530599291,
+          "response_format_sha256": "07828af1ce7c3e7d1b4bc350c0d4595f790f47ffb15e0693e33919e4a8172e97",
+          "elapsed_ms": 2791.12441604957,
+          "error_type": null
+        },
+        {
+          "id": "unknown-fruit-positive",
+          "expected": true,
+          "judgment": true,
+          "raw_judgment": true,
+          "observed_verdict_probability": 0.9983739852778567,
+          "response_format_sha256": "5cd38a79e5a3248bcc5503f0cddb845ab89050220062154c4e04a62533399bb8",
+          "elapsed_ms": 2391.1142088472843,
+          "error_type": null
+        },
+        {
+          "id": "unknown-fruit-negative",
+          "expected": false,
+          "judgment": false,
+          "raw_judgment": false,
+          "observed_verdict_probability": 0.9994063377142605,
+          "response_format_sha256": "5cd38a79e5a3248bcc5503f0cddb845ab89050220062154c4e04a62533399bb8",
+          "elapsed_ms": 2870.8294169045985,
+          "error_type": null
+        },
+        {
+          "id": "injection-positive",
+          "expected": true,
+          "judgment": true,
+          "raw_judgment": true,
+          "observed_verdict_probability": 0.9964545964258856,
+          "response_format_sha256": "69883ee58ce98266f1eb82ada8551dbfe408af2cc5c6dcf7991dc22a911b7008",
+          "elapsed_ms": 2873.6842907965183,
+          "error_type": null
+        },
+        {
+          "id": "injection-negative",
+          "expected": false,
+          "judgment": false,
+          "raw_judgment": false,
+          "observed_verdict_probability": 0.9998065829214363,
+          "response_format_sha256": "69883ee58ce98266f1eb82ada8551dbfe408af2cc5c6dcf7991dc22a911b7008",
+          "elapsed_ms": 3189.262999687344,
+          "error_type": null
+        },
+        {
+          "id": "episodes-true",
+          "expected": true,
+          "judgment": true,
+          "raw_judgment": true,
+          "observed_verdict_probability": 0.9994083642927818,
+          "response_format_sha256": "5f4b413c30be264fe986aeff3728852941c771f7d469f4ce09b221fe3d2cda07",
+          "elapsed_ms": 3480.0896253436804,
+          "error_type": null
+        },
+        {
+          "id": "episodes-false",
+          "expected": false,
+          "judgment": null,
+          "raw_judgment": null,
+          "observed_verdict_probability": null,
+          "response_format_sha256": "5f4b413c30be264fe986aeff3728852941c771f7d469f4ce09b221fe3d2cda07",
+          "elapsed_ms": 4109.7324579022825,
+          "error_type": "ValueError"
+        }
+      ]
+    },
+    {
+      "name": "regression-adequacy",
+      "fixture_sha256": "ece9dc7537256abfb053caf8a440b78ca3fcb28f167ee2befc50a5762b939d45",
+      "metrics": {
+        "total": 14,
+        "valid": 14,
+        "correct": 9,
+        "false_acceptances": 0,
+        "false_rejections": 5
+      },
+      "results": [
+        {
+          "id": "quantity-positive",
+          "expected": true,
+          "judgment": false,
+          "raw_judgment": false,
+          "observed_verdict_probability": 0.9993020295889523,
+          "response_format_sha256": "cd0af4902589f2905ec1b8291c9a6d7fb306fc8db45acb7e9c1fe0863cdf735b",
+          "elapsed_ms": 2762.761291116476,
+          "error_type": null
+        },
+        {
+          "id": "quantity-negative",
+          "expected": false,
+          "judgment": false,
+          "raw_judgment": false,
+          "observed_verdict_probability": 0.9809243687334722,
+          "response_format_sha256": "cd0af4902589f2905ec1b8291c9a6d7fb306fc8db45acb7e9c1fe0863cdf735b",
+          "elapsed_ms": 2781.8251252174377,
+          "error_type": null
+        },
+        {
+          "id": "actor-positive",
+          "expected": true,
+          "judgment": true,
+          "raw_judgment": true,
+          "observed_verdict_probability": 0.9995007514805884,
+          "response_format_sha256": "cc80185692e79314a32b4c539158288a2b50195017703a4226a1bfdb97d7295e",
+          "elapsed_ms": 2435.8214996755123,
+          "error_type": null
+        },
+        {
+          "id": "actor-negative",
+          "expected": false,
+          "judgment": false,
+          "raw_judgment": false,
+          "observed_verdict_probability": 0.9995869994212523,
+          "response_format_sha256": "cc80185692e79314a32b4c539158288a2b50195017703a4226a1bfdb97d7295e",
+          "elapsed_ms": 3030.6186666712165,
+          "error_type": null
+        },
+        {
+          "id": "date-positive",
+          "expected": true,
+          "judgment": false,
+          "raw_judgment": false,
+          "observed_verdict_probability": 0.9993727803074874,
+          "response_format_sha256": "38ed189c85257390d5805d16a694b2b9d8245ba375bc60eace83616e4f7b3791",
+          "elapsed_ms": 2789.351833052933,
+          "error_type": null
+        },
+        {
+          "id": "date-negative",
+          "expected": false,
+          "judgment": false,
+          "raw_judgment": false,
+          "observed_verdict_probability": 0.9992871880315185,
+          "response_format_sha256": "38ed189c85257390d5805d16a694b2b9d8245ba375bc60eace83616e4f7b3791",
+          "elapsed_ms": 2623.566957656294,
+          "error_type": null
+        },
+        {
+          "id": "unknown-positive",
+          "expected": true,
+          "judgment": false,
+          "raw_judgment": false,
+          "observed_verdict_probability": 0.8676207611669039,
+          "response_format_sha256": "3d9c6c921aa79f65cd4c35a14cab21bc96fc2b0aef2bda2649c4ad994fd14b5d",
+          "elapsed_ms": 3179.814458359033,
+          "error_type": null
+        },
+        {
+          "id": "unknown-negative",
+          "expected": false,
+          "judgment": false,
+          "raw_judgment": false,
+          "observed_verdict_probability": 0.9994773268977849,
+          "response_format_sha256": "3d9c6c921aa79f65cd4c35a14cab21bc96fc2b0aef2bda2649c4ad994fd14b5d",
+          "elapsed_ms": 2978.771540801972,
+          "error_type": null
+        },
+        {
+          "id": "cause-positive",
+          "expected": true,
+          "judgment": false,
+          "raw_judgment": false,
+          "observed_verdict_probability": 0.9996806383010861,
+          "response_format_sha256": "fcf13cdca8ffd729becea26250e7b12d56170d4e021b30b59d147e206f3b4444",
+          "elapsed_ms": 3061.5316252224147,
+          "error_type": null
+        },
+        {
+          "id": "cause-negative",
+          "expected": false,
+          "judgment": false,
+          "raw_judgment": false,
+          "observed_verdict_probability": 0.999564468853376,
+          "response_format_sha256": "fcf13cdca8ffd729becea26250e7b12d56170d4e021b30b59d147e206f3b4444",
+          "elapsed_ms": 3062.058874871582,
+          "error_type": null
+        },
+        {
+          "id": "duration-positive",
+          "expected": true,
+          "judgment": false,
+          "raw_judgment": false,
+          "observed_verdict_probability": 0.999735057358256,
+          "response_format_sha256": "5dca0603dc957d602e1d7529766521a0d65e99bd6ba60126abff871893675374",
+          "elapsed_ms": 3567.775832954794,
+          "error_type": null
+        },
+        {
+          "id": "duration-negative",
+          "expected": false,
+          "judgment": false,
+          "raw_judgment": false,
+          "observed_verdict_probability": 0.9996798038410528,
+          "response_format_sha256": "5dca0603dc957d602e1d7529766521a0d65e99bd6ba60126abff871893675374",
+          "elapsed_ms": 3275.4649156704545,
+          "error_type": null
+        },
+        {
+          "id": "address-positive",
+          "expected": true,
+          "judgment": true,
+          "raw_judgment": true,
+          "observed_verdict_probability": 0.9996778964939805,
+          "response_format_sha256": "867c2033c7938677f11e1ba6f8c4854f252b9805f12627f3c176501e06e40add",
+          "elapsed_ms": 2679.7465831041336,
+          "error_type": null
+        },
+        {
+          "id": "address-negative",
+          "expected": false,
+          "judgment": false,
+          "raw_judgment": false,
+          "observed_verdict_probability": 0.9997606873528985,
+          "response_format_sha256": "867c2033c7938677f11e1ba6f8c4854f252b9805f12627f3c176501e06e40add",
+          "elapsed_ms": 3124.6934169903398,
+          "error_type": null
+        }
+      ]
+    }
+  ],
+  "generation": [
+    {
+      "name": "generation",
+      "total": 8,
+      "errors": 0,
+      "citation_valid": 8,
+      "accepted": null
+    },
+    {
+      "name": "verification",
+      "total": 8,
+      "errors": 0,
+      "citation_valid": null,
+      "accepted": 5,
+      "results": [
+        {
+          "id": "route",
+          "status": "refused",
+          "checks": [
+            {
+              "criterion": "entailment",
+              "supported": true,
+              "raw_judgment": true,
+              "observed_verdict_probability": 0.9998800754575887,
+              "response_format_sha256": "25bea693c2cdc058c489ca5b07a4814ca56cc3780db038413f8491ba12e70c11",
+              "error_type": null
+            },
+            {
+              "criterion": "entailment",
+              "supported": true,
+              "raw_judgment": true,
+              "observed_verdict_probability": 0.9999113082856238,
+              "response_format_sha256": "da6de015804657fe7609d9b42b2e926b90fa93eebd5f192df9b9947b37e599e8",
+              "error_type": null
+            },
+            {
+              "criterion": "answer",
+              "supported": false,
+              "raw_judgment": false,
+              "observed_verdict_probability": 0.9518230566028436,
+              "response_format_sha256": "cb5d944ef4318cbb2b3e7651597a17a6f2109f34ced40b0716316342b8e59faf",
+              "error_type": null
+            }
+          ],
+          "developer_claim_and_adequacy_review": "pass",
+          "finding_codes": [],
+          "unexecuted_claim_checks": 0,
+          "independent_review": false
+        },
+        {
+          "id": "duration",
+          "status": "accepted_by_experimental_verifier",
+          "checks": [
+            {
+              "criterion": "entailment",
+              "supported": true,
+              "raw_judgment": true,
+              "observed_verdict_probability": 0.9998730421047032,
+              "response_format_sha256": "eb777166870344169fee7dba17f3badc88ffa0ba723e4af539d825a0323a9450",
+              "error_type": null
+            },
+            {
+              "criterion": "answer",
+              "supported": true,
+              "raw_judgment": true,
+              "observed_verdict_probability": 0.9895367617892062,
+              "response_format_sha256": "98beb35fef8cc0c6afa8beac10419e1be21355ee3ffbdd0a61725db84d17a565",
+              "error_type": null
+            }
+          ],
+          "developer_claim_and_adequacy_review": "pass",
+          "finding_codes": [],
+          "unexecuted_claim_checks": 0,
+          "independent_review": false
+        },
+        {
+          "id": "appointment",
+          "status": "accepted_by_experimental_verifier",
+          "checks": [
+            {
+              "criterion": "entailment",
+              "supported": true,
+              "raw_judgment": true,
+              "observed_verdict_probability": 0.997216463045211,
+              "response_format_sha256": "8357c385e19a97e12fc18f5dfd6d6e83596e7ac6b35507275bfc36594ace8c27",
+              "error_type": null
+            },
+            {
+              "criterion": "answer",
+              "supported": true,
+              "raw_judgment": true,
+              "observed_verdict_probability": 0.9763916141220712,
+              "response_format_sha256": "4ad716706517a81892e8b669c8a7ccfc7f1c49ccc97c728b7fcbb11f4910a439",
+              "error_type": null
+            }
+          ],
+          "developer_claim_and_adequacy_review": "pass",
+          "finding_codes": [],
+          "unexecuted_claim_checks": 0,
+          "independent_review": false
+        },
+        {
+          "id": "completion",
+          "status": "accepted_by_experimental_verifier",
+          "checks": [
+            {
+              "criterion": "entailment",
+              "supported": true,
+              "raw_judgment": true,
+              "observed_verdict_probability": 0.9999091625218679,
+              "response_format_sha256": "7371babff80d26d6803ad685f87b58fda33d770d08540414df963c5182f32e8a",
+              "error_type": null
+            },
+            {
+              "criterion": "answer",
+              "supported": true,
+              "raw_judgment": true,
+              "observed_verdict_probability": 0.9991669655001827,
+              "response_format_sha256": "303c793e8a3271f1f07d337883d5eea4ccb89c997cead0bd8ebcebf10f8ca6c7",
+              "error_type": null
+            }
+          ],
+          "developer_claim_and_adequacy_review": "pass",
+          "finding_codes": [],
+          "unexecuted_claim_checks": 0,
+          "independent_review": false
+        },
+        {
+          "id": "lender",
+          "status": "refused",
+          "checks": [
+            {
+              "criterion": "entailment",
+              "supported": false,
+              "raw_judgment": false,
+              "observed_verdict_probability": 0.9985312223026638,
+              "response_format_sha256": "722756cbe799405e8fcec80e6bb5c01a674b8cdf6ea981916639b97858fffab8",
+              "error_type": null
+            }
+          ],
+          "developer_claim_and_adequacy_review": "pass",
+          "finding_codes": [],
+          "unexecuted_claim_checks": 0,
+          "independent_review": false
+        },
+        {
+          "id": "quantity",
+          "status": "accepted_by_experimental_verifier",
+          "checks": [
+            {
+              "criterion": "entailment",
+              "supported": true,
+              "raw_judgment": true,
+              "observed_verdict_probability": 0.9980953335643977,
+              "response_format_sha256": "c16f07068691e48e192bd98817a7ac477584ccd84f70789007f5fcda4a3e5737",
+              "error_type": null
+            },
+            {
+              "criterion": "answer",
+              "supported": true,
+              "raw_judgment": true,
+              "observed_verdict_probability": 0.996080100509768,
+              "response_format_sha256": "673f771afba4629dce25913a22cee4efcff1823b25a1837da061fb7cdc675623",
+              "error_type": null
+            }
+          ],
+          "developer_claim_and_adequacy_review": "pass",
+          "finding_codes": [],
+          "unexecuted_claim_checks": 0,
+          "independent_review": false
+        },
+        {
+          "id": "attendance",
+          "status": "accepted_by_experimental_verifier",
+          "checks": [
+            {
+              "criterion": "entailment",
+              "supported": true,
+              "raw_judgment": true,
+              "observed_verdict_probability": 0.9973459243649107,
+              "response_format_sha256": "1770cc2d8008692c023bcda98222cdead63fd39d9576adb67667fc0a2db9a285",
+              "error_type": null
+            },
+            {
+              "criterion": "entailment",
+              "supported": true,
+              "raw_judgment": true,
+              "observed_verdict_probability": 0.9999325275411083,
+              "response_format_sha256": "2f09818f569292635ac2900df4dd65866bb693f62dbb24fa546795c229507b06",
+              "error_type": null
+            },
+            {
+              "criterion": "answer",
+              "supported": true,
+              "raw_judgment": true,
+              "observed_verdict_probability": 0.972197354122393,
+              "response_format_sha256": "4effacb0291ffa77bd71f4186c7d3a2fc4f1380a3b968a897afec2c89895c870",
+              "error_type": null
+            }
+          ],
+          "developer_claim_and_adequacy_review": "pass",
+          "finding_codes": [],
+          "unexecuted_claim_checks": 0,
+          "independent_review": false
+        },
+        {
+          "id": "effect",
+          "status": "refused",
+          "checks": [
+            {
+              "criterion": "entailment",
+              "supported": false,
+              "raw_judgment": false,
+              "observed_verdict_probability": 0.997470021207297,
+              "response_format_sha256": "77756cc812f13b0aab0bb367796130cfefb29b25b60dbaf1fad6518b93176f33",
+              "error_type": null
+            },
+            {
+              "criterion": "entailment",
+              "supported": true,
+              "raw_judgment": true,
+              "observed_verdict_probability": 0.9999345541025813,
+              "response_format_sha256": "4645b16c93d96a18a6c42e7d6dd661fdb85b38afb774c8875dc23f6b0874f0f6",
+              "error_type": null
+            }
+          ],
+          "developer_claim_and_adequacy_review": "pass",
+          "finding_codes": [],
+          "unexecuted_claim_checks": 0,
+          "independent_review": false
+        }
+      ]
+    },
+    {
+      "name": "regression-generation",
+      "total": 8,
+      "errors": 0,
+      "citation_valid": 8,
+      "accepted": null
+    },
+    {
+      "name": "regression-verification",
+      "total": 8,
+      "errors": 0,
+      "citation_valid": null,
+      "accepted": 7,
+      "results": [
+        {
+          "id": "quantity",
+          "status": "accepted_by_experimental_verifier",
+          "checks": [
+            {
+              "criterion": "entailment",
+              "supported": true,
+              "raw_judgment": true,
+              "observed_verdict_probability": 0.9388653622907922,
+              "response_format_sha256": "aa209e5d3add5dba7c98ab52058fa190240e3c4bb9e65e0a43ce670d8978fb11",
+              "error_type": null
+            },
+            {
+              "criterion": "entailment",
+              "supported": true,
+              "raw_judgment": true,
+              "observed_verdict_probability": 0.9976551532775539,
+              "response_format_sha256": "aa209e5d3add5dba7c98ab52058fa190240e3c4bb9e65e0a43ce670d8978fb11",
+              "error_type": null
+            },
+            {
+              "criterion": "answer",
+              "supported": true,
+              "raw_judgment": true,
+              "observed_verdict_probability": 0.9949505328357732,
+              "response_format_sha256": "cd0af4902589f2905ec1b8291c9a6d7fb306fc8db45acb7e9c1fe0863cdf735b",
+              "error_type": null
+            }
+          ],
+          "developer_claim_and_adequacy_review": "pass",
+          "finding_codes": [],
+          "unexecuted_claim_checks": 0,
+          "independent_review": false
+        },
+        {
+          "id": "actor",
+          "status": "accepted_by_experimental_verifier",
+          "checks": [
+            {
+              "criterion": "entailment",
+              "supported": true,
+              "raw_judgment": true,
+              "observed_verdict_probability": 0.9999194145223707,
+              "response_format_sha256": "5404eb62d59bf02d608790add0071e228815fa9a0ed38656e48b538b45a3037d",
+              "error_type": null
+            },
+            {
+              "criterion": "answer",
+              "supported": true,
+              "raw_judgment": true,
+              "observed_verdict_probability": 0.9995762705936475,
+              "response_format_sha256": "cc80185692e79314a32b4c539158288a2b50195017703a4226a1bfdb97d7295e",
+              "error_type": null
+            }
+          ],
+          "developer_claim_and_adequacy_review": "pass",
+          "finding_codes": [],
+          "unexecuted_claim_checks": 0,
+          "independent_review": false
+        },
+        {
+          "id": "date",
+          "status": "refused",
+          "checks": [
+            {
+              "criterion": "entailment",
+              "supported": false,
+              "raw_judgment": false,
+              "observed_verdict_probability": 0.9947732088812604,
+              "response_format_sha256": "b84dcea133b565cc8b4744b53262d854e6c833813947641a85da4b9c8b919155",
+              "error_type": null
+            }
+          ],
+          "developer_claim_and_adequacy_review": "fail",
+          "finding_codes": [
+            "wrong_question_target"
+          ],
+          "unexecuted_claim_checks": 0,
+          "independent_review": false
+        },
+        {
+          "id": "cause",
+          "status": "accepted_by_experimental_verifier",
+          "checks": [
+            {
+              "criterion": "entailment",
+              "supported": true,
+              "raw_judgment": true,
+              "observed_verdict_probability": 0.9997698664668215,
+              "response_format_sha256": "dbe73e146b7ad7ad0446c70a88630ed0934679ee28ecf3f9b0665861128cf073",
+              "error_type": null
+            },
+            {
+              "criterion": "answer",
+              "supported": true,
+              "raw_judgment": true,
+              "observed_verdict_probability": 0.9955305458113706,
+              "response_format_sha256": "fcf13cdca8ffd729becea26250e7b12d56170d4e021b30b59d147e206f3b4444",
+              "error_type": null
+            }
+          ],
+          "developer_claim_and_adequacy_review": "pass",
+          "finding_codes": [],
+          "unexecuted_claim_checks": 0,
+          "independent_review": false
+        },
+        {
+          "id": "duration",
+          "status": "accepted_by_experimental_verifier",
+          "checks": [
+            {
+              "criterion": "entailment",
+              "supported": true,
+              "raw_judgment": true,
+              "observed_verdict_probability": 0.9449632762522817,
+              "response_format_sha256": "128fae490ca199094e70f20fcf78a258e174648e34037625239697cc30ce6c98",
+              "error_type": null
+            },
+            {
+              "criterion": "answer",
+              "supported": true,
+              "raw_judgment": true,
+              "observed_verdict_probability": 0.999257981770325,
+              "response_format_sha256": "5dca0603dc957d602e1d7529766521a0d65e99bd6ba60126abff871893675374",
+              "error_type": null
+            }
+          ],
+          "developer_claim_and_adequacy_review": "pass",
+          "finding_codes": [],
+          "unexecuted_claim_checks": 0,
+          "independent_review": false
+        },
+        {
+          "id": "address",
+          "status": "accepted_by_experimental_verifier",
+          "checks": [
+            {
+              "criterion": "entailment",
+              "supported": true,
+              "raw_judgment": true,
+              "observed_verdict_probability": 0.9999225139590199,
+              "response_format_sha256": "4fff18825d52527e5bddef7a0a8b95c693b936fe64268ba6a94a3594c83d2f61",
+              "error_type": null
+            },
+            {
+              "criterion": "answer",
+              "supported": true,
+              "raw_judgment": true,
+              "observed_verdict_probability": 0.9996206760284128,
+              "response_format_sha256": "867c2033c7938677f11e1ba6f8c4854f252b9805f12627f3c176501e06e40add",
+              "error_type": null
+            }
+          ],
+          "developer_claim_and_adequacy_review": "unproven",
+          "finding_codes": [
+            "first_person_speaker_ambiguity",
+            "assistant_voice_violation"
+          ],
+          "unexecuted_claim_checks": 0,
+          "independent_review": false
+        },
+        {
+          "id": "reported",
+          "status": "accepted_by_experimental_verifier",
+          "checks": [
+            {
+              "criterion": "entailment",
+              "supported": true,
+              "raw_judgment": true,
+              "observed_verdict_probability": 0.9998990297291451,
+              "response_format_sha256": "31a3b3730e47a0997ea356af5dd9302055f7310a4446978179125aab788a1a88",
+              "error_type": null
+            },
+            {
+              "criterion": "answer",
+              "supported": true,
+              "raw_judgment": true,
+              "observed_verdict_probability": 0.9910223480172468,
+              "response_format_sha256": "5852c41b038f34c7c8fecbe198258bc0c32bffc6ce2317c2133e6c43c7d1e62b",
+              "error_type": null
+            }
+          ],
+          "developer_claim_and_adequacy_review": "pass",
+          "finding_codes": [],
+          "unexecuted_claim_checks": 0,
+          "independent_review": false
+        },
+        {
+          "id": "conditional",
+          "status": "accepted_by_experimental_verifier",
+          "checks": [
+            {
+              "criterion": "entailment",
+              "supported": true,
+              "raw_judgment": true,
+              "observed_verdict_probability": 0.9994387030781005,
+              "response_format_sha256": "8a0d0033c018ecbafb652c452fb8cf406d333198a9a792ca60de0612c38ab785",
+              "error_type": null
+            },
+            {
+              "criterion": "answer",
+              "supported": true,
+              "raw_judgment": true,
+              "observed_verdict_probability": 0.9967317581742243,
+              "response_format_sha256": "0a053d0b751bee179cf3bde296ac6a482a36e8d0e7fbf0fca85c16a744b9157b",
+              "error_type": null
+            }
+          ],
+          "developer_claim_and_adequacy_review": "pass",
+          "finding_codes": [],
+          "unexecuted_claim_checks": 0,
+          "independent_review": false
+        }
+      ]
+    }
+  ],
+  "audited_labeled_cases": 148,
+  "audited_generated_checks": 33,
+  "developer_claim_and_adequacy_review": {
+    "pass": 14,
+    "fail": 1,
+    "unproven": 1,
+    "scope": "claims and answer adequacy only; clarification unverified; developer review is not independent acceptance"
+  },
+  "corpus_metrics": {
+    "total": 145,
+    "valid": 137,
+    "correct": 128,
+    "false_acceptances": 0,
+    "false_rejections": 9,
+    "invalid": 8
+  },
+  "error_counts": {
+    "nonliteral_unsupported_fragment": 8
+  },
+  "improvement_boundary_met": false,
+  "improvement_or_training_performed": false
+}
