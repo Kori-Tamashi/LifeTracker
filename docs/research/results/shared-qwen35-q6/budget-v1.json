@@ -1,0 +1,101 @@
+{
+  "limit_bytes": 10000000000,
+  "stage": "projection; Qwen3.5-9B Q6_K not qualified, no installer or RAM acceptance",
+  "components": [
+    {
+      "component": "asr_small_and_vad",
+      "bytes": 488487065
+    },
+    {
+      "component": "llama_runtime_conservative_all_files",
+      "bytes": 43779126
+    },
+    {
+      "component": "asr_executables_and_shared_libraries",
+      "bytes": 4028008
+    },
+    {
+      "component": "python_stdlib_and_framework",
+      "bytes": 81147639
+    },
+    {
+      "component": "existing_selfcontained_app",
+      "bytes": 126743778
+    },
+    {
+      "component": "initial_data_reserve",
+      "bytes": 250000000
+    },
+    {
+      "component": "python_framework_top_level_shared_libraries",
+      "bytes": 35796864
+    },
+    {
+      "component": "native_bge_m3_q8_with_embedded_tokenizer",
+      "bytes": 634553760
+    },
+    {
+      "component": "shared_qwen35_9b_q6_k_candidate",
+      "bytes": 7958818848
+    },
+    {
+      "component": "stdlib_bridge_sources",
+      "bytes": 7939
+    },
+    {
+      "component": "additional_delivery_notices_reserve",
+      "bytes": 1000000
+    }
+  ],
+  "removed_components": [
+    {
+      "component": "retrieval_weights",
+      "bytes": 2271145830
+    },
+    {
+      "component": "retrieval_tokenizer_config",
+      "bytes": 17100203
+    },
+    {
+      "component": "python_model_dependency_closure",
+      "bytes": 866605727
+    },
+    {
+      "component": "shared_gemma_12b_iq3m",
+      "bytes": 5655519264
+    }
+  ],
+  "old_budget_bytes": 9840353504,
+  "native_retrieval_saving_before_bridge_bytes": 2520298000,
+  "total_bytes": 9624363027,
+  "remaining_bytes": 375636973,
+  "within_budget": true,
+  "native_model": {
+    "repository": "ggml-org/bge-m3-Q8_0-GGUF",
+    "revision": "9eba04c5d75ba5a1595e45de734d36bef4e5cb98",
+    "filename": "bge-m3-q8_0.gguf",
+    "bytes": 634553760,
+    "sha256": "aa473d51f451a22f0fcf39ba3330c14bed38a385712b1113440f69df4047a173",
+    "license": "mit"
+  },
+  "candidate_llm": {
+    "repository": "bartowski/Qwen_Qwen3.5-9B-GGUF",
+    "revision": "182be2fd6c7bc44887d88a91cb03ff009cc9f549",
+    "filename": "Qwen_Qwen3.5-9B-Q6_K.gguf",
+    "bytes": 7958818848,
+    "sha256": "073a9275e65d9c8cd2819cf5f77b99fbaa6e87ba591da6bbaa86ec073a64bfef",
+    "license": "apache-2.0",
+    "downloaded": false
+  },
+  "bridge_sha256": {
+    "tools/native_journal_embedding_server.py": "21d39339ed8f8ebdc1315d0d1dc851da49b57578dd53b1f7d78ade036c06f2c0",
+    "tools/journal_embedding_server.py": "92483caadc1ff87d5c55d7f93d900d82e382468dadc0a8bccd63008617e37095"
+  },
+  "limits": [
+    "Not a measured new installer",
+    "Existing self-contained app must be remeasured after integration",
+    "Python stdlib/framework retained; no Python closure removed without the -S bridge proof",
+    "Data reserve 250000000 bytes retained",
+    "RAM, updater temporary storage, ASR/HTTP/GUI and full LLM quality not qualified"
+  ]
+}
