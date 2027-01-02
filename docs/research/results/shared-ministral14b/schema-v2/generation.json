@@ -1,0 +1,55 @@
+{
+  "source_revision": "fc2782196a6ad60a5b7c54767e0a981277d9ce63",
+  "fixture_sha256": "851ab3aa16b86d2174a630a10348be5d07db4ac9ec1f8683ef5513092354816a",
+  "results": [
+    {
+      "id": "route",
+      "citation_contract_valid": true,
+      "error": null,
+      "elapsed_ms": 3674.846999812871
+    },
+    {
+      "id": "duration",
+      "citation_contract_valid": true,
+      "error": null,
+      "elapsed_ms": 3608.6932078469545
+    },
+    {
+      "id": "appointment",
+      "citation_contract_valid": true,
+      "error": null,
+      "elapsed_ms": 3344.98762502335
+    },
+    {
+      "id": "completion",
+      "citation_contract_valid": true,
+      "error": null,
+      "elapsed_ms": 2676.29733402282
+    },
+    {
+      "id": "lender",
+      "citation_contract_valid": true,
+      "error": null,
+      "elapsed_ms": 3036.3777910824865
+    },
+    {
+      "id": "quantity",
+      "citation_contract_valid": true,
+      "error": null,
+      "elapsed_ms": 2493.1090001482517
+    },
+    {
+      "id": "attendance",
+      "citation_contract_valid": true,
+      "error": null,
+      "elapsed_ms": 2921.2519999127835
+    },
+    {
+      "id": "effect",
+      "citation_contract_valid": true,
+      "error": null,
+      "elapsed_ms": 3173.9730411209166
+    }
+  ],
+  "artifact_kind": "publication-summary-v1"
+}

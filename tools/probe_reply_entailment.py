@@ -71,6 +71,8 @@ def main():
     parser.add_argument("--min-true-probability", type=float, choices=(0.9,))
     parser.add_argument("--max-tokens", type=int, choices=(64, 384, 1024), default=64)
     parser.add_argument("--evidence-first", action="store_true")
+    parser.add_argument("--evidence-schema", action="store_true")
+    parser.add_argument("--canonical-evidence", action="store_true")
     parser.add_argument("--criterion", choices=("entailment", "answer"), default="entailment")
     parser.add_argument("--fixture", type=Path, required=True)
     parser.add_argument("--report", type=Path, required=True)
@@ -95,6 +97,15 @@ def main():
     cases = json.loads(data)["cases"]
     if not cases or any(type(case["expected"]) is not bool for case in cases):
         parser.error("Expected nonempty boolean-labeled cases.")
+    if args.canonical_evidence and not (args.evidence_schema and args.evidence_first):
+        parser.error("Canonical evidence requires schema and evidence-first checks.")
+    if args.evidence_schema and not args.evidence_first:
+        parser.error("Schema mode requires evidence-first checks.")
+    response_format = {"type": "json_object"}
+    if args.evidence_schema:
+        from evidence_judgment import evidence_response_format
+
+        response_format = evidence_response_format()
     instruction = INSTRUCTION if args.criterion == "entailment" else ANSWER_INSTRUCTION
     if args.evidence_first:
         from evidence_judgment import instruction as evidence_instruction
@@ -111,6 +122,14 @@ def main():
         row = {"id": case["id"], "expected": case["expected"], "judgment": None, "raw": None, "error": None}
         try:
             content = json.dumps(evaluation_input(case, args.criterion), ensure_ascii=False)
+            case_format = response_format
+            if args.canonical_evidence:
+                from canonical_source_contract import canonical_evidence_response_format
+
+                case_format = canonical_evidence_response_format(case["sources"], args.criterion)
+                row["response_format_sha256"] = hashlib.sha256(
+                    json.dumps(case_format, ensure_ascii=False, sort_keys=True).encode()
+                ).hexdigest()
             payload = {
                 "messages": [
                     {"role": "system", "content": instruction},
@@ -120,7 +139,7 @@ def main():
                 "seed": 42,
                 "max_tokens": args.max_tokens,
                 "stream": False,
-                "response_format": {"type": "json_object"},
+                "response_format": case_format,
             }
             if args.min_true_probability is not None:
                 payload.update(logprobs=True, top_logprobs=2, post_sampling_probs=False)
@@ -163,6 +182,8 @@ def main():
         "instruction_sha256": hashlib.sha256(instruction.encode()).hexdigest(),
         "criterion": args.criterion,
         "evidence_first": args.evidence_first,
+        "response_format": None if args.canonical_evidence else response_format,
+        "evidence_schema": args.evidence_schema,
         "max_tokens": args.max_tokens,
         "minimum_true_probability": args.min_true_probability,
         "results": rows,
@@ -170,6 +191,8 @@ def main():
         "development_gate_passed": passed,
         "semantic_verified": False,
     }
+    if args.canonical_evidence:
+        report["canonical_evidence"] = True
     with args.report.open("x") as output:
         json.dump(report, output, ensure_ascii=False, indent=2)
         output.write("\n")

@@ -1,0 +1,41 @@
+{
+  "source_revision": "fc2782196a6ad60a5b7c54767e0a981277d9ce63",
+  "fixture_sha256": "3377127ec5973874bc66d3450c7ff184f2a74d9d6c0eb02d661ee3069845e691",
+  "results": [
+    {
+      "id": "operability-1",
+      "expected": true,
+      "judgment": true,
+      "raw_judgment": true,
+      "observed_verdict_probability": 0.9917009477074377,
+      "error": null,
+      "elapsed_ms": 2679.529583081603
+    },
+    {
+      "id": "operability-2",
+      "expected": false,
+      "judgment": false,
+      "raw_judgment": false,
+      "observed_verdict_probability": 0.9917782545711347,
+      "error": null,
+      "elapsed_ms": 1956.0070410370827
+    },
+    {
+      "id": "operability-3",
+      "expected": false,
+      "judgment": false,
+      "raw_judgment": false,
+      "observed_verdict_probability": 0.9998295307101199,
+      "error": null,
+      "elapsed_ms": 2108.282292028889
+    }
+  ],
+  "metrics": {
+    "total": 3,
+    "valid": 3,
+    "correct": 3,
+    "false_acceptances": 0,
+    "false_rejections": 0
+  },
+  "artifact_kind": "publication-summary-v1"
+}

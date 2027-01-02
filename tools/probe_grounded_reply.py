@@ -22,6 +22,17 @@ INSTRUCTION = """Ты собеседник в дневнике. Верни то�
 Не включай других полей, Markdown или пояснений вне JSON."""
 
 
+ASSISTANT_VOICE = """Пиши готовую реплику ассистента собеседнику: обращайся к владельцу на «вы».
+Не говори «я/мне/мы/мой» от имени владельца и не выдавай его воспоминания за свои.
+Факты о других людях сохраняй с именем и атрибуцией. Не выводи служебные слова Owner,
+OtherPerson, Владелец, source_id или episode_id внутри claims.text; ID нужны только в citations.
+Формулировка ответа и вопроса должна быть естественной русской речью; цитаты остаются дословными."""
+
+
+def generation_instruction(assistant_voice=False):
+    return INSTRUCTION + ("\n" + ASSISTANT_VOICE if assistant_voice else "")
+
+
 class NoRedirect(urllib.request.HTTPRedirectHandler):
     def redirect_request(self, req, fp, code, msg, headers, newurl):
         return None
@@ -30,6 +41,7 @@ class NoRedirect(urllib.request.HTTPRedirectHandler):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--endpoint", required=True)
+    parser.add_argument("--assistant-voice", action="store_true")
     parser.add_argument("--fixture", type=Path, required=True)
     parser.add_argument("--report", type=Path, required=True)
     args = parser.parse_args()
@@ -51,6 +63,7 @@ def main():
     fixture = json.loads(fixture_bytes)
     opener = urllib.request.build_opener(urllib.request.ProxyHandler({}), NoRedirect())
     binary = ROOT / "tools/qualification/journal-retrieval/bin/Debug/net10.0/JournalRetrievalProbe.dll"
+    instruction = generation_instruction(args.assistant_voice)
     rows = []
     for case in fixture["cases"]:
         started = time.perf_counter()
@@ -58,7 +71,7 @@ def main():
         try:
             payload = {
                 "messages": [
-                    {"role": "system", "content": INSTRUCTION},
+                    {"role": "system", "content": instruction},
                     {
                         "role": "user",
                         "content": json.dumps(
@@ -106,7 +119,8 @@ def main():
         "format": 1,
         "source_revision": subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip(),
         "fixture_sha256": hashlib.sha256(fixture_bytes).hexdigest(),
-        "instruction_sha256": hashlib.sha256(INSTRUCTION.encode()).hexdigest(),
+        "instruction_sha256": hashlib.sha256(instruction.encode()).hexdigest(),
+        "assistant_voice_requested": args.assistant_voice,
         "results": rows,
         "semantic_verified": False,
         "scope": "Development structured-reply probe; manual entailment review required",

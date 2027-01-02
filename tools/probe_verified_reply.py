@@ -84,7 +84,13 @@ def request_judgment(
     max_tokens=64,
     min_true_probability=None,
     evidence_first=False,
+    evidence_schema=False,
+    canonical_evidence=False,
 ):
+    if canonical_evidence and (
+        not evidence_first or not evidence_schema or min_true_probability != 0.9 or max_tokens != 1024
+    ):
+        raise ValueError("Canonical evidence requires strict schema, 1024 tokens and the 0.90 floor.")
     content = {"claim": claim, "sources": sources}
     instruction = INSTRUCTION
     if question is not None:
@@ -105,6 +111,18 @@ def request_judgment(
         "stream": False,
         "response_format": {"type": "json_object"},
     }
+    if evidence_schema:
+        if not evidence_first:
+            raise ValueError("Schema mode requires evidence-first checks.")
+        from evidence_judgment import evidence_response_format
+
+        payload["response_format"] = evidence_response_format()
+    if canonical_evidence:
+        from canonical_source_contract import canonical_evidence_response_format
+
+        payload["response_format"] = canonical_evidence_response_format(
+            sources, "answer" if question is not None else "entailment"
+        )
     if min_true_probability is not None:
         payload.update(logprobs=True, top_logprobs=2, post_sampling_probs=False)
     started = time.perf_counter()
@@ -126,6 +144,11 @@ def request_judgment(
         "model_response": response,
         "elapsed_ms": (time.perf_counter() - started) * 1000,
     }
+    if canonical_evidence:
+        result["canonical_evidence"] = True
+        result["response_format_sha256"] = hashlib.sha256(
+            json.dumps(payload["response_format"], ensure_ascii=False, sort_keys=True).encode()
+        ).hexdigest()
     try:
         if evidence_first:
             from evidence_judgment import checked_judgment
@@ -155,11 +178,17 @@ def main():
     parser.add_argument("--min-true-probability", type=float, choices=(0.9,))
     parser.add_argument("--max-tokens", type=int, choices=(64, 384, 1024), default=64)
     parser.add_argument("--evidence-first", action="store_true")
+    parser.add_argument("--evidence-schema", action="store_true")
+    parser.add_argument("--canonical-evidence", action="store_true")
     parser.add_argument("--check-answer", action="store_true")
     parser.add_argument("--fixture", type=Path, required=True)
     parser.add_argument("--replies", type=Path, required=True)
     parser.add_argument("--report", type=Path, required=True)
     args = parser.parse_args()
+    if args.canonical_evidence and not (args.evidence_first and args.evidence_schema):
+        parser.error("Canonical evidence requires schema and evidence-first checks.")
+    if args.evidence_schema and not args.evidence_first:
+        parser.error("Schema mode requires evidence-first checks.")
     if args.evidence_first and (args.max_tokens != 1024 or args.min_true_probability != 0.9):
         parser.error("Evidence-first requires the frozen 0.90 floor and 1024 tokens.")
     url = urllib.parse.urlsplit(args.endpoint)
@@ -201,6 +230,8 @@ def main():
                 max_tokens=args.max_tokens,
                 min_true_probability=args.min_true_probability,
                 evidence_first=args.evidence_first,
+                evidence_schema=args.evidence_schema,
+                canonical_evidence=args.canonical_evidence,
             ),
             (
                 lambda answer, sources: request_judgment(
@@ -212,6 +243,8 @@ def main():
                     max_tokens=args.max_tokens,
                     min_true_probability=args.min_true_probability,
                     evidence_first=args.evidence_first,
+                    evidence_schema=args.evidence_schema,
+                    canonical_evidence=args.canonical_evidence,
                 )
             )
             if args.check_answer
@@ -236,6 +269,7 @@ def main():
         "results": results,
         "answer_adequacy_enabled": args.check_answer,
         "evidence_first": args.evidence_first,
+        "evidence_schema": args.evidence_schema,
         "max_tokens": args.max_tokens,
         "minimum_true_probability": args.min_true_probability,
         "answer_instruction_sha256": hashlib.sha256(answer_instruction.encode()).hexdigest()
@@ -243,6 +277,8 @@ def main():
         else None,
         "semantic_verified": False,
     }
+    if args.canonical_evidence:
+        report["canonical_evidence"] = True
     with args.report.open("x") as output:
         json.dump(report, output, ensure_ascii=False, indent=2)
         output.write("\n")

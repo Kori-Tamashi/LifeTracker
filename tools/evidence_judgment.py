@@ -67,3 +67,35 @@ def parse_evidence(raw, claim, sources, criterion="entailment"):
 def checked_judgment(response, raw, claim, sources, criterion="entailment"):
     evidence = parse_evidence(raw, claim, sources, criterion)
     return {"evidence_record": evidence, **probability_guard(response, raw, evidence["supported"], 0.9)}
+
+
+def evidence_response_format():
+    """Constrain structure only; source accuracy and semantics remain parser/model gates."""
+    properties = {
+        "evidence": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+                "type": "object",
+                "properties": {"source_id": {"type": "string"}, "quote": {"type": "string"}},
+                "required": ["source_id", "quote"],
+                "additionalProperties": False,
+            },
+        },
+        "unsupported_parts": {"type": "array", "items": {"type": "string"}},
+        "question_gap": {"type": "string", "enum": ["none", "missing", "wrong_target"]},
+        "supported": {"type": "boolean"},
+    }
+    return {
+        "type": "json_schema",
+        "json_schema": {
+            "name": "evidence_judgment_v1",
+            "strict": True,
+            "schema": {
+                "type": "object",
+                "properties": properties,
+                "required": list(properties),
+                "additionalProperties": False,
+            },
+        },
+    }

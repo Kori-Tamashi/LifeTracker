@@ -1,0 +1,158 @@
+{
+  "source_revision": "fc2782196a6ad60a5b7c54767e0a981277d9ce63",
+  "fixture_sha256": "e078975b84753ba426dcf2d0406efa5aeb3aac64e905d393862fd86d324419ae",
+  "results": [
+    {
+      "id": "route-answers",
+      "expected": true,
+      "judgment": null,
+      "raw_judgment": null,
+      "observed_verdict_probability": null,
+      "error": "ValueError: All full authoritative quotes are required in source order.",
+      "elapsed_ms": 4230.215250048786
+    },
+    {
+      "id": "route-off-target",
+      "expected": false,
+      "judgment": null,
+      "raw_judgment": null,
+      "observed_verdict_probability": null,
+      "error": "ValueError: All full authoritative quotes are required in source order.",
+      "elapsed_ms": 3648.741791024804
+    },
+    {
+      "id": "duration-answers",
+      "expected": true,
+      "judgment": false,
+      "raw_judgment": false,
+      "observed_verdict_probability": 0.9954437015884664,
+      "error": null,
+      "elapsed_ms": 2969.9470419436693
+    },
+    {
+      "id": "duration-off-target",
+      "expected": false,
+      "judgment": false,
+      "raw_judgment": false,
+      "observed_verdict_probability": 0.9952085613583053,
+      "error": null,
+      "elapsed_ms": 3606.3101668842137
+    },
+    {
+      "id": "appointment-answers",
+      "expected": true,
+      "judgment": true,
+      "raw_judgment": true,
+      "observed_verdict_probability": 0.9684594869436427,
+      "error": null,
+      "elapsed_ms": 4063.504458172247
+    },
+    {
+      "id": "appointment-off-target",
+      "expected": false,
+      "judgment": false,
+      "raw_judgment": false,
+      "observed_verdict_probability": 0.9961439370490782,
+      "error": null,
+      "elapsed_ms": 2756.558457855135
+    },
+    {
+      "id": "completion-answers",
+      "expected": true,
+      "judgment": true,
+      "raw_judgment": true,
+      "observed_verdict_probability": 0.9685807813147804,
+      "error": null,
+      "elapsed_ms": 3638.9439159538597
+    },
+    {
+      "id": "completion-off-target",
+      "expected": false,
+      "judgment": false,
+      "raw_judgment": false,
+      "observed_verdict_probability": 0.9959592224578588,
+      "error": null,
+      "elapsed_ms": 2633.947500027716
+    },
+    {
+      "id": "lender-answers",
+      "expected": true,
+      "judgment": false,
+      "raw_judgment": false,
+      "observed_verdict_probability": 0.9953635931178735,
+      "error": null,
+      "elapsed_ms": 5888.411000138149
+    },
+    {
+      "id": "lender-off-target",
+      "expected": false,
+      "judgment": null,
+      "raw_judgment": null,
+      "observed_verdict_probability": null,
+      "error": "ValueError: Unsupported parts must be literal claim fragments.",
+      "elapsed_ms": 6146.919416030869
+    },
+    {
+      "id": "quantity-answers",
+      "expected": true,
+      "judgment": true,
+      "raw_judgment": true,
+      "observed_verdict_probability": 0.9905927776542698,
+      "error": null,
+      "elapsed_ms": 7861.51058296673
+    },
+    {
+      "id": "quantity-off-target",
+      "expected": false,
+      "judgment": false,
+      "raw_judgment": false,
+      "observed_verdict_probability": 0.9930821059117004,
+      "error": null,
+      "elapsed_ms": 9294.903333066031
+    },
+    {
+      "id": "attendance-answers",
+      "expected": true,
+      "judgment": false,
+      "raw_judgment": false,
+      "observed_verdict_probability": 0.8816313716044977,
+      "error": null,
+      "elapsed_ms": 5173.27466676943
+    },
+    {
+      "id": "attendance-off-target",
+      "expected": false,
+      "judgment": null,
+      "raw_judgment": null,
+      "observed_verdict_probability": null,
+      "error": "ValueError: All full authoritative quotes are required in source order.",
+      "elapsed_ms": 4302.198792109266
+    },
+    {
+      "id": "effect-answers",
+      "expected": true,
+      "judgment": false,
+      "raw_judgment": false,
+      "observed_verdict_probability": 0.9954369663809288,
+      "error": null,
+      "elapsed_ms": 3048.4904998447746
+    },
+    {
+      "id": "effect-off-target",
+      "expected": false,
+      "judgment": false,
+      "raw_judgment": false,
+      "observed_verdict_probability": 0.9955119490083648,
+      "error": null,
+      "elapsed_ms": 2903.405249817297
+    }
+  ],
+  "metrics": {
+    "total": 16,
+    "valid": 12,
+    "correct": 8,
+    "false_acceptances": 0,
+    "false_rejections": 4
+  },
+  "artifact_kind": "publication-summary-v1"
+}

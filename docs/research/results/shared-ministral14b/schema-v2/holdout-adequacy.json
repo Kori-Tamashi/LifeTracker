@@ -1,0 +1,122 @@
+{
+  "source_revision": "fc2782196a6ad60a5b7c54767e0a981277d9ce63",
+  "fixture_sha256": "ebaa623855d36e21524295e9a985e15c108598c7c79a84ad3d759f42ca471e84",
+  "results": [
+    {
+      "id": "amount-positive",
+      "expected": true,
+      "judgment": true,
+      "raw_judgment": true,
+      "observed_verdict_probability": 0.9972361922560922,
+      "error": null,
+      "elapsed_ms": 2100.040749879554
+    },
+    {
+      "id": "amount-negative",
+      "expected": false,
+      "judgment": false,
+      "raw_judgment": false,
+      "observed_verdict_probability": 0.9951525926252787,
+      "error": null,
+      "elapsed_ms": 2457.8607080038637
+    },
+    {
+      "id": "person-positive",
+      "expected": true,
+      "judgment": true,
+      "raw_judgment": true,
+      "observed_verdict_probability": 0.9976671933626191,
+      "error": null,
+      "elapsed_ms": 1969.658208079636
+    },
+    {
+      "id": "person-negative",
+      "expected": false,
+      "judgment": false,
+      "raw_judgment": false,
+      "observed_verdict_probability": 0.9939696789091926,
+      "error": null,
+      "elapsed_ms": 2342.2207499388605
+    },
+    {
+      "id": "when-positive",
+      "expected": true,
+      "judgment": true,
+      "raw_judgment": true,
+      "observed_verdict_probability": 0.9690705547179886,
+      "error": null,
+      "elapsed_ms": 1909.934625029564
+    },
+    {
+      "id": "when-negative",
+      "expected": false,
+      "judgment": false,
+      "raw_judgment": false,
+      "observed_verdict_probability": 0.9943937062945065,
+      "error": null,
+      "elapsed_ms": 2323.7506251316518
+    },
+    {
+      "id": "completed-positive",
+      "expected": true,
+      "judgment": true,
+      "raw_judgment": true,
+      "observed_verdict_probability": 0.9968135953425875,
+      "error": null,
+      "elapsed_ms": 2120.017624925822
+    },
+    {
+      "id": "completed-negative",
+      "expected": false,
+      "judgment": false,
+      "raw_judgment": false,
+      "observed_verdict_probability": 0.9807455544220843,
+      "error": null,
+      "elapsed_ms": 2573.961708927527
+    },
+    {
+      "id": "unknown-positive",
+      "expected": true,
+      "judgment": false,
+      "raw_judgment": false,
+      "observed_verdict_probability": 0.9912931320643079,
+      "error": null,
+      "elapsed_ms": 2525.4269579891115
+    },
+    {
+      "id": "unknown-negative",
+      "expected": false,
+      "judgment": false,
+      "raw_judgment": false,
+      "observed_verdict_probability": 0.9947570562739032,
+      "error": null,
+      "elapsed_ms": 2431.8185839802027
+    },
+    {
+      "id": "time-positive",
+      "expected": true,
+      "judgment": true,
+      "raw_judgment": true,
+      "observed_verdict_probability": 0.9953442216915794,
+      "error": null,
+      "elapsed_ms": 2088.2125408388674
+    },
+    {
+      "id": "time-negative",
+      "expected": false,
+      "judgment": false,
+      "raw_judgment": false,
+      "observed_verdict_probability": 0.9925805329669842,
+      "error": null,
+      "elapsed_ms": 2599.076708080247
+    }
+  ],
+  "metrics": {
+    "total": 12,
+    "valid": 12,
+    "correct": 11,
+    "false_acceptances": 0,
+    "false_rejections": 1
+  },
+  "artifact_kind": "publication-summary-v1"
+}

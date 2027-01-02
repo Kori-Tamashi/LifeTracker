@@ -1,0 +1,54 @@
+{
+  "artifact_kind": "local-evidence-index",
+  "raw_directory": "var/ai/qualification/shared-ministral14b-canonical-v3",
+  "raw_files": [
+    {
+      "name": "operability.json",
+      "sha256": "c863e53cc18a37908f5f975f49d2d6f6add5d7b229a30595aaec554442435f7e"
+    },
+    {
+      "name": "entailment-development.json",
+      "sha256": "5e78b153094ef79829e5ec1c0ed5d7684a4d7bb70753cad9faebd46e662c8647"
+    },
+    {
+      "name": "entailment-validation.json",
+      "sha256": "254a41ebcff82c0d79a8155c45b1fece616ac58f9ea7b6167957453ea2166582"
+    },
+    {
+      "name": "answer-adequacy.json",
+      "sha256": "e08c8615d84ec54a818501a0c42bb26c801f9adc4153e7442d63164d65d53acd"
+    },
+    {
+      "name": "holdout-entailment.json",
+      "sha256": "286861a48a797d68b2fc2accb1155aaa6e55d008f464e998f5690c6d263b5834"
+    },
+    {
+      "name": "holdout-adequacy.json",
+      "sha256": "4bcd127db92240930b191a0c9a10d54e17963d8630b39d5c37017137d5abee07"
+    },
+    {
+      "name": "fresh-entailment.json",
+      "sha256": "680845ebb44a2c697baa9064cf0f3488c2910e12295aa2e8646a62ea206c04e1"
+    },
+    {
+      "name": "fresh-adequacy.json",
+      "sha256": "4546722a78754a6580d014f5f68ee110d420715fc985125604627c5a0cb45a30"
+    },
+    {
+      "name": "generation.json",
+      "sha256": "9602a107a71fa40edf5db683607ba76a56b4cf9a7ed6ca122b60cfc884d17fa4"
+    },
+    {
+      "name": "verification.json",
+      "sha256": "0a228e070ddf995fe0ee7c024657749835c539c00240ec00156b3dff1167e40b"
+    },
+    {
+      "name": "fresh-generation.json",
+      "sha256": "d6fb8935da983710183bce8e9979c0376a15db0893c6646aeda5f1145d57aee9"
+    },
+    {
+      "name": "fresh-verification.json",
+      "sha256": "1bd535e15829d9a5ab9f5a479c835b152712ebb0b815e8646b2ec8bc34805558"
+    }
+  ]
+}
