@@ -23,7 +23,11 @@ public interface IJournalReplyRepository
     Task<IReadOnlyList<JournalSearchHit>> SearchMemoryAsync(Guid profileId, string query, Guid? personId = null, CancellationToken ct = default);
 }
 
-public sealed record JournalSearchHit(Guid ExtractionId, int Revision, ExtractionCandidate Candidate);
+public sealed record JournalSearchHit(Guid ExtractionId, int Revision, ExtractionCandidate Candidate)
+{
+    /// <summary>The validated message snapshot; its speaker is distinct from the candidate subject.</summary>
+    public JournalMessage? Source { get; init; }
+}
 
 public interface IJournalMemoryEncoder
 {

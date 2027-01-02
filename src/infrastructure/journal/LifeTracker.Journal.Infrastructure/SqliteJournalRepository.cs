@@ -318,8 +318,10 @@ public sealed partial class SqliteJournalRepository(SqliteStore store, IJournalM
         return JournalMessage.Rehydrate(profile, row.Id, b.ConversationId, b.SourceEventId, b.Speaker, b.Text, b.RecordedAt, row.Revision);
     }
 
-    private async Task ValidateEvidenceAsync(ExtractionRevision extraction, bool current, SqliteTransaction? tx, CancellationToken ct)
+    private async Task<IReadOnlyDictionary<(Guid MessageId, int Revision), JournalMessage>> ValidateEvidenceAsync(
+        ExtractionRevision extraction, bool current, SqliteTransaction? tx, CancellationToken ct)
     {
+        var sources = new Dictionary<(Guid MessageId, int Revision), JournalMessage>();
         if (current)
         {
             await using var origin = Command("SELECT receipt_json FROM source_events WHERE profile_id=$p AND id=$id AND source=$kind;", tx,
@@ -345,7 +347,9 @@ public sealed partial class SqliteJournalRepository(SqliteStore store, IJournalM
             }
             var actual = new EvidenceSpan(extraction.ProfileId, extraction.ConversationId, span.MessageId, span.MessageRevision, message.Text, span.Start, span.Length);
             if (actual.Quote != span.Quote) { throw new InvalidOperationException("Evidence quote differs from the stored source."); }
+            sources[(message.Id, message.Revision)] = message;
         }
+        return sources;
     }
 
     private async Task<ExtractionRevision> ExtractionAsync(Guid profile, Raw row, SqliteTransaction? tx, CancellationToken ct)
