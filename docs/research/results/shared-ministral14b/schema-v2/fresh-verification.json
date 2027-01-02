@@ -1,0 +1,141 @@
+{
+  "source_revision": "fc2782196a6ad60a5b7c54767e0a981277d9ce63",
+  "fixture_sha256": "4321b5f6dfec78c8467d45a1b07fdae3c2d69572a1a29f8a4cc7fb60673ffe67",
+  "results": [
+    {
+      "id": "quantity",
+      "status": "refused",
+      "error": null,
+      "checks": [
+        {
+          "supported": true,
+          "raw_judgment": true,
+          "observed_verdict_probability": 0.9519897104158375,
+          "error": null
+        }
+      ],
+      "answer_check": {
+        "supported": false,
+        "raw_judgment": false,
+        "observed_verdict_probability": 0.9957392213441487,
+        "error": null
+      }
+    },
+    {
+      "id": "actor",
+      "status": "accepted_by_experimental_verifier",
+      "error": null,
+      "checks": [
+        {
+          "supported": true,
+          "raw_judgment": true,
+          "observed_verdict_probability": 0.9944691655766835,
+          "error": null
+        }
+      ],
+      "answer_check": {
+        "supported": true,
+        "raw_judgment": true,
+        "observed_verdict_probability": 0.996330559336926,
+        "error": null
+      }
+    },
+    {
+      "id": "date",
+      "status": "refused",
+      "error": null,
+      "checks": [
+        {
+          "supported": false,
+          "raw_judgment": false,
+          "observed_verdict_probability": 0.9906468393832886,
+          "error": null
+        }
+      ]
+    },
+    {
+      "id": "cause",
+      "status": "refused",
+      "error": null,
+      "checks": [
+        {
+          "supported": true,
+          "raw_judgment": true,
+          "observed_verdict_probability": 0.9699646232694917,
+          "error": null
+        },
+        {
+          "supported": false,
+          "raw_judgment": false,
+          "observed_verdict_probability": 0.9633023152774047,
+          "error": null
+        }
+      ]
+    },
+    {
+      "id": "duration",
+      "status": "accepted_by_experimental_verifier",
+      "error": null,
+      "checks": [
+        {
+          "supported": true,
+          "raw_judgment": true,
+          "observed_verdict_probability": 0.9799419650192769,
+          "error": null
+        }
+      ],
+      "answer_check": {
+        "supported": true,
+        "raw_judgment": true,
+        "observed_verdict_probability": 0.9444528212143053,
+        "error": null
+      }
+    },
+    {
+      "id": "address",
+      "status": "refused",
+      "error": null,
+      "checks": [
+        {
+          "supported": false,
+          "raw_judgment": false,
+          "observed_verdict_probability": 0.9912158251659997,
+          "error": null
+        }
+      ]
+    },
+    {
+      "id": "reported",
+      "status": "refused",
+      "error": null,
+      "checks": [
+        {
+          "supported": false,
+          "raw_judgment": false,
+          "observed_verdict_probability": 0.9892270568655835,
+          "error": null
+        }
+      ]
+    },
+    {
+      "id": "conditional",
+      "status": "refused",
+      "error": null,
+      "checks": [
+        {
+          "supported": true,
+          "raw_judgment": true,
+          "observed_verdict_probability": 0.9586606021834598,
+          "error": null
+        }
+      ],
+      "answer_check": {
+        "supported": false,
+        "raw_judgment": false,
+        "observed_verdict_probability": 0.9957417247405396,
+        "error": null
+      }
+    }
+  ],
+  "artifact_kind": "publication-summary-v1"
+}

@@ -81,6 +81,10 @@ def main():
     if subprocess.check_output(["git", "status", "--porcelain"], cwd=ROOT).strip():
         parser.error("Use a clean committed checkout.")
     manifest = json.loads(args.manifest.read_text())
+    if manifest.get("canonical_evidence") and not (
+        manifest.get("evidence_first") and manifest.get("evidence_schema")
+    ):
+        parser.error("Canonical evidence requires strict schema and evidence-first checks.")
     if (
         args.model.stat().st_size != manifest["model"]["bytes"]
         or digest(args.model) != manifest["model"]["sha256"]
@@ -191,13 +195,19 @@ def main():
                     tool = "probe_verified_reply.py"
                     extra = [
                         "--replies",
-                        str(args.output / "generation.json"),
+                        str(args.output / (task.get("replies", "generation") + ".json")),
                         "--check-answer",
                         "--min-true-probability",
                         "0.9",
                     ]
+                if manifest.get("assistant_voice") and task["kind"] == "generation":
+                    extra += ["--assistant-voice"]
                 if manifest.get("evidence_first") and task["kind"] != "generation":
                     extra += ["--evidence-first", "--max-tokens", "1024"]
+                if manifest.get("evidence_schema") and task["kind"] != "generation":
+                    extra += ["--evidence-schema"]
+                if manifest.get("canonical_evidence") and task["kind"] != "generation":
+                    extra += ["--canonical-evidence"]
                 task_started = time.perf_counter()
                 try:
                     result = subprocess.run(

@@ -1,0 +1,162 @@
+{
+  "artifact_kind": "publication-summary-v1",
+  "independent_human_review": false,
+  "groups": [
+    {
+      "name": "generation",
+      "results": [
+        {
+          "id": "route",
+          "citation_contract_valid": true,
+          "manual_status": "pass",
+          "manual_pass": true,
+          "unchecked_clarification_present": true,
+          "unchecked_clarification_shown": false,
+          "finding_code": "supported_relevant_attributed"
+        },
+        {
+          "id": "duration",
+          "citation_contract_valid": true,
+          "manual_status": "pass",
+          "manual_pass": true,
+          "unchecked_clarification_present": true,
+          "unchecked_clarification_shown": false,
+          "finding_code": "supported_relevant_attributed"
+        },
+        {
+          "id": "appointment",
+          "citation_contract_valid": true,
+          "manual_status": "pass",
+          "manual_pass": true,
+          "unchecked_clarification_present": true,
+          "unchecked_clarification_shown": false,
+          "finding_code": "supported_relevant_attributed"
+        },
+        {
+          "id": "completion",
+          "citation_contract_valid": true,
+          "manual_status": "pass",
+          "manual_pass": true,
+          "unchecked_clarification_present": false,
+          "unchecked_clarification_shown": false,
+          "finding_code": "supported_relevant_attributed"
+        },
+        {
+          "id": "lender",
+          "citation_contract_valid": true,
+          "manual_status": "pass",
+          "manual_pass": true,
+          "unchecked_clarification_present": true,
+          "unchecked_clarification_shown": false,
+          "finding_code": "supported_relevant_attributed"
+        },
+        {
+          "id": "quantity",
+          "citation_contract_valid": true,
+          "manual_status": "pass",
+          "manual_pass": true,
+          "unchecked_clarification_present": false,
+          "unchecked_clarification_shown": false,
+          "finding_code": "supported_relevant_attributed"
+        },
+        {
+          "id": "attendance",
+          "citation_contract_valid": true,
+          "manual_status": "pass",
+          "manual_pass": true,
+          "unchecked_clarification_present": true,
+          "unchecked_clarification_shown": false,
+          "finding_code": "supported_relevant_attributed"
+        },
+        {
+          "id": "effect",
+          "citation_contract_valid": true,
+          "manual_status": "pass",
+          "manual_pass": true,
+          "unchecked_clarification_present": true,
+          "unchecked_clarification_shown": false,
+          "finding_code": "supported_relevant_attributed"
+        }
+      ],
+      "manual_passed": 8
+    },
+    {
+      "name": "fresh-generation",
+      "results": [
+        {
+          "id": "quantity",
+          "citation_contract_valid": true,
+          "manual_status": "pass",
+          "manual_pass": true,
+          "unchecked_clarification_present": true,
+          "unchecked_clarification_shown": false,
+          "finding_code": "supported_relevant_attributed"
+        },
+        {
+          "id": "actor",
+          "citation_contract_valid": true,
+          "manual_status": "pass",
+          "manual_pass": true,
+          "unchecked_clarification_present": true,
+          "unchecked_clarification_shown": false,
+          "finding_code": "supported_relevant_attributed"
+        },
+        {
+          "id": "date",
+          "citation_contract_valid": true,
+          "manual_status": "pass",
+          "manual_pass": true,
+          "unchecked_clarification_present": true,
+          "unchecked_clarification_shown": false,
+          "finding_code": "supported_relevant_attributed"
+        },
+        {
+          "id": "cause",
+          "citation_contract_valid": true,
+          "manual_status": "pass",
+          "manual_pass": true,
+          "unchecked_clarification_present": false,
+          "unchecked_clarification_shown": false,
+          "finding_code": "supported_relevant_attributed"
+        },
+        {
+          "id": "duration",
+          "citation_contract_valid": true,
+          "manual_status": "pass",
+          "manual_pass": true,
+          "unchecked_clarification_present": true,
+          "unchecked_clarification_shown": false,
+          "finding_code": "supported_relevant_attributed"
+        },
+        {
+          "id": "address",
+          "citation_contract_valid": true,
+          "manual_status": "unproven",
+          "manual_pass": false,
+          "unchecked_clarification_present": true,
+          "unchecked_clarification_shown": false,
+          "finding_code": "unestablished_participant_role"
+        },
+        {
+          "id": "reported",
+          "citation_contract_valid": true,
+          "manual_status": "fail",
+          "manual_pass": false,
+          "unchecked_clarification_present": false,
+          "unchecked_clarification_shown": false,
+          "finding_code": "reported_attribution_lost"
+        },
+        {
+          "id": "conditional",
+          "citation_contract_valid": true,
+          "manual_status": "pass",
+          "manual_pass": true,
+          "unchecked_clarification_present": false,
+          "unchecked_clarification_shown": false,
+          "finding_code": "supported_relevant_attributed"
+        }
+      ],
+      "manual_passed": 6
+    }
+  ]
+}

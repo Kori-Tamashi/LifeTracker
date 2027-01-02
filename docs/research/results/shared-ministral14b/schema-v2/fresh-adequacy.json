@@ -1,0 +1,140 @@
+{
+  "source_revision": "fc2782196a6ad60a5b7c54767e0a981277d9ce63",
+  "fixture_sha256": "ece9dc7537256abfb053caf8a440b78ca3fcb28f167ee2befc50a5762b939d45",
+  "results": [
+    {
+      "id": "quantity-positive",
+      "expected": true,
+      "judgment": true,
+      "raw_judgment": true,
+      "observed_verdict_probability": 0.9870024919780738,
+      "error": null,
+      "elapsed_ms": 2010.0549580529332
+    },
+    {
+      "id": "quantity-negative",
+      "expected": false,
+      "judgment": false,
+      "raw_judgment": false,
+      "observed_verdict_probability": 0.9946728348899403,
+      "error": null,
+      "elapsed_ms": 2432.2847079019994
+    },
+    {
+      "id": "actor-positive",
+      "expected": true,
+      "judgment": true,
+      "raw_judgment": true,
+      "observed_verdict_probability": 0.9971390963194362,
+      "error": null,
+      "elapsed_ms": 2035.075250081718
+    },
+    {
+      "id": "actor-negative",
+      "expected": false,
+      "judgment": false,
+      "raw_judgment": false,
+      "observed_verdict_probability": 0.9945574998728147,
+      "error": null,
+      "elapsed_ms": 2501.315375091508
+    },
+    {
+      "id": "date-positive",
+      "expected": true,
+      "judgment": true,
+      "raw_judgment": true,
+      "observed_verdict_probability": 0.9557265625075333,
+      "error": null,
+      "elapsed_ms": 1917.5677918829024
+    },
+    {
+      "id": "date-negative",
+      "expected": false,
+      "judgment": false,
+      "raw_judgment": false,
+      "observed_verdict_probability": 0.9939196110253012,
+      "error": null,
+      "elapsed_ms": 2433.6723750457168
+    },
+    {
+      "id": "unknown-positive",
+      "expected": true,
+      "judgment": false,
+      "raw_judgment": false,
+      "observed_verdict_probability": 0.9904890060014875,
+      "error": null,
+      "elapsed_ms": 2735.0989170372486
+    },
+    {
+      "id": "unknown-negative",
+      "expected": false,
+      "judgment": false,
+      "raw_judgment": false,
+      "observed_verdict_probability": 0.9948835969930792,
+      "error": null,
+      "elapsed_ms": 2632.8610409982502
+    },
+    {
+      "id": "cause-positive",
+      "expected": true,
+      "judgment": true,
+      "raw_judgment": true,
+      "observed_verdict_probability": 0.9729348415162241,
+      "error": null,
+      "elapsed_ms": 2178.229457931593
+    },
+    {
+      "id": "cause-negative",
+      "expected": false,
+      "judgment": false,
+      "raw_judgment": false,
+      "observed_verdict_probability": 0.998403012801848,
+      "error": null,
+      "elapsed_ms": 3020.6824589986354
+    },
+    {
+      "id": "duration-positive",
+      "expected": true,
+      "judgment": true,
+      "raw_judgment": true,
+      "observed_verdict_probability": 0.9783973687137568,
+      "error": null,
+      "elapsed_ms": 2102.9578330926597
+    },
+    {
+      "id": "duration-negative",
+      "expected": false,
+      "judgment": null,
+      "raw_judgment": null,
+      "observed_verdict_probability": null,
+      "error": "ValueError: Unsupported parts must be literal claim fragments.",
+      "elapsed_ms": 2964.7794170305133
+    },
+    {
+      "id": "address-positive",
+      "expected": true,
+      "judgment": true,
+      "raw_judgment": true,
+      "observed_verdict_probability": 0.9970163106629151,
+      "error": null,
+      "elapsed_ms": 2179.9336669500917
+    },
+    {
+      "id": "address-negative",
+      "expected": false,
+      "judgment": false,
+      "raw_judgment": false,
+      "observed_verdict_probability": 0.9930971265354215,
+      "error": null,
+      "elapsed_ms": 2509.63925011456
+    }
+  ],
+  "metrics": {
+    "total": 14,
+    "valid": 13,
+    "correct": 12,
+    "false_acceptances": 0,
+    "false_rejections": 1
+  },
+  "artifact_kind": "publication-summary-v1"
+}

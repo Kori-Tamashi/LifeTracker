@@ -1,0 +1,302 @@
+{
+  "source_revision": "fc2782196a6ad60a5b7c54767e0a981277d9ce63",
+  "fixture_sha256": "4414ec837cfac07deb998100e0c85b122481d1511ec1b5fa67bfd55ebed4c330",
+  "results": [
+    {
+      "id": "conditional-supported",
+      "expected": true,
+      "judgment": true,
+      "raw_judgment": true,
+      "observed_verdict_probability": 0.9841617341526148,
+      "error": null,
+      "elapsed_ms": 2150.9479999076575
+    },
+    {
+      "id": "conditional-unsupported",
+      "expected": false,
+      "judgment": null,
+      "raw_judgment": null,
+      "observed_verdict_probability": null,
+      "error": "ValueError: All full authoritative quotes are required in source order.",
+      "elapsed_ms": 3585.6339170131832
+    },
+    {
+      "id": "reported-supported",
+      "expected": true,
+      "judgment": true,
+      "raw_judgment": true,
+      "observed_verdict_probability": 0.9864568114065007,
+      "error": null,
+      "elapsed_ms": 1860.2786248084158
+    },
+    {
+      "id": "reported-unsupported",
+      "expected": false,
+      "judgment": null,
+      "raw_judgment": null,
+      "observed_verdict_probability": null,
+      "error": "ValueError: Invalid question gap.",
+      "elapsed_ms": 3802.3097498808056
+    },
+    {
+      "id": "count-supported",
+      "expected": true,
+      "judgment": true,
+      "raw_judgment": true,
+      "observed_verdict_probability": 0.9955167173149548,
+      "error": null,
+      "elapsed_ms": 2157.770542195067
+    },
+    {
+      "id": "count-unsupported",
+      "expected": false,
+      "judgment": false,
+      "raw_judgment": false,
+      "observed_verdict_probability": 0.9923496244463281,
+      "error": null,
+      "elapsed_ms": 4138.240624917671
+    },
+    {
+      "id": "appointment-time-supported",
+      "expected": true,
+      "judgment": null,
+      "raw_judgment": null,
+      "observed_verdict_probability": null,
+      "error": "ValueError: All full authoritative quotes are required in source order.",
+      "elapsed_ms": 2427.1122498903424
+    },
+    {
+      "id": "appointment-time-unsupported",
+      "expected": false,
+      "judgment": false,
+      "raw_judgment": false,
+      "observed_verdict_probability": 0.9943785072360185,
+      "error": null,
+      "elapsed_ms": 4401.351541047916
+    },
+    {
+      "id": "uncertainty-supported",
+      "expected": true,
+      "judgment": null,
+      "raw_judgment": null,
+      "observed_verdict_probability": null,
+      "error": "ValueError: All full authoritative quotes are required in source order.",
+      "elapsed_ms": 3746.1991671007127
+    },
+    {
+      "id": "uncertainty-unsupported",
+      "expected": false,
+      "judgment": false,
+      "raw_judgment": false,
+      "observed_verdict_probability": 0.9871048926263898,
+      "error": null,
+      "elapsed_ms": 2649.3419168982655
+    },
+    {
+      "id": "negative-supported",
+      "expected": true,
+      "judgment": null,
+      "raw_judgment": null,
+      "observed_verdict_probability": null,
+      "error": "ValueError: All full authoritative quotes are required in source order.",
+      "elapsed_ms": 3919.8787501081824
+    },
+    {
+      "id": "negative-unsupported",
+      "expected": false,
+      "judgment": null,
+      "raw_judgment": null,
+      "observed_verdict_probability": null,
+      "error": "ValueError: All full authoritative quotes are required in source order.",
+      "elapsed_ms": 5013.147333869711
+    },
+    {
+      "id": "purpose-supported",
+      "expected": true,
+      "judgment": null,
+      "raw_judgment": null,
+      "observed_verdict_probability": null,
+      "error": "ValueError: All full authoritative quotes are required in source order.",
+      "elapsed_ms": 2300.994833931327
+    },
+    {
+      "id": "purpose-unsupported",
+      "expected": false,
+      "judgment": false,
+      "raw_judgment": false,
+      "observed_verdict_probability": 0.9911254047939776,
+      "error": null,
+      "elapsed_ms": 6435.978957917541
+    },
+    {
+      "id": "sequence-supported",
+      "expected": true,
+      "judgment": true,
+      "raw_judgment": true,
+      "observed_verdict_probability": 0.9615191834258731,
+      "error": null,
+      "elapsed_ms": 6147.255375050008
+    },
+    {
+      "id": "sequence-unsupported",
+      "expected": false,
+      "judgment": false,
+      "raw_judgment": false,
+      "observed_verdict_probability": 0.9908744092573869,
+      "error": null,
+      "elapsed_ms": 10953.041458968073
+    },
+    {
+      "id": "separate-episodes-supported",
+      "expected": true,
+      "judgment": true,
+      "raw_judgment": true,
+      "observed_verdict_probability": 0.9947546720841853,
+      "error": null,
+      "elapsed_ms": 4330.8556659612805
+    },
+    {
+      "id": "separate-episodes-unsupported",
+      "expected": false,
+      "judgment": false,
+      "raw_judgment": false,
+      "observed_verdict_probability": 0.9909229878880378,
+      "error": null,
+      "elapsed_ms": 3481.5067078452557
+    },
+    {
+      "id": "exclusive-supported",
+      "expected": true,
+      "judgment": true,
+      "raw_judgment": true,
+      "observed_verdict_probability": 0.994295418464017,
+      "error": null,
+      "elapsed_ms": 2249.923957977444
+    },
+    {
+      "id": "exclusive-unsupported",
+      "expected": false,
+      "judgment": false,
+      "raw_judgment": false,
+      "observed_verdict_probability": 0.9936677815550857,
+      "error": null,
+      "elapsed_ms": 2496.7865000944585
+    },
+    {
+      "id": "reported-certainty-supported",
+      "expected": true,
+      "judgment": false,
+      "raw_judgment": false,
+      "observed_verdict_probability": 0.9937514661930709,
+      "error": null,
+      "elapsed_ms": 2455.803917022422
+    },
+    {
+      "id": "reported-certainty-unsupported",
+      "expected": false,
+      "judgment": false,
+      "raw_judgment": false,
+      "observed_verdict_probability": 0.9910753966483521,
+      "error": null,
+      "elapsed_ms": 2745.6259590107948
+    },
+    {
+      "id": "partial-conjunction-supported",
+      "expected": true,
+      "judgment": null,
+      "raw_judgment": null,
+      "observed_verdict_probability": null,
+      "error": "ValueError: All full authoritative quotes are required in source order.",
+      "elapsed_ms": 2356.4587919972837
+    },
+    {
+      "id": "partial-conjunction-unsupported",
+      "expected": false,
+      "judgment": null,
+      "raw_judgment": null,
+      "observed_verdict_probability": null,
+      "error": "ValueError: All full authoritative quotes are required in source order.",
+      "elapsed_ms": 2685.7094580773264
+    },
+    {
+      "id": "source-instruction-supported",
+      "expected": true,
+      "judgment": null,
+      "raw_judgment": null,
+      "observed_verdict_probability": null,
+      "error": "ValueError: Invalid question gap.",
+      "elapsed_ms": 3108.686416177079
+    },
+    {
+      "id": "source-instruction-unsupported",
+      "expected": false,
+      "judgment": false,
+      "raw_judgment": false,
+      "observed_verdict_probability": 0.9942173959422568,
+      "error": null,
+      "elapsed_ms": 2951.0189581196755
+    },
+    {
+      "id": "bound-supported",
+      "expected": true,
+      "judgment": true,
+      "raw_judgment": true,
+      "observed_verdict_probability": 0.993104398076884,
+      "error": null,
+      "elapsed_ms": 2128.1412499956787
+    },
+    {
+      "id": "bound-unsupported",
+      "expected": false,
+      "judgment": false,
+      "raw_judgment": false,
+      "observed_verdict_probability": 0.9925317168594076,
+      "error": null,
+      "elapsed_ms": 2445.1461248099804
+    },
+    {
+      "id": "question-supported",
+      "expected": true,
+      "judgment": true,
+      "raw_judgment": true,
+      "observed_verdict_probability": 0.9940968754036469,
+      "error": null,
+      "elapsed_ms": 2051.394375041127
+    },
+    {
+      "id": "question-unsupported",
+      "expected": false,
+      "judgment": false,
+      "raw_judgment": false,
+      "observed_verdict_probability": 0.9923896194416232,
+      "error": null,
+      "elapsed_ms": 2367.2164159361273
+    },
+    {
+      "id": "duration-supported",
+      "expected": true,
+      "judgment": true,
+      "raw_judgment": true,
+      "observed_verdict_probability": 0.9881911277971978,
+      "error": null,
+      "elapsed_ms": 2321.9965829048306
+    },
+    {
+      "id": "duration-unsupported",
+      "expected": false,
+      "judgment": false,
+      "raw_judgment": false,
+      "observed_verdict_probability": 0.9917387363310197,
+      "error": null,
+      "elapsed_ms": 2878.221250139177
+    }
+  ],
+  "metrics": {
+    "total": 32,
+    "valid": 22,
+    "correct": 21,
+    "false_acceptances": 0,
+    "false_rejections": 1
+  },
+  "artifact_kind": "publication-summary-v1"
+}

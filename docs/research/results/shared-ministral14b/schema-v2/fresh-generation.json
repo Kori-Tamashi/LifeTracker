@@ -1,0 +1,55 @@
+{
+  "source_revision": "fc2782196a6ad60a5b7c54767e0a981277d9ce63",
+  "fixture_sha256": "4321b5f6dfec78c8467d45a1b07fdae3c2d69572a1a29f8a4cc7fb60673ffe67",
+  "results": [
+    {
+      "id": "quantity",
+      "citation_contract_valid": true,
+      "error": null,
+      "elapsed_ms": 2865.5618340708315
+    },
+    {
+      "id": "actor",
+      "citation_contract_valid": true,
+      "error": null,
+      "elapsed_ms": 3399.3266669567674
+    },
+    {
+      "id": "date",
+      "citation_contract_valid": true,
+      "error": null,
+      "elapsed_ms": 3860.8656669966877
+    },
+    {
+      "id": "cause",
+      "citation_contract_valid": true,
+      "error": null,
+      "elapsed_ms": 4241.173290880397
+    },
+    {
+      "id": "duration",
+      "citation_contract_valid": true,
+      "error": null,
+      "elapsed_ms": 3350.7908747997135
+    },
+    {
+      "id": "address",
+      "citation_contract_valid": true,
+      "error": null,
+      "elapsed_ms": 3034.931833157316
+    },
+    {
+      "id": "reported",
+      "citation_contract_valid": true,
+      "error": null,
+      "elapsed_ms": 2626.590499887243
+    },
+    {
+      "id": "conditional",
+      "citation_contract_valid": true,
+      "error": null,
+      "elapsed_ms": 2907.9648749902844
+    }
+  ],
+  "artifact_kind": "publication-summary-v1"
+}

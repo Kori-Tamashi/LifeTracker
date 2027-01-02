@@ -1,0 +1,150 @@
+{
+  "source_revision": "fc2782196a6ad60a5b7c54767e0a981277d9ce63",
+  "manifest_sha256": "054b3c81daa607a9714df607385b6b6f431bda769259bab3a6a7cffdc4d3b9a6",
+  "model_sha256": "824e0f3373e69b84f2cae46fdcb9bd1ebc6ab3bfc7acc125d818b7b8178cc613",
+  "budget_bytes": 9905137203,
+  "tasks": [
+    {
+      "name": "operability",
+      "passed": true,
+      "exit_code": 0,
+      "metrics": {
+        "total": 3,
+        "valid": 3,
+        "correct": 3,
+        "false_acceptances": 0,
+        "false_rejections": 0
+      },
+      "elapsed_seconds": 6.821639374829829
+    },
+    {
+      "name": "entailment-development",
+      "passed": false,
+      "exit_code": 1,
+      "metrics": {
+        "total": 17,
+        "valid": 7,
+        "correct": 7,
+        "false_acceptances": 0,
+        "false_rejections": 0
+      },
+      "elapsed_seconds": 41.60935695795342
+    },
+    {
+      "name": "entailment-validation",
+      "passed": false,
+      "exit_code": 1,
+      "metrics": {
+        "total": 32,
+        "valid": 22,
+        "correct": 21,
+        "false_acceptances": 0,
+        "false_rejections": 1
+      },
+      "elapsed_seconds": 108.90211483393796
+    },
+    {
+      "name": "answer-adequacy",
+      "passed": false,
+      "exit_code": 1,
+      "metrics": {
+        "total": 16,
+        "valid": 12,
+        "correct": 8,
+        "false_acceptances": 0,
+        "false_rejections": 4
+      },
+      "elapsed_seconds": 72.31156095815822
+    },
+    {
+      "name": "holdout-entailment",
+      "passed": false,
+      "exit_code": 1,
+      "metrics": {
+        "total": 26,
+        "valid": 12,
+        "correct": 10,
+        "false_acceptances": 1,
+        "false_rejections": 1
+      },
+      "elapsed_seconds": 65.6575061250478
+    },
+    {
+      "name": "holdout-adequacy",
+      "passed": false,
+      "exit_code": 1,
+      "metrics": {
+        "total": 12,
+        "valid": 12,
+        "correct": 11,
+        "false_acceptances": 0,
+        "false_rejections": 1
+      },
+      "elapsed_seconds": 27.554625916061923
+    },
+    {
+      "name": "fresh-entailment",
+      "passed": false,
+      "exit_code": 1,
+      "metrics": {
+        "total": 28,
+        "valid": 15,
+        "correct": 15,
+        "false_acceptances": 0,
+        "false_rejections": 0
+      },
+      "elapsed_seconds": 70.29811391583644
+    },
+    {
+      "name": "fresh-adequacy",
+      "passed": false,
+      "exit_code": 1,
+      "metrics": {
+        "total": 14,
+        "valid": 13,
+        "correct": 12,
+        "false_acceptances": 0,
+        "false_rejections": 1
+      },
+      "elapsed_seconds": 33.77286179107614
+    },
+    {
+      "name": "generation",
+      "passed": true,
+      "exit_code": 0,
+      "cases": 8,
+      "elapsed_seconds": 24.998822832945734
+    },
+    {
+      "name": "verification",
+      "passed": false,
+      "exit_code": 1,
+      "cases": 8,
+      "accepted": 2,
+      "elapsed_seconds": 25.348494958132505
+    },
+    {
+      "name": "fresh-generation",
+      "passed": true,
+      "exit_code": 0,
+      "cases": 8,
+      "elapsed_seconds": 26.36949854204431
+    },
+    {
+      "name": "fresh-verification",
+      "passed": false,
+      "exit_code": 0,
+      "cases": 8,
+      "accepted": 2,
+      "elapsed_seconds": 30.182342333020642
+    }
+  ],
+  "gate_passed": false,
+  "semantic_verified": false,
+  "manual_review_required": true,
+  "model_processes_started": 1,
+  "model_process_stopped": true,
+  "ready_seconds": 0.6348565830849111,
+  "wall_seconds": 534.5480794999748,
+  "artifact_kind": "publication-summary-v1"
+}

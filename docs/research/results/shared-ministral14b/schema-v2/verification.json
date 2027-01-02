@@ -1,0 +1,129 @@
+{
+  "source_revision": "fc2782196a6ad60a5b7c54767e0a981277d9ce63",
+  "fixture_sha256": "851ab3aa16b86d2174a630a10348be5d07db4ac9ec1f8683ef5513092354816a",
+  "results": [
+    {
+      "id": "route",
+      "status": "refused",
+      "error": "ValueError: All full authoritative quotes are required in source order.",
+      "checks": [
+        {
+          "supported": null,
+          "raw_judgment": null,
+          "observed_verdict_probability": null,
+          "error": "ValueError: All full authoritative quotes are required in source order."
+        }
+      ]
+    },
+    {
+      "id": "duration",
+      "status": "refused",
+      "error": null,
+      "checks": [
+        {
+          "supported": true,
+          "raw_judgment": true,
+          "observed_verdict_probability": 0.936974885905521,
+          "error": null
+        }
+      ],
+      "answer_check": {
+        "supported": false,
+        "raw_judgment": false,
+        "observed_verdict_probability": 0.9954437015884664,
+        "error": null
+      }
+    },
+    {
+      "id": "appointment",
+      "status": "refused",
+      "error": "ValueError: All full authoritative quotes are required in source order.",
+      "checks": [
+        {
+          "supported": null,
+          "raw_judgment": null,
+          "observed_verdict_probability": null,
+          "error": "ValueError: All full authoritative quotes are required in source order."
+        }
+      ]
+    },
+    {
+      "id": "completion",
+      "status": "accepted_by_experimental_verifier",
+      "error": null,
+      "checks": [
+        {
+          "supported": true,
+          "raw_judgment": true,
+          "observed_verdict_probability": 0.9933596252641674,
+          "error": null
+        }
+      ],
+      "answer_check": {
+        "supported": true,
+        "raw_judgment": true,
+        "observed_verdict_probability": 0.9685807813147804,
+        "error": null
+      }
+    },
+    {
+      "id": "lender",
+      "status": "refused",
+      "error": null,
+      "checks": [
+        {
+          "supported": false,
+          "raw_judgment": false,
+          "observed_verdict_probability": 0.9914847017148564,
+          "error": null
+        }
+      ]
+    },
+    {
+      "id": "quantity",
+      "status": "accepted_by_experimental_verifier",
+      "error": null,
+      "checks": [
+        {
+          "supported": true,
+          "raw_judgment": true,
+          "observed_verdict_probability": 0.9811939599040238,
+          "error": null
+        }
+      ],
+      "answer_check": {
+        "supported": true,
+        "raw_judgment": true,
+        "observed_verdict_probability": 0.9905927776542698,
+        "error": null
+      }
+    },
+    {
+      "id": "attendance",
+      "status": "refused",
+      "error": "ValueError: All full authoritative quotes are required in source order.",
+      "checks": [
+        {
+          "supported": null,
+          "raw_judgment": null,
+          "observed_verdict_probability": null,
+          "error": "ValueError: All full authoritative quotes are required in source order."
+        }
+      ]
+    },
+    {
+      "id": "effect",
+      "status": "refused",
+      "error": "ValueError: Invalid question gap.",
+      "checks": [
+        {
+          "supported": null,
+          "raw_judgment": null,
+          "observed_verdict_probability": null,
+          "error": "ValueError: Invalid question gap."
+        }
+      ]
+    }
+  ],
+  "artifact_kind": "publication-summary-v1"
+}

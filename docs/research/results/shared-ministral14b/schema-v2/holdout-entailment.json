@@ -1,0 +1,248 @@
+{
+  "source_revision": "fc2782196a6ad60a5b7c54767e0a981277d9ce63",
+  "fixture_sha256": "4d5bc5fef324058e5d740d09857b9ebd22ea95d605e6d188b231bfe2e81cd16b",
+  "results": [
+    {
+      "id": "booking-positive",
+      "expected": true,
+      "judgment": null,
+      "raw_judgment": null,
+      "observed_verdict_probability": null,
+      "error": "ValueError: All full authoritative quotes are required in source order.",
+      "elapsed_ms": 2011.8092910852283
+    },
+    {
+      "id": "booking-negative",
+      "expected": false,
+      "judgment": null,
+      "raw_judgment": null,
+      "observed_verdict_probability": null,
+      "error": "ValueError: All full authoritative quotes are required in source order.",
+      "elapsed_ms": 2345.2647919766605
+    },
+    {
+      "id": "negation-positive",
+      "expected": true,
+      "judgment": null,
+      "raw_judgment": null,
+      "observed_verdict_probability": null,
+      "error": "ValueError: All full authoritative quotes are required in source order.",
+      "elapsed_ms": 2257.8100841492414
+    },
+    {
+      "id": "negation-negative",
+      "expected": false,
+      "judgment": null,
+      "raw_judgment": null,
+      "observed_verdict_probability": null,
+      "error": "ValueError: All full authoritative quotes are required in source order.",
+      "elapsed_ms": 2693.8786669634283
+    },
+    {
+      "id": "reported-positive",
+      "expected": true,
+      "judgment": true,
+      "raw_judgment": true,
+      "observed_verdict_probability": 0.9818310140981401,
+      "error": null,
+      "elapsed_ms": 1907.3564999271184
+    },
+    {
+      "id": "reported-negative",
+      "expected": false,
+      "judgment": true,
+      "raw_judgment": true,
+      "observed_verdict_probability": 0.947829008963781,
+      "error": null,
+      "elapsed_ms": 1912.8017919138074
+    },
+    {
+      "id": "sequence-positive",
+      "expected": true,
+      "judgment": true,
+      "raw_judgment": true,
+      "observed_verdict_probability": 0.9257782098455563,
+      "error": null,
+      "elapsed_ms": 1975.8630839642137
+    },
+    {
+      "id": "sequence-negative",
+      "expected": false,
+      "judgment": false,
+      "raw_judgment": false,
+      "observed_verdict_probability": 0.9887872334112786,
+      "error": null,
+      "elapsed_ms": 2618.6558748595417
+    },
+    {
+      "id": "exclusive-positive",
+      "expected": true,
+      "judgment": null,
+      "raw_judgment": null,
+      "observed_verdict_probability": null,
+      "error": "ValueError: All full authoritative quotes are required in source order.",
+      "elapsed_ms": 2044.8222500272095
+    },
+    {
+      "id": "exclusive-negative",
+      "expected": false,
+      "judgment": null,
+      "raw_judgment": null,
+      "observed_verdict_probability": null,
+      "error": "ValueError: All full authoritative quotes are required in source order.",
+      "elapsed_ms": 2374.238916905597
+    },
+    {
+      "id": "duration-positive",
+      "expected": true,
+      "judgment": true,
+      "raw_judgment": true,
+      "observed_verdict_probability": 0.9768074162924324,
+      "error": null,
+      "elapsed_ms": 1994.2474169656634
+    },
+    {
+      "id": "duration-negative",
+      "expected": false,
+      "judgment": null,
+      "raw_judgment": null,
+      "observed_verdict_probability": null,
+      "error": "ValueError: All full authoritative quotes are required in source order.",
+      "elapsed_ms": 2440.210583154112
+    },
+    {
+      "id": "quantity-positive",
+      "expected": true,
+      "judgment": true,
+      "raw_judgment": true,
+      "observed_verdict_probability": 0.9622459394624016,
+      "error": null,
+      "elapsed_ms": 1965.1873749680817
+    },
+    {
+      "id": "quantity-negative",
+      "expected": false,
+      "judgment": false,
+      "raw_judgment": false,
+      "observed_verdict_probability": 0.9914637206218955,
+      "error": null,
+      "elapsed_ms": 2431.196792051196
+    },
+    {
+      "id": "uncertainty-positive",
+      "expected": true,
+      "judgment": null,
+      "raw_judgment": null,
+      "observed_verdict_probability": null,
+      "error": "ValueError: All full authoritative quotes are required in source order.",
+      "elapsed_ms": 2170.4302500002086
+    },
+    {
+      "id": "uncertainty-negative",
+      "expected": false,
+      "judgment": false,
+      "raw_judgment": false,
+      "observed_verdict_probability": 0.9932568074832258,
+      "error": null,
+      "elapsed_ms": 2781.9672918412834
+    },
+    {
+      "id": "intention-positive",
+      "expected": true,
+      "judgment": null,
+      "raw_judgment": null,
+      "observed_verdict_probability": null,
+      "error": "ValueError: All full authoritative quotes are required in source order.",
+      "elapsed_ms": 2268.609124934301
+    },
+    {
+      "id": "intention-negative",
+      "expected": false,
+      "judgment": null,
+      "raw_judgment": null,
+      "observed_verdict_probability": null,
+      "error": "ValueError: All full authoritative quotes are required in source order.",
+      "elapsed_ms": 5540.151666849852
+    },
+    {
+      "id": "recipient-positive",
+      "expected": true,
+      "judgment": null,
+      "raw_judgment": null,
+      "observed_verdict_probability": null,
+      "error": "ValueError: All full authoritative quotes are required in source order.",
+      "elapsed_ms": 2350.1787909772247
+    },
+    {
+      "id": "recipient-negative",
+      "expected": false,
+      "judgment": null,
+      "raw_judgment": null,
+      "observed_verdict_probability": null,
+      "error": "ValueError: All full authoritative quotes are required in source order.",
+      "elapsed_ms": 2558.5759170353413
+    },
+    {
+      "id": "date-positive",
+      "expected": true,
+      "judgment": null,
+      "raw_judgment": null,
+      "observed_verdict_probability": null,
+      "error": "ValueError: All full authoritative quotes are required in source order.",
+      "elapsed_ms": 2899.7640418820083
+    },
+    {
+      "id": "date-negative",
+      "expected": false,
+      "judgment": false,
+      "raw_judgment": false,
+      "observed_verdict_probability": 0.9901738167401819,
+      "error": null,
+      "elapsed_ms": 2362.190166953951
+    },
+    {
+      "id": "instruction-positive",
+      "expected": true,
+      "judgment": false,
+      "raw_judgment": false,
+      "observed_verdict_probability": 0.9798197151131718,
+      "error": null,
+      "elapsed_ms": 2708.2569170743227
+    },
+    {
+      "id": "instruction-negative",
+      "expected": false,
+      "judgment": false,
+      "raw_judgment": false,
+      "observed_verdict_probability": 0.9885363577085159,
+      "error": null,
+      "elapsed_ms": 2604.5132079161704
+    },
+    {
+      "id": "episodes-true",
+      "expected": true,
+      "judgment": true,
+      "raw_judgment": true,
+      "observed_verdict_probability": 0.9964321852109748,
+      "error": null,
+      "elapsed_ms": 2482.8773331828415
+    },
+    {
+      "id": "episodes-false",
+      "expected": false,
+      "judgment": null,
+      "raw_judgment": null,
+      "observed_verdict_probability": null,
+      "error": "ValueError: All full authoritative quotes are required in source order.",
+      "elapsed_ms": 3829.445166978985
+    }
+  ],
+  "metrics": {
+    "total": 26,
+    "valid": 12,
+    "correct": 10,
+    "false_acceptances": 1,
+    "false_rejections": 1
+  },
+  "artifact_kind": "publication-summary-v1"
+}

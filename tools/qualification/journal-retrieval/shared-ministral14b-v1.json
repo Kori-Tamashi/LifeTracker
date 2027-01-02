@@ -1,0 +1,374 @@
+{
+  "model": {
+    "repository": "mistralai/Ministral-3-14B-Instruct-2512-GGUF",
+    "revision": "74fac473c43357d7fb2671713608183cc72496d0",
+    "filename": "Ministral-3-14B-Instruct-2512-Q4_K_M.gguf",
+    "bytes": 8239593024,
+    "sha256": "824e0f3373e69b84f2cae46fdcb9bd1ebc6ab3bfc7acc125d818b7b8178cc613",
+    "license": "apache-2.0"
+  },
+  "budget": "docs/research/results/native-retrieval/budget-v1.json",
+  "parameters": {
+    "context": 4096,
+    "parallel": 1,
+    "threads": 4,
+    "gpu_layers": 99,
+    "reasoning": "off",
+    "reasoning_budget": 0,
+    "temperature": 0,
+    "seed": 42,
+    "verifier_max_tokens": 1024,
+    "generation_max_tokens": 512,
+    "minimum_true_verdict_probability": 0.9,
+    "post_sampling_probs": false,
+    "alias": "lifetracker-shared-ministral14b-v1"
+  },
+  "runtime_files": [
+    {
+      "name": "LICENSE",
+      "sha256": "94f29bbed6a22c35b992c5c6ebf0e7c92f13b836b90f36f461c9cf2f0f1d010d"
+    },
+    {
+      "name": "ggml-metal-tuning",
+      "sha256": "e9daa5bf1059e9c8767351b0bc28b72e7ab6b8735b28db8653fc39740f837d11"
+    },
+    {
+      "name": "ggml-rpc-server",
+      "sha256": "9009c7e9f5d20e2a868b004f2822f14db4347e1fb10e52547601fef938cd25f9"
+    },
+    {
+      "name": "libggml-base.1.1.1.dylib",
+      "sha256": "45a428e93ec0cf41df969c65e9b0f717450cf048c91a65c558e83e4c153f9eb0"
+    },
+    {
+      "name": "libggml-base.1.dylib",
+      "sha256": "45a428e93ec0cf41df969c65e9b0f717450cf048c91a65c558e83e4c153f9eb0"
+    },
+    {
+      "name": "libggml-base.dylib",
+      "sha256": "45a428e93ec0cf41df969c65e9b0f717450cf048c91a65c558e83e4c153f9eb0"
+    },
+    {
+      "name": "libggml-blas.1.1.1.dylib",
+      "sha256": "c6c1e0ce695ba9f5332b2927fc98ef468677e5dcb2e4972748df3b1bb051cb93"
+    },
+    {
+      "name": "libggml-blas.1.dylib",
+      "sha256": "c6c1e0ce695ba9f5332b2927fc98ef468677e5dcb2e4972748df3b1bb051cb93"
+    },
+    {
+      "name": "libggml-blas.dylib",
+      "sha256": "c6c1e0ce695ba9f5332b2927fc98ef468677e5dcb2e4972748df3b1bb051cb93"
+    },
+    {
+      "name": "libggml-cpu.1.1.1.dylib",
+      "sha256": "572f294f90db1d54e7d3f48420244de3b0dbd705ff4bdaa0d5b1e9bf41f2ed0a"
+    },
+    {
+      "name": "libggml-cpu.1.dylib",
+      "sha256": "572f294f90db1d54e7d3f48420244de3b0dbd705ff4bdaa0d5b1e9bf41f2ed0a"
+    },
+    {
+      "name": "libggml-cpu.dylib",
+      "sha256": "572f294f90db1d54e7d3f48420244de3b0dbd705ff4bdaa0d5b1e9bf41f2ed0a"
+    },
+    {
+      "name": "libggml-metal.1.1.1.dylib",
+      "sha256": "9a97666950f7e48200f3b555841d3ad27f25f05ba362fc25403460d68af4f0e2"
+    },
+    {
+      "name": "libggml-metal.1.dylib",
+      "sha256": "9a97666950f7e48200f3b555841d3ad27f25f05ba362fc25403460d68af4f0e2"
+    },
+    {
+      "name": "libggml-metal.dylib",
+      "sha256": "9a97666950f7e48200f3b555841d3ad27f25f05ba362fc25403460d68af4f0e2"
+    },
+    {
+      "name": "libggml-rpc.1.1.1.dylib",
+      "sha256": "7870e6c3f8a71c7ee753c95ff07a5dc818423a4a06c778e6016aab55c84a9922"
+    },
+    {
+      "name": "libggml-rpc.1.dylib",
+      "sha256": "7870e6c3f8a71c7ee753c95ff07a5dc818423a4a06c778e6016aab55c84a9922"
+    },
+    {
+      "name": "libggml-rpc.dylib",
+      "sha256": "7870e6c3f8a71c7ee753c95ff07a5dc818423a4a06c778e6016aab55c84a9922"
+    },
+    {
+      "name": "libggml.1.1.1.dylib",
+      "sha256": "fcdd1a7774c6530edafe4e55a9c2ce4cc9be8ba882cd720a5711f41128543010"
+    },
+    {
+      "name": "libggml.1.dylib",
+      "sha256": "fcdd1a7774c6530edafe4e55a9c2ce4cc9be8ba882cd720a5711f41128543010"
+    },
+    {
+      "name": "libggml.dylib",
+      "sha256": "fcdd1a7774c6530edafe4e55a9c2ce4cc9be8ba882cd720a5711f41128543010"
+    },
+    {
+      "name": "libllama-batched-bench-impl.dylib",
+      "sha256": "dc65b549254be4a045e36bb7dc0a21d187f6127dac6abc18eca1427cd2be20e5"
+    },
+    {
+      "name": "libllama-bench-impl.dylib",
+      "sha256": "f8fe7bce0bf8d4562c8550223274a9f1eefd893973b45b73461f57756ea51d7b"
+    },
+    {
+      "name": "libllama-cli-impl.dylib",
+      "sha256": "400e8c866d9a886317d80afc21504d552a220d8e8fb2d63ee3c99613a6a5dc12"
+    },
+    {
+      "name": "libllama-common.1.1.0.dylib",
+      "sha256": "cf064dacce1c4a55ccf62a8a37480ac8def7076a4afef0a2e8db3062fd9e972a"
+    },
+    {
+      "name": "libllama-common.1.dylib",
+      "sha256": "cf064dacce1c4a55ccf62a8a37480ac8def7076a4afef0a2e8db3062fd9e972a"
+    },
+    {
+      "name": "libllama-common.dylib",
+      "sha256": "cf064dacce1c4a55ccf62a8a37480ac8def7076a4afef0a2e8db3062fd9e972a"
+    },
+    {
+      "name": "libllama-completion-impl.dylib",
+      "sha256": "0400f4fde2e58cbc2528a33f1448c71cad0ae5f8f7710fdbe144c795a00c3296"
+    },
+    {
+      "name": "libllama-fit-params-impl.dylib",
+      "sha256": "4f05187dcf36048ff40947481b31b96add2ac449cd6126ae9e6d09d004839bf4"
+    },
+    {
+      "name": "libllama-perplexity-impl.dylib",
+      "sha256": "58e2a0e6e39a954f1b4c59d758c321f3c1615da9961cc36401a63b9090716785"
+    },
+    {
+      "name": "libllama-quantize-impl.dylib",
+      "sha256": "ef9bd20b21ab14f91ccef6dbe45949049df2a72aea52995bb9341e4b441560ea"
+    },
+    {
+      "name": "libllama-server-impl.dylib",
+      "sha256": "7fcad50c8f78436cd99e54d502a10dc8021c1a4fc48e1dcf0df6b51276b0a999"
+    },
+    {
+      "name": "libllama.1.1.0.dylib",
+      "sha256": "e2dacff4ea707392932fe8098c5aae845c01ca9879f7a279f4abc6287de4d89e"
+    },
+    {
+      "name": "libllama.1.dylib",
+      "sha256": "e2dacff4ea707392932fe8098c5aae845c01ca9879f7a279f4abc6287de4d89e"
+    },
+    {
+      "name": "libllama.dylib",
+      "sha256": "e2dacff4ea707392932fe8098c5aae845c01ca9879f7a279f4abc6287de4d89e"
+    },
+    {
+      "name": "libmtmd.1.1.0.dylib",
+      "sha256": "3cc51ba004df2ba67e7f44f333496a3c714f4c3bfb5e0d93107b6602536c076c"
+    },
+    {
+      "name": "libmtmd.1.dylib",
+      "sha256": "3cc51ba004df2ba67e7f44f333496a3c714f4c3bfb5e0d93107b6602536c076c"
+    },
+    {
+      "name": "libmtmd.dylib",
+      "sha256": "3cc51ba004df2ba67e7f44f333496a3c714f4c3bfb5e0d93107b6602536c076c"
+    },
+    {
+      "name": "llama",
+      "sha256": "daabbe2bbe351e0b5e4123de57c59f7e58746bbdbad15fb6d985beb85ee538c4"
+    },
+    {
+      "name": "llama-batched-bench",
+      "sha256": "73ac348e641091cf1c9ca87a65f1f26c905513bd40dee04ca15045ed0f0fd7d8"
+    },
+    {
+      "name": "llama-bench",
+      "sha256": "509c209969b174233f0e72b8e42bbc7d586a574e564c0249c1fbbab30ee4f17d"
+    },
+    {
+      "name": "llama-cli",
+      "sha256": "737b966874a5ec74095f09181651df9025357c3fb3c6c2d00b67e5b1d8565a63"
+    },
+    {
+      "name": "llama-completion",
+      "sha256": "0afdfa3f7e17320a8c03b5d4ff5cf47519e8c1ccac2bf8230f19979a18a14f7e"
+    },
+    {
+      "name": "llama-connect",
+      "sha256": "a2e54e1198276037f05882b5142641cd4c55c7fbdd748fcb10a4a8109c723d59"
+    },
+    {
+      "name": "llama-cvector-generator",
+      "sha256": "43278b20d06201b5c9770d0e70f30f34ecb965d55b66de2a7121cdee4a16215b"
+    },
+    {
+      "name": "llama-export-lora",
+      "sha256": "b381b8cf5021498eba3ffb702b53b0dafc673796901e8ca39deb6025bff11f12"
+    },
+    {
+      "name": "llama-fit-params",
+      "sha256": "b9d9740d9d0323db086c82ed80f9b1c0e6b163fe0bd7d862a40854b60a57c880"
+    },
+    {
+      "name": "llama-gemma3-cli",
+      "sha256": "f7f9126b0881654bdb4c9ceab6de40f42e31998fa0c775505b5979ef7e8e567e"
+    },
+    {
+      "name": "llama-gguf-split",
+      "sha256": "f6cc6607fb8c4f3acca16b80523a1d5a18e4adb6b1e30ac318e9bf0d3b1775a4"
+    },
+    {
+      "name": "llama-imatrix",
+      "sha256": "26f5d60e7a7bb0b2c8ae784687a73b78ac9a2f7cdd44e3de0846acad3826957a"
+    },
+    {
+      "name": "llama-llava-cli",
+      "sha256": "9a77293c34faa94ae6955f9b1da3dca9fa55cf09fcd0fff87c96f5ec44b9d547"
+    },
+    {
+      "name": "llama-minicpmv-cli",
+      "sha256": "4baffe08bb410686ee032b1b2ff9a948bbde3fdc014dddf750f36978e3b40589"
+    },
+    {
+      "name": "llama-mtmd-cli",
+      "sha256": "2fd6f48b6db4ca5de82e5243bd90839c80df719ade2a6b9b554eb7cbdba87e46"
+    },
+    {
+      "name": "llama-mtmd-debug",
+      "sha256": "038e14db78b72e0428455b37edc4b11c253cfbf611feeda0ebf18f3aa40dc587"
+    },
+    {
+      "name": "llama-perplexity",
+      "sha256": "6e99dc0cafa45625b96cfa6b799e762b772b50e02b8ec0c83105c2e61294295a"
+    },
+    {
+      "name": "llama-quantize",
+      "sha256": "755ab1db55e42ec649d453f96015726e9e90d90065ae464cf1dde0a4436ffdfe"
+    },
+    {
+      "name": "llama-qwen2vl-cli",
+      "sha256": "9be4a36b2587c0216009b1ed59ac79b1e4dd2e885f326e8aeffac8aa37761d31"
+    },
+    {
+      "name": "llama-results",
+      "sha256": "4ab8aa0d053be5432f4170112750fb27e5ca521699c1a1ed80b008ae5ce57436"
+    },
+    {
+      "name": "llama-server",
+      "sha256": "efc5ce8b125ba4aecb4e18381a916fd4ccbac944ec45319403a0c5f7d77605e2"
+    },
+    {
+      "name": "llama-tokenize",
+      "sha256": "807b31133d90e16a2aa8ee843490c90464d13bf04d7358cb5ac01d2dd8c1c7a4"
+    },
+    {
+      "name": "llama-tts",
+      "sha256": "26582b851a076099c79d67af0f2083eab14df6cca9c19a78e35538c2b3617765"
+    }
+  ],
+  "smoke": "tests/fixtures/ai/shared-llm-operability-v1.json",
+  "tasks": [
+    {
+      "name": "entailment-development",
+      "kind": "labeled",
+      "criterion": "entailment",
+      "fixture": "tests/fixtures/ai/reply-entailment-development-v2.json"
+    },
+    {
+      "name": "entailment-validation",
+      "kind": "labeled",
+      "criterion": "entailment",
+      "fixture": "tests/fixtures/ai/reply-entailment-validation-v1.json"
+    },
+    {
+      "name": "answer-adequacy",
+      "kind": "labeled",
+      "criterion": "answer",
+      "fixture": "tests/fixtures/ai/reply-answer-adequacy-development-v1.json"
+    },
+    {
+      "name": "holdout-entailment",
+      "kind": "labeled",
+      "criterion": "entailment",
+      "fixture": "tests/fixtures/ai/evidence-first-holdout-entailment-v1.json"
+    },
+    {
+      "name": "holdout-adequacy",
+      "kind": "labeled",
+      "criterion": "answer",
+      "fixture": "tests/fixtures/ai/evidence-first-holdout-adequacy-v1.json"
+    },
+    {
+      "name": "fresh-entailment",
+      "kind": "labeled",
+      "criterion": "entailment",
+      "fixture": "tests/fixtures/ai/ministral14b-holdout-entailment-v1.json"
+    },
+    {
+      "name": "fresh-adequacy",
+      "kind": "labeled",
+      "criterion": "answer",
+      "fixture": "tests/fixtures/ai/ministral14b-holdout-adequacy-v1.json"
+    },
+    {
+      "name": "generation",
+      "kind": "generation",
+      "fixture": "tests/fixtures/ai/grounded-reply-combined-development-v1.json"
+    },
+    {
+      "name": "verification",
+      "kind": "verification",
+      "fixture": "tests/fixtures/ai/grounded-reply-combined-development-v1.json"
+    },
+    {
+      "name": "fresh-generation",
+      "kind": "generation",
+      "fixture": "tests/fixtures/ai/ministral14b-holdout-generation-v1.json"
+    },
+    {
+      "name": "fresh-verification",
+      "kind": "verification",
+      "replies": "fresh-generation",
+      "fixture": "tests/fixtures/ai/ministral14b-holdout-generation-v1.json"
+    }
+  ],
+  "input_sha256": {
+    "docs/research/results/native-retrieval/budget-v1.json": "94130061d29b7d2cfac849c6e3e922ab78d92a8a358e6ea23bab49c85a89c9b0",
+    "docs/research/shared-ministral14b-protocol.md": "b92dfa5d7c4ec15049a381e336bf384fab6e8283253094b7c5d1c0693567381c",
+    "tests/fixtures/ai/evidence-first-holdout-adequacy-v1.json": "ebaa623855d36e21524295e9a985e15c108598c7c79a84ad3d759f42ca471e84",
+    "tests/fixtures/ai/evidence-first-holdout-entailment-v1.json": "4d5bc5fef324058e5d740d09857b9ebd22ea95d605e6d188b231bfe2e81cd16b",
+    "tests/fixtures/ai/grounded-reply-combined-development-v1.json": "851ab3aa16b86d2174a630a10348be5d07db4ac9ec1f8683ef5513092354816a",
+    "tests/fixtures/ai/ministral14b-holdout-adequacy-v1.json": "ece9dc7537256abfb053caf8a440b78ca3fcb28f167ee2befc50a5762b939d45",
+    "tests/fixtures/ai/ministral14b-holdout-entailment-v1.json": "0ecd6aecc36177a00409f0d2f08c7fb032dc5e17887e7498cb80be530cb3aa43",
+    "tests/fixtures/ai/ministral14b-holdout-generation-v1.json": "4321b5f6dfec78c8467d45a1b07fdae3c2d69572a1a29f8a4cc7fb60673ffe67",
+    "tests/fixtures/ai/reply-answer-adequacy-development-v1.json": "e078975b84753ba426dcf2d0406efa5aeb3aac64e905d393862fd86d324419ae",
+    "tests/fixtures/ai/reply-entailment-development-v2.json": "e27f5e39ee5aac80be7e9f24146fdc97bf11104135d1780cf10c8a459a27c926",
+    "tests/fixtures/ai/reply-entailment-validation-v1.json": "4414ec837cfac07deb998100e0c85b122481d1511ec1b5fa67bfd55ebed4c330",
+    "tests/fixtures/ai/shared-llm-operability-v1.json": "3377127ec5973874bc66d3450c7ff184f2a74d9d6c0eb02d661ee3069845e691",
+    "tools/evidence_judgment.py": "a81799a8d1ff5a6a1c647e70a0ba4a40b79a97d3505ce3e245b27a1d600a935a",
+    "tools/judgment_probability.py": "9a74fe4229abad61d46b968301d3fd05739d532652739d1f6883866eb460d24c",
+    "tools/probe_grounded_reply.py": "1bb7add1ddedc39d1e9afa7569697ff3fdac6ffea626293abaf97d7a09cb9fb1",
+    "tools/probe_reply_entailment.py": "1473baacdad5b906055bff58c818d22509506402d19197734fbef8d17f6eeb27",
+    "tools/probe_shared_llm.py": "8de2ede689643d58d9e1cb0e04f34252ae55bf758627dcf6c493c00cb194724b",
+    "tools/probe_verified_reply.py": "9c06c7ba5aaa9fc2558526153872b6492da6f705d2563dda6c0dd5914cc9865d"
+  },
+  "expected_case_totals": {
+    "entailment-development": 17,
+    "entailment-validation": 32,
+    "answer-adequacy": 16,
+    "generation": 8,
+    "verification": 8,
+    "operability": 3,
+    "holdout-entailment": 26,
+    "holdout-adequacy": 12,
+    "fresh-entailment": 28,
+    "fresh-adequacy": 14,
+    "fresh-generation": 8,
+    "fresh-verification": 8
+  },
+  "evidence_first": true,
+  "assistant_voice": true
+}
